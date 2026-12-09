@@ -70,17 +70,20 @@ const caseLabels = {
   repel: ["방어 우세", "인간 방어"], retake: ["인간 탈환", "인간 탈환"]
 };
 const names = {west: "서부 묘지", north: "북부 묘지", human: "인간", quiet: "미점령"};
-const unitNames = {west: "서부 무리", north: "북부 무리", human: "군대", militia: "자경단"};
+const unitNames = {west: "서부 무리", north: "북부 무리", human: "인간 군대", militia: "인간 자경단"};
 const colors = {zombie: "var(--zombie)", human: "var(--human)", retreat: "var(--retreat)"};
 const svgNS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
 const atlas = $("atlas"), world = $("world"), orders = $("order-layer"), units = $("unit-layer");
 const defs = atlas.querySelector("defs");
+const waveDefs = make(defs, "defs");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const resolutionTime = 1150;
 const state = {example: "advance", phase: "before", overlay: null, region: null};
 const camera = {width: 0, height: 0, base: 1, zoom: 1, x: 400, y: 240};
 const cells = {}, markers = {};
 const mapNames = [];
-let board;
+let board, scene, frame = 0;
 
 // Each pair of plates meets on the same district boundary. The inner halves are
 // exposed only when the corresponding cemetery and the central stronghold are held.
@@ -130,27 +133,26 @@ function drawGraveRoad(parent, plate) {
     make(parent, "use", {href: "#tread", transform: "translate(" + x + " " + y + ") rotate(" + angle + ")", class: "track-print"});
 }
 
-function prepareLandscape() {
-  const relief = make(world, "g", {class: "landscape", "aria-hidden": "true", "clip-path": "url(#mainland)"});
-  make(relief, "path", {d: iberianRivers.join(" "), class: "river"});
-  for (const id of Object.keys(regions)) {
-    const district = make(relief, "g", {"clip-path": "url(#district-" + id + ")"});
-    const layer = make(district, "g", {"clip-path": "url(#coast-" + regions[id].country + ")", class: "landscape-region"});
-    cells[id].art = layer;
-    for (const [x, y, type, scale] of settlements[id] || []) {
-      make(layer, "use", {href: "#" + type, transform: "translate(" + x + " " + y + ") scale(" + scale + ")", class: "settlement"});
-    }
-    if (graveRoads[id]) {
-      const road = make(layer, "g", {class: "source-trail"});
-      drawGraveRoad(road, graveRoads[id].home);
-    }
-    if (id === "center") {
-      for (const [source, road] of Object.entries(graveRoads)) {
-        const link = make(layer, "g", {class: "grave-link", "data-source": source});
-        drawGraveRoad(link, road.inward);
-      }
+function groundLayer(id, owners) {
+  const r = regions[id], owner = owners[id];
+  const layer = make(cells[id].paint, "g", {class: "landscape-region", "data-owner": owner});
+  make(layer, "polygon", {points: r.polygon, class: "region-fill"});
+  make(layer, "use", {href: "#rivers", class: "river"});
+  for (const [x, y, type, scale] of settlements[id] || []) {
+    make(layer, "use", {href: "#" + type, transform: "translate(" + x + " " + y + ") scale(" + scale + ")", class: "settlement"});
+  }
+  if (id === "center" || id === "southwest") {
+    const tower = id === "center";
+    make(layer, "use", {href: tower ? "#site-tower" : "#site-barricade", class: "garrison-site",
+      transform: tower ? "translate(405 224) scale(.84)" : "translate(209 313) scale(.73)"});
+  }
+  if (graveRoads[id] && owner === id) drawGraveRoad(make(layer, "g", {class: "source-trail"}), graveRoads[id].home);
+  if (id === "center" && (owner === "west" || owner === "north")) {
+    for (const [source, road] of Object.entries(graveRoads)) {
+      if (owners[source] === source) drawGraveRoad(make(layer, "g", {class: "grave-link", "data-source": source}), road.inward);
     }
   }
+  return layer;
 }
 
 function prepareMap() {
@@ -165,38 +167,33 @@ function prepareMap() {
     make(diamond, "path", {d: "m5 1 4 4-4 4-4-4z", fill: "var(--mark-shadow)", stroke: color, "stroke-width": 1.7});
   }
   for (const d of Object.values(surroundingLand)) make(world, "path", {d, class: "context-land"});
-  const mainland = make(defs, "clipPath", {id: "mainland"});
+  make(defs, "path", {id: "rivers", d: iberianRivers.join(" ")});
   for (const [id, coast] of Object.entries(coastlines)) {
     make(world, "path", {d: coast.main + coast.rest, class: "coastal-shelf"});
     make(world, "path", {d: coast.main + coast.rest, class: "island"});
     const clip = make(defs, "clipPath", {id: "coast-" + id});
     make(clip, "path", {id: "outline-" + id, d: coast.main});
-    make(mainland, "use", {href: "#outline-" + id});
   }
   for (const [id, r] of Object.entries(regions)) {
     const cell = make(world, "g", {class: "region-cell", "clip-path": "url(#coast-" + r.country + ")", "data-pick": id});
-    const fill = make(cell, "polygon", {points: r.polygon, class: "region-fill"});
     const district = make(defs, "clipPath", {id: "district-" + id});
-    make(district, "polygon", {points: r.polygon});
+    const footprint = make(district, "polygon", {points: r.polygon});
+    const paint = make(cell, "g", {class: "district-paint", "clip-path": "url(#district-" + id + ")", "aria-hidden": "true"});
     make(cell, "polygon", {points: r.polygon, class: "region-line"});
     make(cell, "polygon", {points: r.polygon, class: "pick-light"});
-    cells[id] = {cell, fill};
+    cells[id] = {cell, paint, footprint, coast: $("outline-" + r.country)};
     const mark = make(units, "g", {class: "map-unit", role: "button", tabindex: 0, "data-pick": id,
       "aria-controls": "region-panel", "aria-expanded": "false"});
     const hint = make(mark, "title");
-    make(mark, "rect", {x: -24, y: -24, width: 48, height: 60, class: "hit"});
+    make(mark, "rect", {x: -26, y: -27, width: 52, height: 65, class: "hit"});
     const bracket = make(mark, "path", {d: "M-24-13v-9h9m30 0h9v9m0 26v9h-9m-30 0h-9v-9", class: "brackets"});
     const site = r.grave ? make(mark, "use", {href: r.grave === "dormant" ? "#mark-dormant" : "#site-" + r.grave,
       class: "grave-site" + (r.grave === "dormant" ? " sleeping" : "")}) : null;
-    const badge = make(mark, "g"), glyph = make(badge, "use");
-    if (id === "north") {
-      const mage = make(mark, "g", {class: "asset-mage", transform: "translate(28 -18) scale(.78)"});
-      make(mage, "use", {href: "#mark-mage"});
-    }
+    const outpost = !r.grave && id !== "center" ? make(mark, "use", {href: "#mark-outpost", class: "asset-outpost"}) : null;
+    const mage = id === "north" ? make(mark, "use", {href: "#mark-mage", class: "asset-mage"}) : null;
     const name = label(mark, 0, 41, r.label, "unit-name");
-    markers[id] = {mark, hint, bracket, site, badge, glyph, name};
+    markers[id] = {mark, hint, bracket, site, outpost, mage, name};
   }
-  prepareLandscape();
   for (const coast of Object.values(coastlines)) make(world, "path", {d: coast.main + coast.rest, class: "coast-edge"});
   const places = [
     [35, 255, "Atlântico", "water"], [666, 332, "Mediterráneo", "water"],
@@ -223,14 +220,14 @@ function limitCamera() {
   camera.y = clamp(camera.y, 0, 465);
 }
 
-function readBoard() {
+function readBoard(phase = state.phase) {
   const ex = cases[state.example], actors = {...ex.actors}, owners = {};
   for (const id of Object.keys(regions)) {
     const actor = actors[id];
     owners[id] = actor ? (sideOf(actor) === "human" ? "human" : actor) : (id === "west" || id === "north" ? id : "quiet");
   }
   const a = 1 + ex.attackHelp.length, d = 1 + ex.defenseHelp.length;
-  const after = state.phase === "after", entering = actors[ex.mover], defending = actors.center;
+  const after = phase === "after", entering = actors[ex.mover], defending = actors.center;
   const captured = after && a > d;
   if (captured) {
     actors[ex.retreat] = defending;
@@ -252,24 +249,127 @@ function orderAt(id) {
   return "대기";
 }
 
-function updateTerritory() {
-  for (const [id, r] of Object.entries(regions)) {
-    const {fill, art} = cells[id], owner = board.owners[id], actor = board.actors[id];
-    fill.dataset.owner = owner;
-    art.dataset.owner = owner;
-    if (id === "center") {
-      for (const link of art.querySelectorAll(".grave-link")) {
-        const source = link.dataset.source;
-        const connected = (owner === "west" || owner === "north") && board.owners[source] === source;
-        link.classList.toggle("joined", connected);
-        link.classList.toggle("arriving", connected && board.captured);
-      }
+function eased(t, start, end) {
+  const n = clamp((t - start) / (end - start), 0, 1);
+  return n * n * (3 - 2 * n);
+}
+
+function makePieces(before, after) {
+  const layer = $("piece-layer");
+  layer.replaceChildren();
+  return Object.entries(before.actors).map(([from, actor]) => {
+    const retreating = after.captured && from === "center";
+    let to = from;
+    if (retreating) to = after.ex.retreat;
+    else if (after.captured && from === after.ex.mover) to = "center";
+    const node = make(layer, "g", {class: "map-piece asset-" + actor, "data-pick": from});
+    make(node, "rect", {x: -21, y: -22, width: 42, height: 42, class: "hit"});
+    make(node, "use", {href: "#mark-" + actor});
+    return {from, to, node, path: bezier(regions[from].at, regions[to].at, retreating ? .15 : -.105),
+      start: retreating ? .12 : 0, end: retreating ? .80 : .69};
+  });
+}
+
+// Find the first crossing on the very same curve and clock used to slide this piece.
+function ownershipWave(id, piece, base, cover) {
+  const {footprint, coast} = cells[id];
+  let lo = piece.start, hi = piece.end;
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2;
+    const [x, y] = piece.path(eased(mid, piece.start, piece.end));
+    const point = new DOMPoint(x, y);
+    if (footprint.isPointInFill(point) && coast.isPointInFill(point)) hi = mid;
+    else lo = mid;
+  }
+  const [x, y] = piece.path(eased(hi, piece.start, piece.end));
+  const from = regions[piece.from].at, to = regions[id].at;
+  const angle = Math.atan2(to[1] - from[1], to[0] - from[0]), co = Math.cos(angle), si = Math.sin(angle);
+  const a = footprint.getBBox(), b = coast.getBBox();
+  const left = Math.max(a.x, b.x) - 2, top = Math.max(a.y, b.y) - 2;
+  const right = Math.min(a.x + a.width, b.x + b.width) + 2, bottom = Math.min(a.y + a.height, b.y + b.height) + 2;
+  const box = {x: left, y: top, width: right - left, height: bottom - top};
+  const crossScale = .82, feather = 28;
+  let reach = 0;
+  for (const dx of [left - x, right - x]) for (const dy of [top - y, bottom - y]) {
+    reach = Math.max(reach, Math.hypot(dx * co + dy * si, (dy * co - dx * si) / crossScale));
+  }
+  const gradient = make(waveDefs, "radialGradient", {id: "ink-" + id, gradientUnits: "userSpaceOnUse", cx: 0, cy: 0, r: 1,
+    gradientTransform: "translate(" + x + " " + y + ") rotate(" + angle * 180 / Math.PI + ") scale(1 " + crossScale + ")"});
+  const core = make(gradient, "stop", {offset: 0, "stop-color": "white"});
+  make(gradient, "stop", {offset: 1, "stop-color": "white", "stop-opacity": 0});
+  const mask = make(waveDefs, "mask", {id: "occupation-" + id, maskUnits: "userSpaceOnUse", maskContentUnits: "userSpaceOnUse", ...box});
+  make(mask, "rect", {...box, fill: "url(#ink-" + id + ")"});
+  return {base, cover, gradient, core, mask: "url(#occupation-" + id + ")", start: hi, reach: reach + feather, feather};
+}
+
+function prepareScene() {
+  const before = readBoard("before"), after = readBoard("after"), pieces = makePieces(before, after);
+  waveDefs.replaceChildren();
+  const waves = [];
+  for (const id of Object.keys(regions)) {
+    cells[id].paint.replaceChildren();
+    const base = groundLayer(id, before.owners);
+    if (before.owners[id] !== after.owners[id]) {
+      const entering = pieces.find(piece => piece.to === id && piece.from !== id);
+      waves.push(ownershipWave(id, entering, base, groundLayer(id, after.owners)));
     }
-    const {mark, hint, badge, glyph} = markers[id];
-    const kind = actor || "outpost";
-    badge.setAttribute("class", "asset-" + kind);
-    badge.style.display = r.grave && !actor ? "none" : "";
-    glyph.setAttribute("href", "#mark-" + kind);
+  }
+  return {example: state.example, before, after, pieces, waves, t: 0};
+}
+
+function paintPieces() {
+  const size = tokenScale();
+  for (const piece of scene.pieces) {
+    const step = eased(scene.t, piece.start, piece.end);
+    const [x, y] = toScreen(piece.path(step));
+    const lift = piece.from === piece.to ? 0 : 3 * Math.sin(Math.PI * step);
+    piece.node.setAttribute("transform", "translate(" + x + " " + (y - lift) + ") scale(" + size + ")");
+  }
+}
+
+function paintMoment() {
+  const t = scene.t;
+  for (const wave of scene.waves) {
+    const spread = eased(t, wave.start, 1);
+    wave.base.style.display = spread === 1 ? "none" : "";
+    wave.cover.style.display = spread === 0 ? "none" : "";
+    if (spread > 0 && spread < 1) {
+      const radius = Math.max(.01, wave.reach * spread);
+      wave.gradient.setAttribute("r", radius);
+      wave.core.setAttribute("offset", Math.max(0, 1 - wave.feather / radius));
+      wave.cover.setAttribute("mask", wave.mask);
+    } else wave.cover.removeAttribute("mask");
+  }
+  for (const [id, m] of Object.entries(markers)) {
+    if (m.outpost) {
+      const emptyBefore = Number(!scene.before.actors[id]), emptyAfter = Number(!scene.after.actors[id]);
+      m.outpost.setAttribute("opacity", emptyBefore + (emptyAfter - emptyBefore) * eased(t, .20, .72));
+    }
+  }
+  paintPieces();
+}
+
+function playTo(target, animate) {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  const start = scene.t;
+  if (!animate || reducedMotion.matches || document.hidden || !scene.after.captured || start === target) {
+    scene.t = target; paintMoment(); return;
+  }
+  const duration = Math.abs(target - start) * resolutionTime, began = performance.now();
+  function tick(now) {
+    const elapsed = clamp((now - began) / duration, 0, 1);
+    scene.t = elapsed === 1 ? target : start + (target - start) * elapsed;
+    paintMoment();
+    frame = elapsed < 1 ? requestAnimationFrame(tick) : 0;
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+function updateMarkers() {
+  for (const piece of scene.pieces) piece.node.dataset.pick = board.after ? piece.to : piece.from;
+  for (const [id, r] of Object.entries(regions)) {
+    const actor = board.actors[id], {mark, hint} = markers[id];
     mark.classList.toggle("target", id === "center");
     mark.classList.toggle("vacant", !actor);
     hint.textContent = r.label + " · " + (unitNames[actor] || "주둔 없음") + (id === "north" ? " · 술사" : "");
@@ -321,17 +421,15 @@ function paintCamera() {
   for (const [id, r] of Object.entries(regions)) {
     const m = markers[id];
     m.mark.setAttribute("transform", "translate(" + toScreen(r.at).join(" ") + ")");
-    m.badge.setAttribute("transform", "scale(" + tokenScale() + ")");
     m.bracket.setAttribute("transform", "scale(" + tokenScale() + ")");
-    if (m.site) {
-      const small = camera.width < 640;
-      const transform = board.actors[id] ? (small ? "translate(-21 4) scale(.75)" : "translate(-28 5) scale(.94)")
-        : "scale(" + tokenScale() + ")";
-      m.site.setAttribute("transform", transform);
-    }
-    const offset = camera.width < 640 ? 35 : 43;
-    m.name.setAttribute("y", id === "north" ? -offset : (board.actors[id] ? offset : 28));
+    const small = camera.width < 640;
+    if (m.site) m.site.setAttribute("transform", small ? "translate(-27 5) scale(.78)" : "translate(-37 6) scale(.98)");
+    if (m.outpost) m.outpost.setAttribute("transform", "scale(" + tokenScale() + ")");
+    if (m.mage) m.mage.setAttribute("transform", small ? "translate(28 -23) scale(.65)" : "translate(38 -27) scale(.80)");
+    const offset = small ? 36 : 44;
+    m.name.setAttribute("y", id === "north" ? -offset : offset);
   }
+  paintPieces();
   drawOrders();
   $("zoom-in").disabled = camera.zoom >= 3.2;
   $("zoom-out").disabled = camera.zoom <= .75;
@@ -452,8 +550,9 @@ function setTab(name, focus = false) {
   }
 }
 
-function render(announce = false) {
-  board = readBoard();
+function render(announce = false, animate = false) {
+  if (scene?.example !== state.example) scene = prepareScene();
+  board = state.phase === "after" ? scene.after : scene.before;
   const {a, d, after, entering, defending} = board;
   const phase = after ? "판정 결과" : "명령 배치";
   const [name, outcome] = caseLabels[state.example];
@@ -468,14 +567,17 @@ function render(announce = false) {
     const box = $(which + "-box"), side = sideOf(actor);
     box.dataset.side = side;
     $(which + "-mark").setAttribute("href", "#hud-" + side);
-    const info = (side === "zombie" ? "좀비 " : "인간 ") + (which === "attack" ? "공격 " : "방어 ") + strength;
+    const caption = (side === "zombie" ? "좀비 " : "인간 ") + (which === "attack" ? "공격" : "방어");
+    $(which + "-label").textContent = caption;
+    const info = caption + " " + strength;
     box.title = info; box.setAttribute("aria-label", info); box.setAttribute("role", "img");
     $(which + "-num").textContent = strength;
   }
   $("map-desc").textContent = name + ". " + board.ex[state.phase].join(". ");
   if (announce) $("announcement").textContent = name + ". " + phase + ". 공격 " + a + ", 방어 " + d + ". " + (after ? outcome : "중앙 거점");
   for (const button of document.querySelectorAll("[data-case]")) button.setAttribute("aria-pressed", button.dataset.case === state.example);
-  updateTerritory();
+  updateMarkers();
+  playTo(after ? 1 : 0, animate);
   if (camera.width) paintCamera();
   if (state.region) showRegion();
 }
@@ -508,8 +610,10 @@ for (const key of ["cases", "guide"]) {
 }
 $("phase-action").addEventListener("click", () => {
   if (state.overlay !== "region") closeOverlay();
-  state.phase = state.phase === "before" ? "after" : "before"; render(true);
+  state.phase = state.phase === "before" ? "after" : "before"; render(true, true);
 });
+reducedMotion.addEventListener("change", () => { if (reducedMotion.matches && frame) playTo(board.after ? 1 : 0, false); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && frame) playTo(board.after ? 1 : 0, false); });
 $("zoom-in").addEventListener("click", () => zoomMiddle(1.25));
 $("zoom-out").addEventListener("click", () => zoomMiddle(.8));
 $("fit").addEventListener("click", () => { fitView(); closeOverlay(true); });

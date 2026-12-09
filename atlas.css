@@ -54,18 +54,15 @@ button:active:not(:disabled) { filter: brightness(1.15); }
 [data-owner="human"] { --ground: #404c53; }
 .region-fill { fill: var(--ground); }
 .region-line { stroke: #75717a; stroke-width: .85; }
-.landscape { pointer-events: none; }
+.district-paint { pointer-events: none; }
 .river { fill: none; stroke: #8290a2; stroke-width: .86; stroke-linejoin: round; opacity: .62; }
-.landscape-region { --houses: #2d2e2a; --roof-light: #737867; --window-light: #32332d; }
-.landscape-region[data-owner="quiet"] { --houses: #292622; --roof-light: #7c7366; --window-light: #39332c; }
-.landscape-region[data-owner="human"] { --houses: #2b323a; --roof-light: #999793; --window-light: var(--lamp); }
+.landscape-region { --houses: #2d2e2a; --roof-light: #737867; --window-light: #32332d; --site-ink: #858575; --plank: #68685e; }
+.landscape-region[data-owner="quiet"] { --houses: #292622; --roof-light: #7c7366; --window-light: #39332c; --site-ink: #8b8170; --plank: #695f53; }
+.landscape-region[data-owner="human"] { --houses: #2b323a; --roof-light: #999793; --window-light: var(--lamp); --site-ink: #9aaeb4; --plank: #9eafb0; }
+.garrison-site { color: var(--site-ink); }
 .town-silhouette { fill: var(--houses); }
 .town-roof { fill: none; stroke: var(--roof-light); stroke-width: .95; }
 .town-windows { fill: var(--window-light); }
-.source-trail, .grave-link { display: none; }
-.landscape-region[data-owner="west"] > .source-trail,
-.landscape-region[data-owner="north"] > .source-trail,
-.grave-link.joined { display: inline; }
 .trail-bank { fill: #393336; }
 .trail-twigs, .trail-rim, .trail-cut { fill: none; stroke-linejoin: bevel; }
 .trail-twigs { stroke: #917982; stroke-width: .95; }
@@ -96,6 +93,16 @@ button:active:not(:disabled) { filter: brightness(1.15); }
 .walker-rags { fill: var(--rags, #a8b58b); }
 .walker-bruise { fill: #806774; }
 .rear-walker { color: #a2b294; --rags: #92838b; }
+.low-walker { color: #b4c397; --rags: #919877; }
+.board-piece { filter: url(#piece-edge); }
+.stand-top { fill: #535753; }
+.stand-side { fill: #303437; }
+.stand-lip { fill: none; stroke: #a5a396; stroke-width: .9; }
+.human-face { fill: #e4c8a3; }
+.uniform-shadow { fill: #708e9d; }
+.webbing, .militia-cap { fill: #61767d; }
+.lantern-frame { fill: #414745; stroke: #bbc1b1; stroke-width: 1; }
+.map-piece { cursor: pointer; }
 .lineage { color: #d5cfb0; }
 .grave-site { color: #c4bda8; }
 .grave-site.sleeping { color: #a8a4ac; }
@@ -104,7 +111,7 @@ button:active:not(:disabled) { filter: brightness(1.15); }
 .stone-carving { color: #493c48; }
 .empty-roof { fill: none; stroke: currentColor; stroke-width: 1.6; }
 .lantern { fill: var(--lamp); }
-.barricade-board { fill: #9eafb0; stroke: #30363d; stroke-width: .8; }
+.barricade-board { fill: var(--plank); stroke: #30363d; stroke-width: .8; }
 .map-unit { cursor: pointer; outline: none; }
 .map-unit:focus-visible { outline: none; }
 .unit-name { fill: #f3eada; stroke: #2f2e37; stroke-width: 3.5; paint-order: stroke; stroke-linejoin: round; font-size: 14px; font-weight: 600; text-anchor: middle; }
@@ -178,7 +185,7 @@ button:active:not(:disabled) { filter: brightness(1.15); }
 .guide h2 { margin: 0 0 12px; font-size: 16px; }
 .map-key { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
 .map-key span, .line-key span { display: inline-flex; align-items: center; gap: 8px; color: var(--secondary); }
-.key-mark { width: 24px; height: 24px; overflow: visible; }
+.key-mark { width: 28px; height: 28px; overflow: visible; }
 .line-key { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 16px 0; }
 .line-key .icon { width: 24px; height: 20px; color: var(--ink); }
 .guide details { border-top: 1px solid var(--edge); }
@@ -233,10 +240,10 @@ button:active:not(:disabled) { filter: brightness(1.15); }
   #menu-panel { top: calc(var(--inset-y) + 56px); max-height: calc(100% - var(--inset-y) - var(--bottom) - 128px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .grave-link.arriving .trail-rim, .grave-link.arriving .trail-cut { stroke-dasharray: 1; animation: join-trail 520ms ease-out; }
-  .grave-link.arriving .trail-bank, .grave-link.arriving .trail-twigs, .grave-link.arriving .track-print { animation: settle-trail 520ms ease-out; }
-  @keyframes join-trail { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  @keyframes settle-trail { 0%, 25% { opacity: 0; } }
   .panel:not([hidden]), #tools-panel:not([hidden]) { animation: reveal 140ms ease-out; }
   @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .map-piece > use { transition: transform 120ms ease-out; }
+  .map-piece:hover > use { transform: translateY(-1.5px); }
 }
