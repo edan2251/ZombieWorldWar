@@ -1,6 +1,6 @@
-import {HUMAN,createCampaign,isHorde,occupantMap,neighbours,sourceStyle,zombieHeld,validOrder,zombieOrders,humanOrders,resolveTurn} from "./campaign-rules.mjs?v=2";
-import {restoreSave} from "./campaign-save.mjs?v=2";
-import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=2";
+import {HUMAN,createCampaign,isHorde,occupantMap,neighbours,sourceStyle,zombieHeld,validOrder,zombieOrders,humanOrders,humanFronts,COUNTERATTACK_AT,resolveTurn} from "./campaign-rules.mjs?v=3";
+import {restoreSave} from "./campaign-save.mjs?v=3";
+import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=3";
 
 const response=await fetch(new URL("./campaign-map.json?v=2",import.meta.url));
 if(!response.ok)throw Error("Map HTTP "+response.status);
@@ -12,10 +12,11 @@ const title=id=>regions[id]?.name||(id?.startsWith("fallen:")?countries[id.slice
 function load(){try{return restoreSave(world,storage().getItem(key));}catch{return null;}}
 const loaded=load();
 let state=loaded?.state||createCampaign(world),draft=loaded?.draft||{},mageTo=loaded?.mageTo||null;
-let selection=null,panel=null,tab="forces",supportMode=false,locked=false,saveFailed=false,confirmReset=false;
-let ours={},humans={},occupied={};
+let selection=null,panel=null,tab="forces",supportMode=false,locked=false,saveFailed=false;
+const restartDialog=$("restart-dialog");
+let ours={},humans={},occupied={},fronts={};
 function plan(){
-  occupied=occupantMap(state);humans=humanOrders(world,state);
+  occupied=occupantMap(state);fronts=humanFronts(world,state);humans=humanOrders(world,state,fronts);
   for(const [id,order] of Object.entries(draft))if(!isHorde(state.units[id])||!validOrder(world,state,state.units[id],order))delete draft[id];
   if(mageTo&&!neighbours(world,state,state.mage,"mage").includes(mageTo))mageTo=null;
   ours=zombieOrders(world,state,draft);
@@ -39,15 +40,15 @@ function glyph(parent,id,cls=""){
 }
 function details(parent,label,text){const d=el(parent,"details");el(d,"summary","",label);el(d,"p","",text);return d;}
 function clear(){
-  selection=null;panel=null;supportMode=false;confirmReset=false;
+  selection=null;panel=null;supportMode=false;
   $("field-zoom").hidden=true;$("field-compass").setAttribute("aria-expanded","false");render();
 }
 function select(type,id,focus=false){
-  selection={type,id};panel="info";supportMode=false;confirmReset=false;
+  selection={type,id};panel="info";supportMode=false;
   const at=type==="mage"?state.mage:type==="unit"?state.units[id].at:id;
   if(focus)view.focus(at);render();
 }
-function menu(which=tab){selection=null;supportMode=false;confirmReset=false;panel="menu";tab=which;render();}
+function menu(which=tab){selection=null;supportMode=false;panel="menu";tab=which;render();}
 function orderText(unit,order) {
   if(!order||order.type==="hold")return order?.auto?"자동 대기":"대기";
   if(order.type==="move"){
@@ -118,6 +119,7 @@ function eventText(e){
     case "blocked":return place+" 진입 저지 · "+e.attack+" 대 "+e.defense;
     case "retreat":return title(e.from)+" → "+place+" 퇴각";
     case "spread":return place+" 점령";
+    case "alert":return countries[e.country].name+" · 반격 개시";
     default:return "양측이 위치를 지켰습니다.";
   }
 }
@@ -145,6 +147,8 @@ function renderInfo(){
   }else{
     const owner=state.owners[at];line((owner===HUMAN?"인간 점령":owner?title(owner)+" 세력":"미점령지")+(v?" · "+(isHorde(v)?title(v.home)+" 무리":countries[v.home].name+" "+pawnName(v)):" · 주둔 없음"));
     if(v&&!isHorde(v)){
+      const front=fronts[v.home];
+      line(front?.active?"인간 대응 · 반격 중":"인간 대응 · 거점 방어 ("+(front?.tiles.length||0)+"/"+COUNTERATTACK_AT+"구역)");
       line("인간 명령 · "+orderText(v,humans[v.id]));
       if(v.kind==="search"&&state.intel[v.home]&&state.turn-state.intel[v.home].turn<=3)line("마지막 단서 · "+title(state.intel[v.home].at));
     }
@@ -168,11 +172,6 @@ function renderInfo(){
     el(b,"small","",r.sea.includes(id)?"항로":occupied[id]&&!isHorde(occupied[id])?"인간 주둔":state.graves[id]?"묘지":"육로");
   }
 }
-function restartControls(parent){
-  if(!confirmReset){button(parent,"새 전역",()=>{confirmReset=true;render();},"field-link");return;}
-  el(parent,"p","","현재 전역을 끝내고 다시 시작할까요?");
-  const row=el(parent,"div","field-actions");button(row,"새로 시작",restart);button(row,"취소",()=>{confirmReset=false;render();});
-}
 function renderMenu(){
   for(const b of $("field-panel").querySelectorAll("[data-pane]"))b.setAttribute("aria-pressed",b.dataset.pane===tab);
   const p=$("field-content");p.replaceChildren();
@@ -184,7 +183,6 @@ function renderMenu(){
       el(b,"small","",title(u.at)+" · "+(draft[u.id]?"✓ ":"")+orderText(u,ours[u.id]));
     }
     for(const [c,f] of Object.entries(state.fallen))if(!f.deployed)el(p,"p","",countries[c].name+" 무리 · 빈 점령지 배치 대기");
-    restartControls(p);
   }else if(tab==="log"){
     el(p,"p","field-order-name","정복 "+Object.keys(state.conquered).length+" / "+Object.keys(countries).length+" 국가·지역");
     if(!state.history.length)el(p,"p","","턴을 마치면 전투와 의식 결과가 기록됩니다.");
@@ -192,14 +190,13 @@ function renderMenu(){
       el(p,"div","field-log-turn","TURN "+String(h.turn).padStart(2,"0"));
       for(const e of h.events)button(p,eventText(e),()=>{if(e.at)select("tile",e.at,true);},"field-log-line");
     }
-    if(state.ending)restartControls(p);
   }else{
     details(p,"한 턴의 행동","주술사는 이웃 한 곳으로 이동하거나 머무릅니다. 같은 턴에 모든 좀비 무리에 각각 명령 한 개를 내릴 수 있습니다. 체크 표시는 직접 지정한 명령입니다. 턴 종료 전까지 각 명령을 고칠 수 있습니다.");
     details(p,"묘지와 증원","주술사가 잠든 묘지에서 이동하지 않고 한 턴을 보내면 땅을 점령하고 무리 하나가 깨어납니다. 좀비가 턴 시작부터 끝까지 지킨 묘지는 전투 후 비어 있으면 무리 하나를 냅니다. 출발한 무리는 계속 전진하고, 묘지는 후속 무리를 보냅니다. 인간이 탈환하면 증원이 멈춥니다. 주술사가 방문한 항구의 항로는 무리도 이용할 수 있습니다.");
     details(p,"인간 세력 전환","한 나라의 정규군·자경단·수색대가 모두 해산하면 그 나라 이름의 좀비 무리 한 개가 편입됩니다. 마지막 전투에서 연결된 빈 좀비 점령지에 배치됩니다. 자리가 없으면 내 무리에서 대기합니다. 한 나라는 한 번만 전환됩니다.");
     details(p,"진입과 지원","말을 누르고 이웃 땅을 누르면 진입합니다. 다른 무리의 진입 화살표를 누르면 지원합니다. 방어 지원은 지원 버튼으로 대기 중인 무리를 선택하세요. 명령을 비운 무리는 비어 있는 미점령 육지 이웃으로 한 칸 확산합니다.");
     details(p,"판정과 퇴각","기본 전력은 1이며 유효한 지원마다 1을 더합니다. 최강 공격이 동점이면 모두 멈추고 수비와 동점이면 수비가 남습니다. 적이 지원부대에 진입을 시도하면 지원이 끊깁니다. 밀려난 무리는 비어 있는 안전한 이웃으로 퇴각하고 갈 곳이 없으면 해산합니다.");
-    details(p,"인간 세력","정규군은 자국의 전선과 이웃의 탈환에 움직이고, 자경단은 제자리에서 이웃 전투를 지원합니다. 수색대는 최근 3턴의 목격지와 의식 흔적을 좇습니다. 인간 명령은 턴 시작에 정해지며 말을 누르면 확인할 수 있습니다.");
+    details(p,"인간 세력","처음에는 거점을 지키고 이웃 수비를 돕습니다. 자국과 바로 육로로 접한 땅까지 합쳐 좀비 점령지가 "+COUNTERATTACK_AT+"곳에 이르거나 자국 대표 거점이 함락되면 다음 턴부터 반격합니다. 주변 점령지를 모두 되찾으면 경계를 풉니다. 정규군은 탈환에 나서고, 자경단은 그 자리에서 지원하며, 수색대는 최근 3턴의 단서를 좇습니다.");
     details(p,"승리와 패배","대표 거점을 확보하고 그 나라 정규군이 모두 해산하면 국가를 정복합니다. 인간이 거점을 되찾으면 다시 탈환됩니다. 지도에 있는 국가·지역을 동시에 정복하면 승리합니다. 턴 판정 뒤 주술사가 인간과 같은 구역에 홀로 남으면 체포됩니다.");
     const a=el(p,"a","field-link","이베리아 판정 예시 ↗");a.href="?mode=examples";
   }
@@ -213,27 +210,42 @@ function render(){
   const forceLabel="무리 명령 "+issued+"/"+total+" · 내 무리 열기";
   $("find-hordes").setAttribute("aria-label",forceLabel);$("find-hordes").title=forceLabel;
   $("find-mage").classList.toggle("is-planned",Boolean(mageTo));
-  $("end-turn").disabled=locked;$("end-turn").querySelector("span").textContent=state.ending?"전역 결과":"턴 종료";
+  $("restart-game").hidden=Boolean(state.ending);$("restart-game").disabled=locked;
+  $("end-turn").disabled=locked;
+  $("end-turn").querySelector("span").textContent=state.ending?"다시하기":"턴 종료";
+  $("end-turn").querySelector("use").setAttribute("href",state.ending?"#i-restart":"#i-next");
   if(panel==="info"&&selection)renderInfo();if(panel==="menu")renderMenu();
   view.setBoard(state,ours,humans,selection,mageTo,draft);
 }
 function endTurn(){
   if(locked)return;
-  if(state.ending){menu("log");return;}
+  if(state.ending){restart();return;}
   const before=state,result=resolveTurn(world,before,draft,mageTo);
   state=result.state;draft={};mageTo=null;selection=null;panel=null;supportMode=false;locked=true;
   plan();save();
-  const ranking=["caught","won","converted","muster","liberated","conquered","link","awake","break","blocked","advance","reinforce","spread","mage","quiet"];
+  const ranking=["caught","won","converted","muster","liberated","conquered","alert","link","awake","break","blocked","advance","reinforce","spread","mage","quiet"];
   const primary=ranking.map(t=>result.events.find(e=>e.type===t)).find(Boolean)||result.events[0];
   const reinforcements=result.events.filter(e=>e.type==="reinforce").length;
-  const report=primary.type==="reinforce"&&reinforcements>1?"묘지 "+reinforcements+"곳에서 후속 무리 기상":eventText(primary);
+  let report=eventText(primary);
+  if(primary.type==="reinforce"&&reinforcements>1)report="묘지 "+reinforcements+"곳에서 후속 무리 기상";
+  if(primary.type==="alert"){
+    const names=result.events.filter(e=>e.type==="alert").map(e=>countries[e.country].name);
+    report=names.slice(0,2).join("·")+(names.length>2?" 외 "+(names.length-2)+"개국":"")+" 반격 개시";
+  }
   note(report+(reinforcements&&primary.type!=="reinforce"?" · 묘지 증원 +"+reinforcements:"")+(saveFailed?" · 이 브라우저에서 저장할 수 없습니다.":""));
   render();view.animate(before,result,()=>{locked=false;if(state.ending){panel="menu";tab="log";}render();});
 }
 function restart(){
-  view.stop();state=createCampaign(world);draft={};mageTo=null;selection=null;panel=null;supportMode=false;confirmReset=false;locked=false;
-  plan();save();view.focus(state.mage);note("주술사 말을 눌러 다음 묘지로 이동하세요.");render();
+  if(restartDialog.open)restartDialog.close();
+  view.stop();
+  state=createCampaign(world);draft={};mageTo=null;tab="forces";locked=false;
+  plan();save();clear();view.focus(state.mage);
+  note("포르투에서 새 판을 시작합니다."+(saveFailed?" · 이 브라우저에서 저장할 수 없습니다.":""));
+  $("find-mage").focus({preventScroll:true});
 }
+$("restart-game").addEventListener("click",()=>{if(!locked&&!restartDialog.open)restartDialog.showModal();});
+$("restart-cancel").addEventListener("click",()=>restartDialog.close());
+$("restart-confirm").addEventListener("click",restart);
 $("end-turn").addEventListener("click",endTurn);
 $("field-menu").addEventListener("click",()=>panel==="menu"?clear():menu());
 $("find-mage").addEventListener("click",()=>{if(!locked)select("mage",state.mage,true);});
@@ -246,10 +258,12 @@ for(const b of $("field-zoom").querySelectorAll("[data-camera]"))b.addEventListe
   const action=b.dataset.camera;
   if(action==="world"){clear();view.all();}else if(action==="mage"){clear();view.focus(state.mage);}else view.zoom(action==="in"?1.55:1/1.55);
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape")clear();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!restartDialog.open)clear();});
 window.addEventListener("storage",e=>{
   if(practice||e.key!==key||!e.newValue)return;
-  const other=load();if(!other)return;view.stop();state=other.state;draft=other.draft||{};mageTo=other.mageTo||null;selection=null;panel=null;
+  const other=load();if(!other)return;
+  if(restartDialog.open)restartDialog.close();
+  view.stop();state=other.state;draft=other.draft||{};mageTo=other.mageTo||null;selection=null;panel=null;
   locked=false;plan();render();note("다른 창에서 저장한 전역을 이어갑니다.");
 });
 render();if(loaded)view.focus(state.mage);
