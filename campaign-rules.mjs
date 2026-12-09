@@ -172,7 +172,7 @@ export function humanOrders(world, s, fronts = humanFronts(world,s)) {
 
 // Every unit fights where its arrow points (its own district when holding). In each district the two sides'
 // totals are subtracted: the smaller side dies to the last unit and the larger loses as many as it killed.
-// Survivors end in that district; equal totals destroy both and leave the land to its previous owner.
+// Survivors end in that district; on equal totals the defender keeps one unit (empty unclaimed land: both die).
 // Columns that would pass each other on one border meet there first, by the same subtraction.
 export function adjudicate(world, s, submitted) {
   const units = Object.values(s.units), orders = {}, rank = new Map(Object.keys(submitted).map((id, i) => [id, i]));
@@ -210,7 +210,9 @@ export function adjudicate(world, s, submitted) {
     let left = {zombie: z, human: h};
     if (z.length && h.length) {
       const n = Math.min(z.length, h.length);
-      left = {zombie: kill(z, n, at), human: kill(h, n, at)};
+      // On a tie the side already holding the district keeps one survivor.
+      const keep = z.length === h.length && d ? d : null;
+      left = {zombie: kill(z, n - Number(keep === "zombie"), at), human: kill(h, n - Number(keep === "human"), at)};
       const team = d === "human" ? "zombie" : d === "zombie" ? "human" : "zombie", rival = team === "zombie" ? "human" : "zombie";
       const winner = left[team].find(u => u.at !== at);
       battles.push({at, attack: f[team].length, defense: f[rival].length, attacker: (f[team][0] || f[rival][0]).id,

@@ -64,30 +64,31 @@ for(const defenders of [2,3])test("2 vs "+defenders+": attackers die and the def
   const r=adjudicate(w,board(w,rows),{z:move("C"),a:move("C"),e:move("C"),r:move("C")});
   assert.equal(r.battles[0].attack,2);assert.equal(r.battles[0].defense,defenders);assert.equal(r.battles[0].winner,null);
   assert.ok(dead(r,"z")&&dead(r,"a"));
-  assert.equal(r.moves.filter(m=>m.type==="disband"&&!["z","a"].includes(m.id)).length,2);
-  assert.equal(r.battles[0].survivors,defenders-2);
+  const survivors=defenders===2?1:1;
+  assert.equal(r.moves.filter(m=>m.type==="disband"&&!["z","a"].includes(m.id)).length,defenders-survivors);
+  assert.equal(r.battles[0].survivors,survivors,"a tie keeps one defender");
 });
-test("equal totals destroy both sides and the land keeps its owner",()=>{
-  const w=fixture(),s=board(w,[["z","horde","W","W"],["d","army","A","C"]]);s.mage="X";
-  const r=resolveTurn(w,s,{z:move("C")});
-  assert.ok(!r.state.units.z&&!r.state.units.d);
-  assert.deepEqual(Object.values(r.state.units).map(u=>[u.home,u.at]),[["fallen:A","W"]],"A's last unit fell, so A converts");
-  assert.equal(r.state.owners.C,"human");assert.equal(r.state.owners.W,"W");
-  assert.ok(r.events.some(e=>e.type==="blocked"&&e.at==="C"&&e.attack===1&&e.defense===1));
+test("on equal totals the defender keeps one survivor and the land",()=>{
+  const w=fixture(),s=board(w,[["z","horde","W","W"],["d","army","A","C"],["d2","army","A","C"],["n","horde","N","N"]]);s.mage="X";
+  const r=adjudicate(w,s,{z:move("C"),n:move("C")});
+  assert.ok(dead(r,"z")&&dead(r,"n"));assert.equal(r.moves.filter(m=>m.type==="disband").length,3);
+  assert.equal(r.battles[0].survivors,1);assert.equal(r.battles[0].winner,null);
+  const empty=adjudicate(w,board(w,[["z","horde","W","W"],["e","army","B","E"]]),{z:move("C"),e:move("C")});
+  assert.ok(dead(empty,"z")&&dead(empty,"e"),"unclaimed land has no defender");
 });
 test("hordes stack: a moved-in horde adds its strength to the district it joins",()=>{
   const w=fixture(),s=board(w,[["z","horde","W","C"],["n","horde","N","N"],["army","army","B","E"],["r","army","B","R"]]);
   assert.ok(validOrder(w,s,s.units.n,move("C")));
   const r=adjudicate(w,s,{n:move("C"),army:move("C"),r:move("C")});
   assert.equal(r.battles[0].defense,2);assert.equal(r.battles[0].attack,2);
-  assert.ok(["z","n","army","r"].every(id=>dead(r,id)));
+  assert.ok(["army","r"].every(id=>dead(r,id)));assert.equal(r.moves.filter(m=>m.type==="disband").length,3);
   const quiet=resolveTurn(w,board(w,[["z","horde","W","W"],["n","horde","N","N"]]),{n:move("W")});
   assert.equal(hordesAt(quiet.state,"W").length,2);
 });
 test("a district left empty is lost to any attack, and its departed horde fights where it went",()=>{
   const w=fixture(),s=board(w,[["d","horde","W","C"],["army","army","B","E"],["mil","militia","B","S"]]);
   const r=adjudicate(w,s,{d:move("S"),army:move("C")});
-  assert.ok(moved(r,"army","C"));assert.ok(dead(r,"d")&&dead(r,"mil"));
+  assert.ok(moved(r,"army","C"));assert.ok(dead(r,"d")&&!dead(r,"mil"),"1 vs 1 keeps the defending militia");
   assert.ok(!validOrder(w,s,s.units.mil,move("C")),"militia never move");
 });
 test("columns crossing one border collide there and subtract",()=>{

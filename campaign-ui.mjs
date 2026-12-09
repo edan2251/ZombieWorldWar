@@ -1,4 +1,4 @@
-import {HUMAN,createCampaign,isHorde,occupantMap,stackMap,neighbours,sourceStyle,zombieHeld,validOrder,zombieOrders,humanOrders,humanFronts,COUNTERATTACK_AT,resolveTurn,mageReach} from "./campaign-rules.mjs?v=5";
+import {HUMAN,createCampaign,isHorde,occupantMap,stackMap,neighbours,sourceStyle,zombieHeld,validOrder,zombieOrders,humanOrders,humanFronts,COUNTERATTACK_AT,resolveTurn,mageReach} from "./campaign-rules.mjs?v=6";
 import {restoreSave} from "./campaign-save.mjs?v=5";
 import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=5";
 
@@ -241,7 +241,7 @@ function renderMenu(){
     details(p,"바다","턴을 시작할 때 주술사와 같은 구역에 있는 무리만 그 구역의 항로를 건너 공격·이동할 수 있습니다. 주술사가 배를 이끕니다. 주술사가 서 있는 구역의 항로는 밝게 표시됩니다.");
     details(p,"인간 세력 전환","한 나라의 정규군·자경단·수색대가 모두 죽으면 그 나라 이름의 좀비 무리 한 개가 편입됩니다. 마지막 전투와 이어진 좀비 땅에 바로 합류하고, 이어진 땅이 없으면 생길 때까지 기다립니다. 한 나라는 한 번만 전환됩니다.");
     details(p,"공격·수비·겹치기","말을 적 땅이나 빈 땅으로 끌면 공격, 우리 땅으로 끌면 이동해 그곳 무리와 겹칩니다. 자기 땅에 놓거나 명령하지 않은 무리는 수비합니다. 겹친 더미는 한 번 끌 때 한 무리씩 나가며, 더미 위로 다시 끌어 놓으면 마지막 명령 하나를 취소합니다.");
-    details(p,"판정","무리 하나는 화살표가 가리키는 곳(수비면 자기 땅)에서 1로 싸웁니다. 구역마다 양측 수를 빼서 적은 쪽은 모두 죽고 많은 쪽은 진 쪽 수만큼 잃습니다. 2 대 1이면 하나가 남습니다. 동점이면 양쪽 모두 죽고 땅 주인은 그대로입니다. 퇴각은 없습니다. 같은 경계를 서로 마주 넘는 부대는 경계에서 먼저 싸웁니다. 이긴 쪽 손실은 나중에 명령한 무리부터 나옵니다.");
+    details(p,"판정","무리 하나는 화살표가 가리키는 곳(수비면 자기 땅)에서 1로 싸웁니다. 구역마다 양측 수를 빼서 적은 쪽은 모두 죽고 많은 쪽은 진 쪽 수만큼 잃습니다. 2 대 1이면 하나가 남습니다. 동점이면 수비가 하나 남아 땅을 지킵니다. 퇴각은 없습니다. 같은 경계를 서로 마주 넘는 부대는 경계에서 먼저 싸웁니다. 이긴 쪽 손실은 나중에 명령한 무리부터 나옵니다.");
     details(p,"인간 세력","처음에는 거점을 지키고 거점 옆 부대가 거점으로 들어가 함께 지킵니다. 자국과 바로 육로로 접한 땅까지 합쳐 좀비 점령지가 "+COUNTERATTACK_AT+"곳에 이르거나 자국 대표 거점이 함락되면 다음 턴부터 반격합니다. 주변 점령지를 모두 되찾으면 경계를 풉니다. 정규군은 탈환에 나서고, 자경단은 움직이지 않고 자리를 지키며, 수색대는 최근 3턴의 단서를 좇습니다.");
     details(p,"승리와 패배","대표 거점을 확보하고 그 나라 정규군이 모두 해산하면 국가를 정복합니다. 인간이 거점을 되찾으면 다시 탈환됩니다. 지도에 있는 국가·지역을 동시에 정복하면 승리합니다. 턴 판정 뒤 주술사가 인간과 같은 구역에 홀로 남으면 체포됩니다.");
     const a=el(p,"a","field-link","이베리아 판정 예시 ↗");a.href="?mode=examples";

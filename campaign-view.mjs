@@ -1,4 +1,4 @@
-import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach} from "./campaign-rules.mjs?v=5";
+import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach} from "./campaign-rules.mjs?v=6";
 
 const ns="http://www.w3.org/2000/svg";
 function svg(parent,tag,attributes={},text="") {
