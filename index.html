@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101a1d">
+  <meta name="theme-color" content="#191c26">
   <meta name="description" content="이베리아반도에서 두 묘지의 좀비 무리가 합류하는 턴제 전략 지도 시안">
   <title>이베리아 전선 · 좀비세계정복</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23101a1d' d='M0 0h32v32H0z'/%3E%3Cpath d='m16 3 10 6v16l-10 4-10-4V9zM16 9v13m-5-9 5 5 5-5' fill='none' stroke='%23bbd98d' stroke-width='2'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./atlas.css?v=722b439f">
-  <script defer src="./geography.js?v=e89b9a6e"></script>
-  <script defer src="./atlas.js?v=d15fc6cb"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23191c26' d='M0 0h32v32H0z'/%3E%3Cpath d='m16 3 10 6v16l-10 4-10-4V9zM16 9v13m-5-9 5 5 5-5' fill='none' stroke='%23ebd8b8' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./atlas.css?v=62f5a899">
+  <script defer src="./geography.js?v=21d2373f"></script>
+  <script defer src="./atlas.js?v=4c8a96e3"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
-      <symbol id="i-atlas" viewBox="0 0 32 32"><path d="m3 9 8-5 10 4 8-5v20l-8 5-10-4-8 5zM11 4v20m10-16v20"/><path d="m6 18 3-3 6 1 3-5 7 1" stroke-dasharray="2 2"/></symbol>
+      <symbol id="i-atlas" viewBox="0 0 32 32"><path d="M3 26h26M6 23V11l3-3 3 3v12m2 0V6l4-4 4 5v16m2 0V13l3-2 2 3v9"/><path d="M18 8v10m-3-7 3 4 3-3"/></symbol>
       <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
       <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h14m-6-6 6 6-6 6m8-13v14"/></symbol>
@@ -28,18 +28,56 @@
       <symbol id="i-support" viewBox="0 0 32 20"><path d="M2 10h17" stroke-dasharray="3 3"/><path d="m25 6 4 4-4 4-4-4z"/></symbol>
       <symbol id="i-retreat" viewBox="0 0 32 20"><path d="M2 10h20" stroke-dasharray="8 3 1 3"/><path d="m22 6 6 4-6 4"/></symbol>
       <symbol id="i-blocked" viewBox="0 0 32 20"><path d="M2 10h22m0-6v12m5-10v8"/></symbol>
-      <g id="sign-west"><path d="M0-9v18M-7-5l7 7 7-7M-4 9h8"/></g>
-      <g id="sign-north"><path d="M4-9A9 9 0 1 0 8 5 8.2 8.2 0 0 1 4-9Z" fill="currentColor" stroke="none"/></g>
-      <g id="sign-human"><path d="M-7 8H7M-6 7V-2h12v9M-7-3v-5h3v3h3v-3h3v3h3v-3h3v5M-1 7V3h2v4"/></g>
-      <g id="sign-militia"><path d="M0-9 7-6v6q0 6-7 10-7-4-7-10v-6Z"/><path d="M-3 0h6"/></g>
-      <g id="sign-mage"><path d="M0-7q-4 3-5 9l-2 4H7L5 2Q4-4 0-7Z"/><path d="M-3 2q3 3 6 0"/></g>
-      <g id="mark-west"><path d="M-12 12V-7l6-7H6l6 7v19Zm-3 3h30" class="token-shell"/><use href="#sign-west" class="token-sign"/></g>
-      <g id="mark-north"><path d="M-12 12V-7l6-7H6l6 7v19Zm-3 3h30" class="token-shell"/><use href="#sign-north" class="token-sign"/></g>
-      <g id="mark-human"><path d="m0-15 14 5v13l-5 7-9 6-9-6-5-7v-13z" class="token-shell"/><use href="#sign-human" class="token-sign"/></g>
-      <g id="mark-militia"><path d="m0-15 14 5v13l-5 7-9 6-9-6-5-7v-13z" class="token-shell"/><use href="#sign-militia" class="token-sign"/></g>
-      <g id="mark-mage"><path d="m0-12 11 12L0 12-11 0z" class="token-shell"/><use href="#sign-mage" class="token-sign"/></g>
-      <g id="mark-dormant"><path d="M-8 7v-9l4-5h8l4 5v9Zm-3 3h22" class="token-shell"/></g>
-      <g id="mark-outpost"><path d="m0-5 5 5-5 5-5-5z" class="token-shell"/></g>
+      <g id="sign-west"><path d="M0-7v14M-5-4l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4"/></g>
+      <g id="sign-north"><path d="M3-7a7.4 7.4 0 1 0 4.8 11A7 7 0 0 1 3-7Z" fill="currentColor"/></g>
+      <g id="tread" fill="currentColor"><path d="m-3.4-2.2 3.5-.8 1.2 1.3-1.1 1.1-3.8.2zm4.6 3.5 4-1 1.2 1.1-2 1.5-3.7.2z"/></g>
+      <g id="walker" fill="currentColor">
+        <path fill-rule="evenodd" d="m1-12 3-2 4 1 2 3-1 3-2 .2-.8 2-3.8-.7L.5-9Zm5.6 2 .3 1.3 2-.5-.4-1.1Z"/>
+        <path d="m-3-7.9 4.5.4L4-5l1.1 3.1L11-3l2.3-2.2 2.6.4-.3 1.2-1.9.5-1 2.1L5 .5 2-1.4.7 3.7l1.2 2.6-2.3-.3-1.5 1.6-1.8-.9L-5.6 8l-3.1-1.1 1.9-4.1.2-4.5z"/>
+        <path d="m-5.8 4.4 3 .7-.5 3.2-4.7 3.2-1.1 2.4-4.1-.1 1.3-4.2L-7 6.8Zm3.1.3 3.6-.6.4 4.7 3.2 4.1 2.6 1.3-.3 1.2-5.1-.3L-2 10.8Z"/>
+        <path d="m-3.2-5.4 1.4 1.5-1.5 4.4-1.2 1 .1-1.8z" class="figure-notch"/>
+      </g>
+      <g id="horde">
+        <path class="figure-shadow" d="m-19 12 13-3 18 2 7 3-6 2-20 .2z"/>
+        <use href="#walker" class="rear-walker" transform="translate(-9 -1) scale(.72)"/>
+        <use href="#walker" transform="translate(1 -2)"/>
+      </g>
+      <g id="mark-west"><use href="#horde"/><use href="#sign-west" class="lineage" transform="translate(12 9) scale(.69)"/></g>
+      <g id="mark-north"><use href="#horde"/><use href="#sign-north" class="lineage" transform="translate(12 9) scale(.69)"/></g>
+      <g id="grave-stone">
+        <path class="stone-edge" d="m-12 9-2-10 2-3 3 .2 2 11.5zM-7 10l.4-15.6 4.5-4.5 5.3.4 3.2 4.8-.1 13.8 6.5-.6 1.3 2.8-26 1.5-2-2.2z"/>
+        <path class="stone-face" d="m-4.9 7.5.4-12L-.7-8l3 .2 2.6 4.1-.2 10.2z"/>
+      </g>
+      <g id="site-west"><use href="#grave-stone"/><use href="#sign-west" class="stone-carving" transform="translate(.2 -.5) scale(.50)"/></g>
+      <g id="site-north"><use href="#grave-stone"/><use href="#sign-north" class="stone-carving" transform="translate(.2 -.5) scale(.50)"/></g>
+      <g id="mark-dormant"><use href="#grave-stone"/><path class="stone-carving" d="m-1.8-4.5 3 3-2.2 2 1.4 3.6" fill="none" stroke="currentColor" stroke-width="1.3"/></g>
+      <g id="mark-human">
+        <path class="figure-shadow" d="m-17 14 9-3 17 1 7 3-12 1z"/>
+        <path fill="currentColor" d="m-14-8 4-6h14l7 4 2 3-3 .2v8l-2 1 2.3 12.8-2.9.1L5.8 7.4l-9.6 5.1-.4 2.9-3 .2L-6 2.4h-2.2V-7.5z"/>
+        <path class="figure-notch" d="M-5-7h12v5H-5zm1.1 10h8.7l-8.4 6.2z"/>
+        <path class="lantern" d="M-4-6.4h4V-3h-4zm5.3 0h3V-3h-3z"/>
+        <path fill="currentColor" d="M-13 0h4v2h-4zm20-13 2 1v-6h-1z"/>
+      </g>
+      <g id="mark-militia">
+        <path class="figure-shadow" d="m-17 12 25-2 9 3-24 2z"/>
+        <path fill="currentColor" d="m-13-9 3-1 2.2 21.3-3 .2zM1-11l3-.5.9 22.8-3 .4zm11 2.1 3 .7-3.8 20.1-2.7-.3z"/>
+        <path class="barricade-board" d="m-16-.8 31-5 .8 4.1-31 5zm.8 7 29.5-.5v4.1l-29.6.3z"/>
+        <path class="lantern" d="M-5-5.5h3.8v4.4H-5z"/>
+      </g>
+      <g id="mark-mage"><path fill="currentColor" d="m-2-14 5 1 5 9-2 5 6 9-6 3-7-2-9 1 5-11-1.5-5z"/><path class="figure-notch" d="m.1-9 3.7 1 1.7 4.8-2.6 3-3.6-2L-3-5Zm-2.6 12 2.4-3-2.7 10-3.6.8z"/></g>
+      <g id="mark-outpost"><path class="empty-roof" d="m-7 1 6-5 7 5M-5 .8v5h9v-5"/><path class="figure-notch" d="M-1 2h2v4h-2z"/></g>
+      <g id="hud-zombie"><path fill="currentColor" fill-rule="evenodd" d="m-12-7 4-5 12-2 8 6-.5 10-4 3-1.5 7-3-1-1-4-2 5-3-.6-.8-5-4-1.6-4-4ZM-8-2l1 5 5-1 1-4Zm12-1L2.6 2l5 .4 1-5zm-4 6-2 3 3 1z"/></g>
+      <g id="hud-human"><path fill="currentColor" fill-rule="evenodd" d="m-13-7 4-6H7l6 6-3 1v10l-2 1 2 9H6L4 6h-8l-2 8h-4l2-9-2-1V-6Zm5 2v5h6v-5zm9 0v5h6v-5z"/></g>
+      <g id="hamlet">
+        <path class="town-silhouette" d="m-16 5 .2-5 4-3 4 2.4v3l2.4-.5v-9.3l4.6-4.4L4-7v5.2l4.1-2.8 6.6 4.3-.3 6.3-29 1.8z"/>
+        <path class="town-roof" d="m-16.6.2 4.5-3.7 5.2 2.9M-6-6.7l5.3-5.4L5-7M6.1-3.5l2.1-1.4L15 .3"/>
+        <path class="town-windows" d="M-12 1h1.8v2.2H-12zm8-5h2v2.6h-2zM0-.2h2v3H0zm8 1h2.4v2H8z"/>
+      </g>
+      <g id="chapel">
+        <path class="town-silhouette" d="M-12 7V-3l4-3 3 2v-7.5l3-4.8 2.8 5 .1 7.2 5.5-3.3 9 5.6v8z"/>
+        <path class="town-roof" d="m-12.5-2.7 4.3-3.5 3.7 2M-5-11.3l3.1-5 3.3 5M.9-3.4l5.8-4 9.1 5.8"/>
+        <path class="town-windows" d="M-2.8-9h1.6v3h-1.6zm-6 8h2v3.2h-2zM5 0h2v3H5zm5 0h2v3h-2z"/>
+      </g>
     </defs>
   </svg>
 
@@ -47,13 +85,7 @@
     <svg id="atlas" role="group" aria-labelledby="map-title map-desc" tabindex="0">
       <title id="map-title">이베리아반도 전선 지도</title>
       <desc id="map-desc">구역을 선택해 주둔 세력과 명령을 확인할 수 있습니다.</desc>
-      <defs>
-        <pattern id="grid" width="87.4" height="111.8" x="22.8" y="15.4" patternUnits="userSpaceOnUse">
-          <path d="M87.4 0H0v111.8" class="grid-line"/><path d="M0 3v-3h3m81.4 0h3v3M3 111.8H0v-3" class="grid-cross"/>
-        </pattern>
-        <pattern id="west-ink" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M-2 2l4-4M0 11 11 0m-2 13 4-4" class="west-hatch"/></pattern>
-        <pattern id="north-ink" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".8" class="north-dot"/></pattern>
-      </defs>
+      <defs></defs>
       <g id="world"></g><g id="map-names" aria-hidden="true"></g><g id="order-layer" aria-hidden="true"></g>
       <g id="unit-layer" role="group" aria-label="전선 구역"></g>
     </svg>
@@ -77,17 +109,18 @@
       <div id="guide-panel" class="panel-scroll guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
         <h2>지도 기호</h2>
         <div class="map-key">
-          <span><svg class="key-mark asset-west" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#mark-west"/></svg>서부 묘지</span>
-          <span><svg class="key-mark asset-north" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#mark-north"/></svg>북부 묘지</span>
+          <span><svg class="key-mark asset-west" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#mark-west"/></svg>서부 무리</span>
+          <span><svg class="key-mark asset-north" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#mark-north"/></svg>북부 무리</span>
           <span><svg class="key-mark asset-human" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#mark-human"/></svg>군대</span>
           <span><svg class="key-mark asset-militia" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#mark-militia"/></svg>자경단</span>
           <span><svg class="key-mark asset-mage" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#mark-mage"/></svg>술사</span>
-          <span><svg class="key-mark asset-dormant" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#mark-dormant"/></svg>빈 묘지</span>
+          <span><svg class="key-mark asset-dormant" viewBox="-18 -18 36 36" aria-hidden="true"><use href="#mark-dormant"/></svg>공동묘지</span>
         </div>
         <div class="line-key"><span><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg>진입</span>
           <span><svg class="icon" aria-hidden="true"><use href="#i-support"/></svg>지원</span>
           <span><svg class="icon" aria-hidden="true"><use href="#i-retreat"/></svg>퇴각</span>
           <span><svg class="icon" aria-hidden="true"><use href="#i-blocked"/></svg>저지</span></div>
+        <details><summary>지도 읽기</summary><p>몸을 숙인 두 형체가 좀비 무리입니다. 무리가 떠나도 비석은 남습니다. 가지 표식은 서부, 초승달은 북부 묘지에서 일어난 무리를 뜻합니다.</p><p>갈라진 흙은 좀비가 차지한 땅에 남은 자국입니다. 두 묘지의 자국이 이어진 중앙에서는 마을 창이 어두워집니다. 인간이 탈환하면 다시 불이 켜집니다.</p></details>
         <details><summary>전투 판정</summary><p>각 무리의 전력은 1입니다. 진입하는 무리에 지원을 더해 수비 전력과 비교합니다. 공격이 더 크면 점령하고, 동점이면 수비 측이 남습니다.</p><p>두 무리가 같은 땅에 각각 진입하면 지원이 성립하지 않습니다. 밀려난 무리는 빈 이웃 구역으로 퇴각합니다. 갈 곳이 없으면 해산합니다.</p></details>
         <details><summary>술사와 묘지</summary><p>술사는 점령 여부와 관계없이 한 턴에 한 구역을 걷습니다. 빈 묘지에 도착한 턴부터 두 턴 머물면 새로운 무리가 깨어납니다. 의식 중에도 다른 무리를 지휘할 수 있습니다.</p><p>술사가 있는 구역에 인간이 있고 지켜 줄 좀비가 없으면 체포됩니다.</p></details>
         <details><summary>확산과 탈환</summary><p>묘지별 무리는 고유 문양을 유지하며 서로 지원할 수 있습니다. 명령이 없는 무리는 비어 있는 미점령 이웃으로 한 칸 전진합니다.</p><p>자경단은 지역을 지키고 군대는 이동합니다. 대표 거점을 확보하고 그 나라 군대가 해산하면 점령합니다. 인간이 대표 거점을 되찾으면 국가도 탈환됩니다.</p></details>
@@ -116,8 +149,8 @@
     <section id="command" class="command surface" aria-label="중앙 거점 판정">
       <div class="target-state"><svg class="icon reticle" aria-hidden="true"><use href="#i-focus"/></svg><div><span id="phase-label">명령 배치</span><strong id="target-state">중앙 거점</strong></div></div>
       <div class="balance" role="group" aria-label="중앙 거점 전력">
-        <div id="attack-box" class="force"><span><svg class="force-mark" viewBox="-18 -18 36 36" aria-hidden="true"><use id="attack-mark" href="#mark-west"/></svg>공격</span><b id="attack-num">2</b></div><i aria-hidden="true">:</i>
-        <div id="defense-box" class="force"><span><svg class="force-mark" viewBox="-18 -18 36 36" aria-hidden="true"><use id="defense-mark" href="#mark-human"/></svg>방어</span><b id="defense-num">1</b></div>
+        <div id="attack-box" class="force"><span><svg class="force-mark" viewBox="-18 -18 36 36" aria-hidden="true"><use id="attack-mark" href="#hud-zombie"/></svg>공격</span><b id="attack-num">2</b></div><i aria-hidden="true">:</i>
+        <div id="defense-box" class="force"><span><svg class="force-mark" viewBox="-18 -18 36 36" aria-hidden="true"><use id="defense-mark" href="#hud-human"/></svg>방어</span><b id="defense-num">1</b></div>
       </div>
       <button type="button" id="phase-action"><span id="action-text">판정 보기</span><svg class="icon" aria-hidden="true"><use id="action-icon" href="#i-next"/></svg></button>
     </section>

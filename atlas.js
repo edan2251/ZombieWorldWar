@@ -21,7 +21,7 @@ const cases = {
     mover: "west", attackHelp: ["north"], defenseHelp: [], retreat: "east",
     actors: { west: "west", north: "north", center: "human" },
     before: ["중앙으로 모인 두 명령", "서부 무리는 중앙에 진입하고 북부 무리는 그 이동을 지원합니다. 중앙의 인간 수비대는 단독으로 방어합니다."],
-    after: ["서부 무리가 중앙을 점령", "서부 묘지 문양이 중앙 거점에 놓입니다. 북부 무리는 지원한 자리에 남고, 밀려난 인간 수비대는 비어 있던 동부로 퇴각합니다."]
+    after: ["서부 무리가 중앙을 점령", "서부 무리가 중앙으로 들어오면 두 묘지의 흔적이 이어집니다. 북부 무리는 묘지에 남고 인간 수비대는 동부로 퇴각합니다."]
   },
   draw: {
     mover: "west", attackHelp: ["north"], defenseHelp: ["east"],
@@ -71,7 +71,7 @@ const caseLabels = {
 };
 const names = {west: "서부 묘지", north: "북부 묘지", human: "인간", quiet: "미점령"};
 const unitNames = {west: "서부 무리", north: "북부 무리", human: "군대", militia: "자경단"};
-const colors = {zombie: "#b9dc93", human: "#efac88", retreat: "#bfceca"};
+const colors = {zombie: "var(--zombie)", human: "var(--human)", retreat: "var(--retreat)"};
 const svgNS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
 const atlas = $("atlas"), world = $("world"), orders = $("order-layer"), units = $("unit-layer");
@@ -82,6 +82,77 @@ const cells = {}, markers = {};
 const mapNames = [];
 let board;
 
+// Each pair of plates meets on the same district boundary. The inner halves are
+// exposed only when the corresponding cemetery and the central stronghold are held.
+const graveRoads = {
+  west: {
+    home: {
+      bank: "M158 211l13-9 9 1 9-11 9 7 9-3 8 9 9 1 7 9 17 6-1 6-14-2-11 4-14-4-9 3-15-7-11 4-14-5 12-5z",
+      seam: "M157 215l17-7 9 3 10-5 12 9 10-2 12 9 9-3 10 6",
+      twigs: "M184 210l-3-12-6-3m29 19 3-10 5-3m13 20-11 7-5 9m-11-11-9-8-10 2",
+      prints: [[174,213,-18],[204,219,24],[217,219,14],[234,226,22]]
+    },
+    inward: {
+      bank: "M240 222l15 1 9 9 14-1 10 9 18-5 9 6 14-3 12 7 10-3 23 5 6 7-19 3-12-4-9 3-14-8-13 2-10-6-17 4-13-10-12 1-10-9-12-3z",
+      seam: "M246 225l11 3 9 8 12-2 10 10 18-6 9 6 14-3 12 8 10-3 20 3",
+      twigs: "M266 236l-8 8 1 8-5 3m34-12-2-11-9-7m30 12 6-10 8-1m8 15-4 11 4 6m12-9 7 10 9 3",
+      prints: [[258,232,22],[279,239,6],[296,245,-21],[320,248,13],[345,254,-12],[362,251,8]]
+    }
+  },
+  north: {
+    home: {
+      bank: "M310 92l8-3 2-9 9 10 11 1-3 8 7 7-7 10 4 6-7 11 8 6-1 7 11 9-3 7-10-9-5-9-10-5 2-10-6-11 4-10-5-10z",
+      seam: "M320 86l9 10-2 8 4 7-6 9 7 8-4 8 12 7-2 5 12 9",
+      twigs: "M327 105l-11 1-7 7m16 7-11-2-5-6m23 16 9-5 1-6m-3 26-11 5-7-2",
+      prints: [[326,100,64],[325,113,119],[328,131,78],[339,148,51]]
+    },
+    inward: {
+      bank: "M346 153l9 7-3 12 10 10-5 10 7 8-4 9 12 10-4 12 10 15-6 6-13-20 3-11-11-9 4-11-8-10 4-9-9-8z",
+      seam: "M350 157l.5 5-3.5 10 10 9-4 10 7 9-4 10 12 10-4 12 7 17",
+      twigs: "M348 172l-9 1-4 8m22 1 10-4 3-6m-10 29 11 3 6-5m-10 22-7-1-8 6m12 8 9 2 8-3",
+      prints: [[353,168,101],[352,186,72],[357,197,53],[362,215,73],[368,231,106],[369,241,65]]
+    }
+  }
+};
+const settlements = {
+  southwest: [[184,305,"hamlet",.65]],
+  center: [[303,204,"chapel",.81],[409,278,"hamlet",.68]],
+  east: [[498,226,"hamlet",.76]],
+  south: [[348,380,"chapel",.68]]
+};
+
+function drawGraveRoad(parent, plate) {
+  make(parent, "path", {d: plate.bank, class: "trail-bank"});
+  make(parent, "path", {d: plate.twigs, class: "trail-twigs"});
+  make(parent, "path", {d: plate.seam, class: "trail-rim", pathLength: 1});
+  make(parent, "path", {d: plate.seam, class: "trail-cut", pathLength: 1});
+  for (const [x, y, angle] of plate.prints)
+    make(parent, "use", {href: "#tread", transform: "translate(" + x + " " + y + ") rotate(" + angle + ")", class: "track-print"});
+}
+
+function prepareLandscape() {
+  const relief = make(world, "g", {class: "landscape", "aria-hidden": "true", "clip-path": "url(#mainland)"});
+  make(relief, "path", {d: iberianRivers.join(" "), class: "river"});
+  for (const id of Object.keys(regions)) {
+    const district = make(relief, "g", {"clip-path": "url(#district-" + id + ")"});
+    const layer = make(district, "g", {"clip-path": "url(#coast-" + regions[id].country + ")", class: "landscape-region"});
+    cells[id].art = layer;
+    for (const [x, y, type, scale] of settlements[id] || []) {
+      make(layer, "use", {href: "#" + type, transform: "translate(" + x + " " + y + ") scale(" + scale + ")", class: "settlement"});
+    }
+    if (graveRoads[id]) {
+      const road = make(layer, "g", {class: "source-trail"});
+      drawGraveRoad(road, graveRoads[id].home);
+    }
+    if (id === "center") {
+      for (const [source, road] of Object.entries(graveRoads)) {
+        const link = make(layer, "g", {class: "grave-link", "data-source": source});
+        drawGraveRoad(link, road.inward);
+      }
+    }
+  }
+}
+
 function prepareMap() {
   for (const [side, color] of Object.entries(colors)) {
     const arrow = make(defs, "marker", {id: "arrow-" + side, viewBox: "0 0 12 12", refX: 10, refY: 6,
@@ -91,36 +162,41 @@ function prepareMap() {
       fill: retreat ? "none" : color, stroke: color, "stroke-width": 1.5});
     const diamond = make(defs, "marker", {id: "help-" + side, viewBox: "0 0 10 10", refX: 5, refY: 5,
       markerWidth: 10, markerHeight: 10, markerUnits: "userSpaceOnUse", orient: "auto"});
-    make(diamond, "path", {d: "m5 1 4 4-4 4-4-4z", fill: "#182220", stroke: color, "stroke-width": 1.7});
+    make(diamond, "path", {d: "m5 1 4 4-4 4-4-4z", fill: "var(--mark-shadow)", stroke: color, "stroke-width": 1.7});
   }
-  make(world, "rect", {x: -12000, y: -6000, width: 24000, height: 12000, fill: "url(#grid)"});
   for (const d of Object.values(surroundingLand)) make(world, "path", {d, class: "context-land"});
+  const mainland = make(defs, "clipPath", {id: "mainland"});
   for (const [id, coast] of Object.entries(coastlines)) {
     make(world, "path", {d: coast.main + coast.rest, class: "coastal-shelf"});
     make(world, "path", {d: coast.main + coast.rest, class: "island"});
     const clip = make(defs, "clipPath", {id: "coast-" + id});
-    make(clip, "path", {d: coast.main});
+    make(clip, "path", {id: "outline-" + id, d: coast.main});
+    make(mainland, "use", {href: "#outline-" + id});
   }
   for (const [id, r] of Object.entries(regions)) {
     const cell = make(world, "g", {class: "region-cell", "clip-path": "url(#coast-" + r.country + ")", "data-pick": id});
     const fill = make(cell, "polygon", {points: r.polygon, class: "region-fill"});
-    const ink = make(cell, "polygon", {points: r.polygon, "pointer-events": "none"});
+    const district = make(defs, "clipPath", {id: "district-" + id});
+    make(district, "polygon", {points: r.polygon});
     make(cell, "polygon", {points: r.polygon, class: "region-line"});
     make(cell, "polygon", {points: r.polygon, class: "pick-light"});
-    cells[id] = {cell, fill, ink};
+    cells[id] = {cell, fill};
     const mark = make(units, "g", {class: "map-unit", role: "button", tabindex: 0, "data-pick": id,
       "aria-controls": "region-panel", "aria-expanded": "false"});
     const hint = make(mark, "title");
     make(mark, "rect", {x: -24, y: -24, width: 48, height: 60, class: "hit"});
     const bracket = make(mark, "path", {d: "M-24-13v-9h9m30 0h9v9m0 26v9h-9m-30 0h-9v-9", class: "brackets"});
+    const site = r.grave ? make(mark, "use", {href: r.grave === "dormant" ? "#mark-dormant" : "#site-" + r.grave,
+      class: "grave-site" + (r.grave === "dormant" ? " sleeping" : "")}) : null;
     const badge = make(mark, "g"), glyph = make(badge, "use");
     if (id === "north") {
-      const mage = make(mark, "g", {class: "asset-mage", transform: "translate(27 -18) scale(.82)"});
+      const mage = make(mark, "g", {class: "asset-mage", transform: "translate(28 -18) scale(.78)"});
       make(mage, "use", {href: "#mark-mage"});
     }
     const name = label(mark, 0, 41, r.label, "unit-name");
-    markers[id] = {mark, hint, bracket, badge, glyph, name};
+    markers[id] = {mark, hint, bracket, site, badge, glyph, name};
   }
+  prepareLandscape();
   for (const coast of Object.values(coastlines)) make(world, "path", {d: coast.main + coast.rest, class: "coast-edge"});
   const places = [
     [35, 255, "Atlântico", "water"], [666, 332, "Mediterráneo", "water"],
@@ -131,7 +207,7 @@ function prepareMap() {
     mapNames.push({x, y, angle, node: label($("map-names"), 0, 0, text, "map-name " + type)});
 }
 
-function tokenScale() { return camera.width < 640 ? .88 : 1.12; }
+function tokenScale() { return camera.width < 640 ? 1.04 : 1.38; }
 function homeCenter() { return {x: camera.width < 640 ? 368 : 407, y: 238}; }
 function toScreen([x, y]) {
   const scale = camera.base * camera.zoom;
@@ -178,13 +254,21 @@ function orderAt(id) {
 
 function updateTerritory() {
   for (const [id, r] of Object.entries(regions)) {
-    const {fill, ink} = cells[id], owner = board.owners[id], actor = board.actors[id];
+    const {fill, art} = cells[id], owner = board.owners[id], actor = board.actors[id];
     fill.dataset.owner = owner;
-    ink.setAttribute("fill", owner === "west" || owner === "north" ? "url(#" + owner + "-ink)" : "none");
+    art.dataset.owner = owner;
+    if (id === "center") {
+      for (const link of art.querySelectorAll(".grave-link")) {
+        const source = link.dataset.source;
+        const connected = (owner === "west" || owner === "north") && board.owners[source] === source;
+        link.classList.toggle("joined", connected);
+        link.classList.toggle("arriving", connected && board.captured);
+      }
+    }
     const {mark, hint, badge, glyph} = markers[id];
-    const kind = actor || (r.grave ? "dormant" : "outpost");
-    const awake = !actor && (id === "west" || id === "north");
-    badge.setAttribute("class", "asset-" + (awake ? id : kind));
+    const kind = actor || "outpost";
+    badge.setAttribute("class", "asset-" + kind);
+    badge.style.display = r.grave && !actor ? "none" : "";
     glyph.setAttribute("href", "#mark-" + kind);
     mark.classList.toggle("target", id === "center");
     mark.classList.toggle("vacant", !actor);
@@ -239,7 +323,13 @@ function paintCamera() {
     m.mark.setAttribute("transform", "translate(" + toScreen(r.at).join(" ") + ")");
     m.badge.setAttribute("transform", "scale(" + tokenScale() + ")");
     m.bracket.setAttribute("transform", "scale(" + tokenScale() + ")");
-    const offset = camera.width < 640 ? 32 : 39;
+    if (m.site) {
+      const small = camera.width < 640;
+      const transform = board.actors[id] ? (small ? "translate(-21 4) scale(.75)" : "translate(-28 5) scale(.94)")
+        : "scale(" + tokenScale() + ")";
+      m.site.setAttribute("transform", transform);
+    }
+    const offset = camera.width < 640 ? 35 : 43;
     m.name.setAttribute("y", id === "north" ? -offset : (board.actors[id] ? offset : 28));
   }
   drawOrders();
@@ -377,7 +467,7 @@ function render(announce = false) {
   for (const [which, actor, strength] of [["attack", entering, a], ["defense", defending, d]]) {
     const box = $(which + "-box"), side = sideOf(actor);
     box.dataset.side = side;
-    $(which + "-mark").setAttribute("href", "#mark-" + actor);
+    $(which + "-mark").setAttribute("href", "#hud-" + side);
     const info = (side === "zombie" ? "좀비 " : "인간 ") + (which === "attack" ? "공격 " : "방어 ") + strength;
     box.title = info; box.setAttribute("aria-label", info); box.setAttribute("role", "img");
     $(which + "-num").textContent = strength;
