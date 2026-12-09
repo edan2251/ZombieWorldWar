@@ -150,3 +150,8 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
   #end-turn {min-width:84px;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.field-piece .piece-graphic{transition:none}}
+.field-stack {pointer-events:none}
+.field-stack rect {fill:#2c3327;stroke:#c4d59e;stroke-width:1.2}
+.field-stack text {fill:#e8f2cf;font:800 11px/1 system-ui,sans-serif;text-anchor:middle}
+.field-stack.human rect {fill:#26303a;stroke:#acc9d4}
+.field-stack.human text {fill:#dbe8ee}

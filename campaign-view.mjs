@@ -1,4 +1,4 @@
-import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,graveLinks,zombieHeld,mageReach} from "./campaign-rules.mjs?v=4";
+import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach} from "./campaign-rules.mjs?v=5";
 
 const ns="http://www.w3.org/2000/svg";
 function svg(parent,tag,attributes={},text="") {
@@ -19,24 +19,6 @@ const soil=owner=>owner===HUMAN?"#414e56":owner?ground[sourceStyle(owner)]:"#393
 export const pawnName=u=>({army:"정규군",militia:"자경단",search:"수색대",horde:"좀비 무리"})[u.kind];
 export const pawnMark=u=>isHorde(u)?sourceStyle(u.home):u.kind==="army"?"human":u.kind;
 const oceans=[[-12,38,"Atlântico"],[4,38,"Mediterrâneo"],[-36,32,"Atlantic Ocean"],[75,-24,"Indian Ocean"],[-135,-12,"Pacific Ocean"],[148,30,"Pacific Ocean"]];
-
-// Trace one connected set of paths between held cemeteries, pruning branches that reach no grave.
-function cemeteryTrails(world, state) {
-  const edges=[];
-  for(const [root,...otherGraves] of graveLinks(world,state)){
-    const parent=new Map([[root,null]]);
-    for(const at of parent.keys()){
-      for(const next of world.regions[at].land)
-        if(!parent.has(next)&&zombieHeld(state,next))parent.set(next,at);
-    }
-    const connected=new Set([root]);
-    for(let at of otherGraves)while(!connected.has(at)){
-      const next=parent.get(at);
-      edges.push([at,next]);connected.add(at);at=next;
-    }
-  }
-  return edges;
-}
 
 export class CampaignView {
   constructor(world,onPick,command=null) {
@@ -94,7 +76,6 @@ export class CampaignView {
     if(!this.pending)this.pending=requestAnimationFrame(()=>{this.pending=0;this.draw();});
   }
   setBoard(s,ours,humans,selection,mageTo,draft){
-    if(this.state!==s)this.trails=cemeteryTrails(this.world,s);
     this.draft=draft;this.state=s;this.ours=ours;this.humans=humans;this.selection=selection;this.mageTo=mageTo;
     if(!this.width)this.resize();else this.draw();
   }
@@ -115,19 +96,8 @@ export class CampaignView {
     if(!this.state||!this.width)return;
     this.land.setAttribute("transform","translate("+this.point([0,0]).join(" ")+") scale("+this.camera.k+")");this.terrain();
     for(const g of [this.names,this.passages,this.sites,this.orders,this.pawns,this.fronts])g.replaceChildren();
-    this.towns={};this.units={};this.drawTrails();this.drawOrders();this.drawPlaces();this.drawPieces();this.drawTotals();
+    this.towns={};this.units={};this.drawOrders();this.drawPlaces();this.drawPieces();this.drawTotals();
     if(this.anim)this.paint(this.anim.t);
-  }
-  drawTrails(){
-    if(this.camera.k<7)return;
-    for(const [id,next] of this.trails){
-      const a=this.world.regions[id].at,b=this.world.regions[next].at;
-      if(Math.abs(a[0]-b[0])>180||(!this.visible(this.point(a))&&!this.visible(this.point(b))))continue;
-      const d="M"+a.join(" ")+"Q"+curve(a,b,.5).join(" ")+" "+b.join(" ");
-      const g=svg(this.fronts,"g");
-      if(this.anim&&[id,next].some(at=>this.anim.before.owners[at]!==this.state.owners[at]))g.setAttribute("class","fresh-track");
-      svg(g,"path",{d,class:"field-trail-under"});svg(g,"path",{d,class:"field-trail"});
-    }
   }
   arrow(a,b,side,kind,auto=false,parent=this.orders){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<7)return;
@@ -157,8 +127,7 @@ export class CampaignView {
     if(this.anim){
       const team=id=>isHorde(this.anim.before.units[id])?"zombie":"human";
       for(const m of this.anim.combat.moves)if(m.to)this.route(m.from,m.to,m.type==="retreat"?"retreat":team(m.id),m.type);
-      for(const m of this.anim.combat.assists||[])this.route(m.from,m.to,team(m.id),"help");
-      for(const m of this.anim.combat.bounced||[])this.route(m.from,m.to,team(m.id),"blocked");
+      for(const m of this.anim.combat.moves)if(m.toward)this.route(m.from,m.toward,team(m.id),"blocked");
       return;
     }
     const all={...this.humans,...this.ours};
@@ -175,14 +144,14 @@ export class CampaignView {
     for(const n of this.world.regions[at].sea){
       const a=this.world.regions[at].at,b=this.world.regions[n].at;
       if(Math.abs(a[0]-b[0])>180)continue;
-      svg(this.passages,"path",{d:"M"+this.point(a).join(" ")+"L"+this.point(b).join(" "),class:"field-passage"+(s.ports[n]||s.ports[at]?" open":"")});
+      svg(this.passages,"path",{d:"M"+this.point(a).join(" ")+"L"+this.point(b).join(" "),class:"field-passage"+(s.mage===at?" open":"")});
     }
   }
   drawPlaces(){
     const s=this.state,k=this.camera.k,occupied=occupantMap(s),labels=[];
     for(const [id,r] of Object.entries(this.world.regions)){
       const p=this.point(r.at);if(!this.visible(p,35))continue;
-      const seat=this.world.countries[r.country].seat===id,grave=s.graves[id],active=Boolean(grave)&&zombieHeld(s,id);
+      const seat=this.world.countries[r.country].seat===id,grave=s.graves[id],active=false;
       if(k<17){
         const size=this.districtCounts[r.country];
         if(seat||active){
@@ -198,14 +167,14 @@ export class CampaignView {
       const group=svg(this.sites,"g",{transform:"translate("+p.join(" ")+")",class:"site-mark","data-tile":id,role:"button",tabindex:0,"aria-label":r.name+" 구역"});
       svg(group,"rect",{x:-15,y:-16,width:30,height:31,class:"hit"});
       const busy=occupied[id]||s.mage===id,scale=this.small?.72:.88;
-      if(grave)svg(group,"use",{href:active?"#site-"+sourceStyle(id):"#mark-dormant",transform:"translate("+(busy?-24:-8)+" 2) scale("+scale+")"});
+      if(grave)svg(group,"use",{href:"#mark-dormant",transform:"translate("+(busy?-24:-8)+" 2) scale("+scale+")"});
       if(seat||(!grave&&k>=26)){
         const town=svg(group,"g",{class:"field-town",transform:"translate("+(busy?21:grave?15:0)+" -5) scale("+scale+")"});
         svg(town,"use",{href:seat?"#site-tower":"#hamlet",class:seat?"garrison-site":""});this.towns[id]=town;this.town(town,s.owners[id]);
       }
       if(r.sea.length && (k>=32||this.selection?.type==="mage")){
         const anchor=svg(group,"svg",{x:-7,y:busy?20:8,width:12,height:12,viewBox:"0 0 24 24",class:"icon"});
-        svg(anchor,"use",{href:"#w-port",color:s.ports[id]?"#cecfb0":"#a0a7aa"});
+        svg(anchor,"use",{href:"#w-port",color:s.mage===id?"#cecfb0":"#a0a7aa"});
       }
       labels.push({p:[p[0],p[1]+(busy?36:r.sea.length?28:21)],name:r.name,rank:s.mage===id?10:isHorde(occupied[id])?8:grave?6:seat?4:2});
     }
@@ -237,7 +206,7 @@ export class CampaignView {
   town(node,owner){node.classList.toggle("human",owner===HUMAN);node.classList.toggle("undead",Boolean(owner)&&owner!==HUMAN);}
   drawPieces(){
     const s=this.state,units={...this.anim?.before.units,...s.units},occupied=occupantMap(s);
-    const make=(id,at,mark,side,label,offset)=>{
+    const make=(id,at,mark,side,label,offset,count=1)=>{
       const pos=this.point(this.world.regions[at].at),entry=this.anim?.routes[id];
       if(!this.visible(pos,70)&&(!entry||!this.visible(this.point(entry.a),70)))return;
       const small=this.camera.k<17;if(small&&side==="human")return;
@@ -248,6 +217,10 @@ export class CampaignView {
       svg(g,"title",{},label);svg(g,"rect",{x:-22,y:-25,width:44,height:47,class:"hit"});
       svg(g,"path",{d:"M-21-12v-8h7m29 0h7v8M22 10v9h-7m-29 0h-7v-9",class:"piece-frame"});
       svg(g,"use",{href:"#mark-"+mark,class:"piece-graphic"});
+      if(count>1){
+        const stack=svg(g,"g",{class:"field-stack "+side,transform:"translate(-17 -17)","aria-hidden":"true"});
+        svg(stack,"rect",{x:-8,y:-8,width:16,height:16,rx:1});svg(stack,"text",{x:0,y:4.5},String(count));
+      }
       if(!this.anim&&(mage?this.mageTo:this.draft[id])){
         const badge=svg(g,"g",{class:"field-order-check",transform:"translate(14 -15)","aria-hidden":"true"});
         svg(badge,"rect",{x:-5.5,y:-5.5,width:11,height:11,rx:1});
@@ -275,7 +248,17 @@ export class CampaignView {
         svg(g,"use",{href:"#hud-zombie",transform:"translate(-4 0) scale(.33)"});
         svg(g,"text",{x:3,y:3.5},String(count));
       }
-    }else for(const u of Object.values(units))make(u.id,u.at,pawnMark(u),isHorde(u)?"zombie":"human",this.world.regions[u.at].name+" "+pawnName(u),[0,0]);
+    }else{
+      // A stack fans out up and to the left; the top piece carries the count and is the one you grab.
+      const stacks={};
+      for(const u of Object.values(units))(stacks[u.at]??=[]).push(u);
+      for(const list of Object.values(stacks)){
+        const n=list.length;
+        list.sort((a,b)=>Number(Boolean(this.draft?.[b.id]))-Number(Boolean(this.draft?.[a.id]))||b.id.localeCompare(a.id,"en",{numeric:true}));
+        list.forEach((u,i)=>{const d=Math.min(n-1-i,4);
+          make(u.id,u.at,pawnMark(u),isHorde(u)?"zombie":"human",this.world.regions[u.at].name+" "+pawnName(u)+(n>1?" "+n+"개 중":""),[-d*5,-d*4],i===n-1?n:1);});
+      }
+    }
     make("mage",s.mage,"mage","mage","주술사 · "+this.world.regions[s.mage].name,this.camera.k<7?[8,-13]:occupied[s.mage]?[this.small?22:27,-18]:[0,0]);
   }
   animate(before,result,finish){
@@ -287,7 +270,7 @@ export class CampaignView {
       if(Math.abs(a[0]-b[0])>180)a[0]+=Math.sign(b[0]-a[0])*360;
       return {a,b,kind};
     };
-    for(const m of result.combat.moves){routes[m.id]=trip(m.from,m.to||m.from,m.type);if(m.to)entering[m.to]=routes[m.id];}
+    for(const m of result.combat.moves){routes[m.id]=trip(m.from,m.to||m.toward||m.from,m.type);if(m.to)entering[m.to]=routes[m.id];}
     if(before.mage!==result.state.mage)routes.mage=trip(before.mage,result.state.mage,"move");
     for(const id of result.changes){
       const path=this.paths[id],r=this.world.regions[id],route=entering[id],box=path.getBBox();
@@ -349,7 +332,7 @@ export class CampaignView {
     const a=this.point(this.world.regions[from].at),label=target&&this.command.target(drag.kind,drag.id,target);
     let b=p;
     if(label&&target!==from){b=this.point(this.world.regions[target].at);this.paths[target]?.classList.add("drag-target");}
-    const side=drag.kind==="mage"?"mage":"zombie",kind=label==="지원수비"?"help":"move";
+    const side=drag.kind==="mage"?"mage":"zombie",kind="move";
     if(Math.hypot(b[0]-a[0],b[1]-a[1])>=7)this.arrow(a,b,side,kind,!label,this.preview);
     const tag=svg(this.preview,"g",{class:"drag-label"+(label?"":" invalid"),transform:"translate("+p[0]+" "+(p[1]-30)+")"});
     const text=label||(target?"갈 수 없음":"취소");
