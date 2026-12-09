@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="이베리아반도의 실제 지도에서 묘지별 좀비 세력의 이동, 지원, 영토 탈환을 비교하는 좀비세계정복 기획 시안.">
+  <title>이베리아 전선 · 좀비세계정복</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='6' fill='%232c5149'/%3E%3Cpath d='M12 30V17a8 8 0 0 1 16 0v13Zm-3 1h22M20 13v12m-5-8 5 5 5-5' fill='none' stroke='%23f5eddb' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./atlas.css">
+  <script defer src="./geography.js"></script>
+  <script defer src="./atlas.js"></script>
+</head>
+<body>
+  <a class="skip" href="#front">지도로 바로가기</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="brand" href="#front" aria-label="좀비세계정복 전선 지도">
+        <svg aria-hidden="true" viewBox="0 0 40 40"><path d="M5 32h30M9 29V19c0-3 2-5 5-5m12 0c3 0 5 2 5 5v10M14 29V13a6 6 0 0 1 12 0v16M20 12v11m-4-7 4 4 4-4"/></svg>
+        <span>좀비세계정복</span>
+      </a>
+      <nav aria-label="페이지 탐색"><a href="#front">전선 지도</a><a href="#notes">기획 노트</a></nav>
+      <a class="repo" href="https://github.com/edan2251/ZombieWorldWar" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="front" aria-labelledby="front-title">
+      <div class="intro">
+        <div><p class="overline"><span class="ink-rule"></span>지도 기획 시안</p><h1 id="front-title">이베리아 전선</h1></div>
+        <p class="intro-copy">두 묘지에서 일어난 무리가 한 거점을 노립니다.<br>명령 배치와 판정 후의 지도를 비교해 보세요.</p>
+      </div>
+      <div class="workspace">
+        <figure class="map-card">
+          <figcaption class="map-top"><span class="map-name"><span class="tiny-cross" aria-hidden="true">⌖</span> 이베리아반도</span>
+            <div class="stage" role="group" aria-label="지도 표시 시점">
+              <button type="button" data-phase="before" aria-pressed="true">명령 배치</button>
+              <button type="button" data-phase="after" aria-pressed="false">판정 후</button>
+            </div>
+          </figcaption>
+          <div class="map-plate">
+            <svg id="atlas" viewBox="0 0 820 490" role="img" aria-labelledby="atlas-title atlas-desc">
+              <title id="atlas-title">이베리아반도 전선 지도</title><desc id="atlas-desc">서부 묘지 무리의 중앙 진입을 북부 묘지가 지원합니다.</desc>
+              <defs>
+                <pattern id="field-grid" width="87.4" height="55.9" patternUnits="userSpaceOnUse" x="22.8" y="15.4"><path d="M87.4 0H0V55.9" fill="none" stroke="#8d998c" stroke-opacity=".25" stroke-width=".8"/></pattern>
+                <pattern id="sea-stipple" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".53" fill="#77887b" opacity=".29"/></pattern>
+                <pattern id="west-ink" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" fill="none" stroke="#638f7e" opacity=".30" stroke-width="1"/></pattern>
+                <pattern id="north-ink" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#568273" opacity=".40"/></pattern>
+                <pattern id="human-ink" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M2 4.5h3" stroke="#ad8269" opacity=".32" stroke-width="1"/></pattern>
+                <g id="sign-west"><path d="M0-9v18M-7-5l7 7 7-7M-4 9h8"/></g>
+                <g id="sign-north"><path d="M4-9A9 9 0 1 0 8 5 8.2 8.2 0 0 1 4-9Z" fill="currentColor" stroke="none"/></g>
+                <g id="sign-human"><path d="M-7 8H7M-6 7V-2h12v9M-7-3v-5h3v3h3v-3h3v3h3v-3h3v5M-1 7V3h2v4"/></g>
+                <g id="sign-militia"><path d="M0-9 7-6v6q0 6-7 10-7-4-7-10v-6Z"/><path d="M-3 0h6"/></g>
+                <g id="sign-mage"><path d="M0-7q-4 3-5 9l-2 4H7L5 2Q4-4 0-7Z"/><path d="M-3 2q3 3 6 0"/></g>
+              </defs>
+              <g id="base-layer"></g><g id="order-layer"></g><g id="unit-layer"></g>
+            </svg>
+            <noscript><p class="no-js">지도 예시를 바꾸려면 JavaScript를 켜 주세요. 아래 기획 노트에서 규칙을 읽을 수 있습니다.</p></noscript>
+          </div>
+          <div class="legend" aria-label="지도 범례">
+            <span><i class="arrow-example move" aria-hidden="true"></i>진입</span>
+            <span><i class="arrow-example assist" aria-hidden="true"></i>지원</span>
+            <span><i class="arrow-example retreat" aria-hidden="true"></i>퇴각</span>
+            <span class="legend-mage"><i aria-hidden="true"></i>술사</span>
+            <span class="map-note">실제 국경 · 가상 전투 구역</span>
+          </div>
+        </figure>
+        <aside class="case-panel" aria-labelledby="case-title">
+          <h2 id="case-title">판정 예시</h2>
+          <div class="case-choices" role="group" aria-label="판정 예시 선택">
+            <button type="button" data-case="advance" aria-pressed="true">합동 진입</button>
+            <button type="button" data-case="draw" aria-pressed="false">동점 방어</button>
+            <button type="button" data-case="repel" aria-pressed="false">방어 우세</button>
+            <button type="button" data-case="retake" aria-pressed="false">인간 탈환</button>
+          </div>
+          <div class="case-story" aria-live="polite" aria-atomic="true">
+            <div class="score"><div id="attack-box"><span class="side-name" id="attacker">좀비 공격</span><strong id="attack-num">2</strong><small id="attack-math">진입 1 + 지원 1</small></div>
+            <span class="score-vs" aria-hidden="true">대</span>
+            <div id="defense-box"><span class="side-name" id="defender">인간 방어</span><strong id="defense-num">1</strong><small id="defense-math">수비 1</small></div></div>
+            <h3 id="result-title">중앙으로 모인 두 명령</h3>
+            <p id="result-body">서부 무리는 진입하고 북부 무리는 제자리에서 지원합니다.</p>
+          </div>
+          <ul id="orders-list" class="orders-list" aria-label="참여 무리의 명령"></ul>
+          <div class="case-bottom"><span class="case-dot"></span><span id="case-meta">공격의 목적지 · 중앙 거점</span></div>
+        </aside>
+      </div>
+    </section>
+    <section class="notes" id="notes" aria-labelledby="notes-title">
+      <div class="section-title"><h2 id="notes-title">기획 노트</h2><span class="section-line"></span></div>
+      <div class="note-grid">
+        <article><h3><span class="note-icon" aria-hidden="true">◇</span>술사와 공동묘지</h3><p>술사는 세력 밖의 땅도 턴마다 한 구역씩 걷습니다. 첫 테스트에서는 빈 묘지에 도착한 턴을 포함해 두 턴 머물면 새 좀비 세력이 깨어납니다. 의식 중에도 기존 무리를 지휘합니다.</p></article>
+        <article><h3><span class="note-icon" aria-hidden="true">⇢</span>묘지를 잇는 지원</h3><p>한 구역에 한 무리를 둡니다. 술사는 한 무리의 진입과 이웃 무리의 지원을 묶어 예약합니다. 지원하는 무리는 자리를 지키며, 각 묘지는 서로 협력해도 고유 문양을 유지합니다.</p></article>
+        <article><h3><span class="note-icon" aria-hidden="true">⚑</span>점령과 탈환</h3><p>자경단은 자기 구역을 지키고 군대는 지역을 오갑니다. 국가 점령 기준안은 해당국 군대 해산과 대표 거점 확보입니다. 정복 뒤에도 인간 측이 대표 거점을 되찾으면 국가를 탈환합니다.</p></article>
+      </div>
+      <details><summary>지도 화풍과 표시 원칙</summary><p>두 가지 잉크로 찍은 인쇄 지도를 기준으로 삼았습니다. 청록색 묘비는 좀비, 적갈색 방패는 인간입니다. 가지 문양과 빗금은 서부 묘지, 초승달과 점은 북부 묘지를 나타냅니다. 실선 화살표는 이동, 점선과 작은 마름모는 지원, 회색 점선 화살표는 퇴각입니다.</p></details>
+      <details><summary>자동 확산과 퇴각은 어떻게 처리하나요?</summary><p>첫 테스트 기본값은 별도 명령이 없는 무리가 빈 미점령 이웃으로 한 구역 이동하는 것입니다. 수동 진입·지원이 우선합니다. 밀려난 무리는 유효한 빈 인접지로 퇴각하고, 갈 곳이 없으면 해산합니다. 퇴각지가 하나면 자동 처리하고 여러 곳이면 플레이어가 고르는 안을 권합니다.</p></details>
+    </section>
+  </main>
+  <footer class="wrap"><span>좀비세계정복</span><div><a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/" target="_blank" rel="noopener noreferrer">지도 자료 · Natural Earth ↗</a><a href="https://renegadegamestudios.com/content/File%20Storage%20for%20site/Rulebooks/Diplomacy/DiplomacyRGS_QuickStartRules_lo.pdf" target="_blank" rel="noopener noreferrer">지원 규칙 참고 · Diplomacy ↗</a></div></footer>
+</body>
+</html>
