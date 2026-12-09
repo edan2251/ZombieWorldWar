@@ -43,18 +43,6 @@ const cases = {
   }
 };
 
-const svgNS = "http://www.w3.org/2000/svg";
-const colors = { zombie: "#27594b", human: "#994e37", retreat: "#56645a" };
-const texture = { west: "west-ink", north: "north-ink", human: "human-ink" };
-const terrainFill = { west: "#b2c9b1", north: "#c5d3b9", human: "#e7c6ad", quiet: "#eee9d6" };
-const atlas = document.getElementById("atlas");
-const defs = atlas.querySelector("defs");
-const base = document.getElementById("base-layer");
-const orders = document.getElementById("order-layer");
-const units = document.getElementById("unit-layer");
-const cellLayers = {};
-const state = { example: "advance", phase: "before" };
-
 function make(parent, name, attributes = {}, value = "") {
   const element = document.createElementNS(svgNS, name);
   for (const [key, attr] of Object.entries(attributes)) element.setAttribute(key, String(attr));
@@ -67,58 +55,6 @@ function label(parent, x, y, value, css, anchor = "middle") {
   return make(parent, "text", { x, y, class: css, "text-anchor": anchor }, value);
 }
 
-function prepareMap() {
-  for (const [name, color] of Object.entries(colors)) {
-    const marker = make(defs, "marker", { id: "arrow-" + name, viewBox: "0 0 10 8", refX: 9, refY: 4, markerWidth: 4.5, markerHeight: 4.5, orient: "auto" });
-    make(marker, "path", { d: "M0 0 10 4 0 8 2.5 4Z", fill: color });
-    const diamond = make(defs, "marker", { id: "help-" + name, viewBox: "0 0 10 10", refX: 5, refY: 5, markerWidth: 3.5, markerHeight: 3.5, orient: "auto" });
-    make(diamond, "path", { d: "M5 1 9 5 5 9 1 5Z", fill: "#f4eedc", stroke: color, "stroke-width": 1.8 });
-  }
-  make(base, "rect", { width: 820, height: 490, fill: "#e1e6d7" });
-  make(base, "rect", { width: 820, height: 490, fill: "url(#sea-stipple)" });
-  for (const id of ["ESP", "PRT", "FRA", "MAR", "DZA", "AND"]) {
-    const d = coastlines[id].main + coastlines[id].rest;
-    make(base, "path", { d, fill: "none", stroke: "#b1c0af", "stroke-width": 7, opacity: .46, "stroke-linejoin": "round" });
-  }
-  for (const id of ["FRA", "MAR", "DZA", "AND", "ESP", "PRT"]) {
-    make(base, "path", { d: coastlines[id].main + coastlines[id].rest, fill: "#e9e5d5", stroke: "#a4ad9c", "stroke-width": .9 });
-  }
-  for (const id of ["PRT", "ESP"]) {
-    const clip = make(defs, "clipPath", { id: "coast-" + id });
-    make(clip, "path", { d: coastlines[id].main });
-  }
-  for (const [id, region] of Object.entries(regions)) {
-    const layer = make(base, "g", { "clip-path": "url(#coast-" + region.country + ")" });
-    const fill = make(layer, "polygon", { points: region.polygon });
-    const grain = make(layer, "polygon", { points: region.polygon, stroke: "#92977f", "stroke-width": 1.1 });
-    cellLayers[id] = { fill, grain };
-  }
-  make(base, "rect", { width: 820, height: 490, fill: "url(#field-grid)" });
-  for (const id of ["ESP", "PRT"]) {
-    make(base, "path", { d: coastlines[id].main, fill: "none", stroke: "#586952", "stroke-width": 1.65, "stroke-linejoin": "round" });
-  }
-  label(base, 64, 266, "Atlántico", "atlas-water-name");
-  label(base, 677, 331, "Mediterráneo", "atlas-water-name");
-  const portugal = label(base, 156, 252, "PORTUGAL", "atlas-country");
-  portugal.setAttribute("transform", "rotate(-80 156 252)");
-  label(base, 475, 101, "ESPAÑA", "atlas-country");
-  label(base, 677, 43, "FRANCE", "atlas-country");
-  for (const lon of [-10, -6, -2, 2, 6]) {
-    const x = 403 + (lon + 3.3) * 43.7;
-    make(base, "path", { d: "M" + x + " 0v5", stroke: "#748477" });
-    label(base, x, 15, Math.abs(lon) + "°" + (lon < 0 ? "W" : "E"), "atlas-tick");
-  }
-  const compass = make(base, "g", { id: "map-compass", transform: "translate(65 69)" });
-  label(compass, 0, -22, "N", "atlas-tick");
-  make(compass, "circle", { r: 14, fill: "none", stroke: "#93a291", "stroke-width": .7 });
-  make(compass, "path", { d: "M0-19 7 6 0 2 -7 6Z", fill: "#3c5849" });
-  make(compass, "path", { d: "M0-15V1l5 3Z", fill: "#f7f2df" });
-  make(compass, "path", { d: "M0 5v13M-19 0h8m22 0h8", stroke: "#6e7e6e", "stroke-width": 1 });
-  const scale = make(base, "g", { transform: "translate(27 455)" });
-  make(scale, "path", { d: "M0 0v5h50V0M25 3v2", fill: "none", stroke: "#617465", "stroke-width": 1.3 });
-  label(scale, 25, 19, "100 km", "atlas-tick");
-}
-
 function sideOf(unit) {
   return unit === "human" || unit === "militia" ? "human" : "zombie";
 }
@@ -129,122 +65,440 @@ function bezier(a, b, bend) {
   return t => [0, 1].map(i => (1 - t) ** 2 * a[i] + 2 * t * (1 - t) * control[i] + t * t * b[i]);
 }
 
-function route(start, end, type, side, bend = 0, finishGap = 25) {
-  const curve = bezier(start, end, bend);
-  const distance = Math.hypot(end[0] - start[0], end[1] - start[1]);
-  const first = 22 / distance, last = 1 - finishGap / distance;
-  // Sample the curve after trimming the ends to keep the marks outside the unit tokens.
-  const points = Array.from({ length: 19 }, (_, i) => curve(first + (last - first) * i / 18).map(n => n.toFixed(1)).join(" "));
-  const d = "M" + points.join(" L");
-  make(orders, "path", { d, class: "order-shadow" });
-  make(orders, "path", { d, class: "order-line " + type, stroke: colors[side], "marker-end": "url(#" + (type === "support" ? "help-" : "arrow-") + side + ")" });
-  return curve;
+const caseLabels = {
+  advance: ["합동 진입", "좀비 점령"], draw: ["동점 방어", "동점 방어"],
+  repel: ["방어 우세", "인간 방어"], retake: ["인간 탈환", "인간 탈환"]
+};
+const names = {west: "서부 묘지", north: "북부 묘지", human: "인간", quiet: "미점령"};
+const unitNames = {west: "서부 무리", north: "북부 무리", human: "군대", militia: "자경단"};
+const colors = {zombie: "#b9dc93", human: "#efac88", retreat: "#bfceca"};
+const svgNS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const atlas = $("atlas"), world = $("world"), orders = $("order-layer"), units = $("unit-layer");
+const defs = atlas.querySelector("defs");
+const state = {example: "advance", phase: "before", overlay: null, region: null};
+const camera = {width: 0, height: 0, base: 1, zoom: 1, x: 400, y: 240};
+const cells = {}, markers = {};
+const mapNames = [];
+let board;
+
+function prepareMap() {
+  for (const [side, color] of Object.entries(colors)) {
+    const arrow = make(defs, "marker", {id: "arrow-" + side, viewBox: "0 0 12 12", refX: 10, refY: 6,
+      markerWidth: 14, markerHeight: 14, markerUnits: "userSpaceOnUse", orient: "auto"});
+    const retreat = side === "retreat";
+    make(arrow, "path", {d: retreat ? "M2 1.5 10 6l-8 4.5" : "M1 1 11 6 1 11l2.5-5Z",
+      fill: retreat ? "none" : color, stroke: color, "stroke-width": 1.5});
+    const diamond = make(defs, "marker", {id: "help-" + side, viewBox: "0 0 10 10", refX: 5, refY: 5,
+      markerWidth: 10, markerHeight: 10, markerUnits: "userSpaceOnUse", orient: "auto"});
+    make(diamond, "path", {d: "m5 1 4 4-4 4-4-4z", fill: "#182220", stroke: color, "stroke-width": 1.7});
+  }
+  make(world, "rect", {x: -12000, y: -6000, width: 24000, height: 12000, fill: "url(#grid)"});
+  for (const d of Object.values(surroundingLand)) make(world, "path", {d, class: "context-land"});
+  for (const [id, coast] of Object.entries(coastlines)) {
+    make(world, "path", {d: coast.main + coast.rest, class: "coastal-shelf"});
+    make(world, "path", {d: coast.main + coast.rest, class: "island"});
+    const clip = make(defs, "clipPath", {id: "coast-" + id});
+    make(clip, "path", {d: coast.main});
+  }
+  for (const [id, r] of Object.entries(regions)) {
+    const cell = make(world, "g", {class: "region-cell", "clip-path": "url(#coast-" + r.country + ")", "data-pick": id});
+    const fill = make(cell, "polygon", {points: r.polygon, class: "region-fill"});
+    const ink = make(cell, "polygon", {points: r.polygon, "pointer-events": "none"});
+    make(cell, "polygon", {points: r.polygon, class: "region-line"});
+    make(cell, "polygon", {points: r.polygon, class: "pick-light"});
+    cells[id] = {cell, fill, ink};
+    const mark = make(units, "g", {class: "map-unit", role: "button", tabindex: 0, "data-pick": id,
+      "aria-controls": "region-panel", "aria-expanded": "false"});
+    const hint = make(mark, "title");
+    make(mark, "rect", {x: -24, y: -24, width: 48, height: 60, class: "hit"});
+    const bracket = make(mark, "path", {d: "M-24-13v-9h9m30 0h9v9m0 26v9h-9m-30 0h-9v-9", class: "brackets"});
+    const badge = make(mark, "g"), glyph = make(badge, "use");
+    if (id === "north") {
+      const mage = make(mark, "g", {class: "asset-mage", transform: "translate(27 -18) scale(.82)"});
+      make(mage, "use", {href: "#mark-mage"});
+    }
+    const name = label(mark, 0, 41, r.label, "unit-name");
+    markers[id] = {mark, hint, bracket, badge, glyph, name};
+  }
+  for (const coast of Object.values(coastlines)) make(world, "path", {d: coast.main + coast.rest, class: "coast-edge"});
+  const places = [
+    [35, 255, "Atlântico", "water"], [666, 332, "Mediterráneo", "water"],
+    [164, 265, "PORTUGAL", "land", -76], [472, 100, "ESPAÑA", "land"],
+    [619, 22, "FRANCE", "neighbor"], [285, 535, "MAROC", "neighbor"], [658, 489, "ALGÉRIE", "neighbor"]
+  ];
+  for (const [x, y, text, type, angle = 0] of places)
+    mapNames.push({x, y, angle, node: label($("map-names"), 0, 0, text, "map-name " + type)});
 }
 
-function drawToken(id, region, actor) {
-  const [x, y] = region.at;
-  const g = make(units, "g", { transform: "translate(" + x + " " + y + ")" });
-  if (actor) {
-    const token = make(g, "g", { class: "asset-" + actor });
-    make(token, "circle", { r: 21, class: "unit-halo" });
-    const d = sideOf(actor) === "zombie" ? "M-15 15V-3a15 15 0 0 1 30 0v18ZM-17 16h34v4h-34Z" : "M0-18l16 6v13q-1 9-16 17Q-15 10-16 1v-13Z";
-    make(token, "path", { d, class: "token-body" });
-    make(token, "use", { href: "#sign-" + actor, class: "token-sign" });
-  } else if (region.grave) {
-    make(g, "path", { d: "M-8 7V-2a8 8 0 0 1 16 0V7ZM-10 10h20", fill: "#f4efdc", stroke: "#627a65", "stroke-width": 1.6 });
-  } else {
-    make(g, "circle", { r: 3.5, fill: "#f7f0dc", stroke: "#637664", "stroke-width": 1.3 });
-  }
-  label(g, 0, actor ? 37 : 26, region.label, "place-label");
-  if (id === "north") {
-    const mage = make(g, "g", { class: "asset-mage", transform: "translate(33 -17)" });
-    make(mage, "path", { d: "M0-13 12 0 0 13-12 0Z", class: "token-body" });
-    make(mage, "use", { href: "#sign-mage", class: "token-sign" });
-    label(mage, 16, 4, "술사", "small-caption", "start");
-  }
+function tokenScale() { return camera.width < 640 ? .88 : 1.12; }
+function homeCenter() { return {x: camera.width < 640 ? 368 : 407, y: 238}; }
+function toScreen([x, y]) {
+  const scale = camera.base * camera.zoom;
+  return [(x - camera.x) * scale + camera.width / 2, (y - camera.y) * scale + camera.height * .48];
+}
+function pixelPoint(event) {
+  const bounds = atlas.getBoundingClientRect();
+  return [event.clientX - bounds.left, event.clientY - bounds.top];
+}
+function clamp(value, lo, hi) { return Math.min(Math.max(lo, value), hi); }
+function limitCamera() {
+  camera.x = clamp(camera.x, 90, 710);
+  camera.y = clamp(camera.y, 0, 465);
 }
 
-function renderMap(example, after, success) {
-  orders.replaceChildren();
-  units.replaceChildren();
-  const actors = { ...example.actors };
-  const movingActor = actors[example.mover];
-  const attackSide = sideOf(movingActor);
-  const territory = { west: "west", north: "north", southwest: "quiet", east: "quiet", south: "quiet", center: actors.center };
-  for (const [id, actor] of Object.entries(actors)) territory[id] = sideOf(actor) === "human" ? "human" : actor;
-  const target = regions.center.at;
-  if (!after) {
-    const attack = route(regions[example.mover].at, target, "move", attackSide, -.1);
-    for (const id of example.attackHelp) route(regions[id].at, attack(.74), "support", attackSide, id === "southwest" ? -.18 : .03, 2);
-    for (const id of example.defenseHelp) route(regions[id].at, target, "support", sideOf(actors[id]), -.12);
-  } else if (success) {
-    route(regions[example.mover].at, target, "move", attackSide, -.1);
-    route(target, regions[example.retreat].at, "retreat", "retreat", .14);
-    actors[example.retreat] = actors.center;
-    delete actors[example.mover];
-    actors.center = movingActor;
-    territory.center = attackSide === "human" ? "human" : movingActor;
-    territory[example.retreat] = sideOf(actors[example.retreat]) === "human" ? "human" : actors[example.retreat];
+function readBoard() {
+  const ex = cases[state.example], actors = {...ex.actors}, owners = {};
+  for (const id of Object.keys(regions)) {
+    const actor = actors[id];
+    owners[id] = actor ? (sideOf(actor) === "human" ? "human" : actor) : (id === "west" || id === "north" ? id : "quiet");
   }
-  for (const [id, region] of Object.entries(regions)) {
-    const owner = territory[id];
-    cellLayers[id].fill.setAttribute("fill", terrainFill[owner]);
-    cellLayers[id].grain.setAttribute("fill", texture[owner] ? "url(#" + texture[owner] + ")" : "none");
-    drawToken(id, region, actors[id]);
-  }
-}
-
-function setText(id, value) { document.getElementById(id).textContent = value; }
-
-function render() {
-  const ex = cases[state.example];
-  const after = state.phase === "after";
   const a = 1 + ex.attackHelp.length, d = 1 + ex.defenseHelp.length;
-  const attacking = sideOf(ex.actors[ex.mover]), defending = sideOf(ex.actors.center);
-  const faction = { zombie: "좀비", human: "인간" };
-  const [title, copy] = ex[state.phase];
-  document.getElementById("attack-box").dataset.side = attacking;
-  document.getElementById("defense-box").dataset.side = defending;
-  setText("attacker", faction[attacking] + " 공격");
-  setText("defender", faction[defending] + " 방어");
-  setText("attack-num", a);
-  setText("defense-num", d);
-  setText("attack-math", "진입 1 + 지원 " + ex.attackHelp.length);
-  setText("defense-math", ex.defenseHelp.length ? "수비 1 + 지원 " + ex.defenseHelp.length : "수비 1");
-  setText("result-title", title);
-  setText("result-body", copy);
-  setText("case-meta", (after ? "판정 후" : "명령 배치") + " · 중앙 거점");
-  setText("atlas-desc", title + ". " + copy);
-  const list = document.getElementById("orders-list");
-  list.replaceChildren();
-  const addOrder = (side, description) => {
-    const item = document.createElement("li");
-    item.dataset.side = side;
-    item.textContent = description;
-    list.appendChild(item);
-  };
-  const places = ids => ids.map(id => regions[id].label.replace(" 구역", "")).join(" · ");
-  addOrder(attacking, places([ex.mover]) + " → 중앙 진입");
-  addOrder(attacking, places(ex.attackHelp) + " → 진입 지원");
-  if (ex.defenseHelp.length) addOrder(defending, places(ex.defenseHelp) + " → 중앙 방어 지원");
-  else addOrder(defending, "중앙 수비대 → 제자리 방어");
+  const after = state.phase === "after", entering = actors[ex.mover], defending = actors.center;
+  const captured = after && a > d;
+  if (captured) {
+    actors[ex.retreat] = defending;
+    actors.center = entering;
+    delete actors[ex.mover];
+    owners.center = sideOf(entering) === "human" ? "human" : entering;
+    owners[ex.retreat] = sideOf(defending) === "human" ? "human" : defending;
+  }
+  return {ex, actors, owners, a, d, after, entering, defending, captured};
+}
+
+function orderAt(id) {
+  const {ex, after, captured} = board;
+  if (id === "center") return after ? caseLabels[state.example][1] : "중앙 방어";
+  if (id === ex.mover) return after ? (captured ? "중앙 진입 완료" : "진입 저지 · 제자리") : "중앙 진입";
+  if (ex.attackHelp.includes(id)) return after ? "진입 지원 · 제자리" : "중앙 진입 지원";
+  if (ex.defenseHelp.includes(id)) return after ? "방어 지원 · 제자리" : "중앙 방어 지원";
+  if (captured && id === ex.retreat) return "중앙에서 퇴각";
+  return "대기";
+}
+
+function updateTerritory() {
+  for (const [id, r] of Object.entries(regions)) {
+    const {fill, ink} = cells[id], owner = board.owners[id], actor = board.actors[id];
+    fill.dataset.owner = owner;
+    ink.setAttribute("fill", owner === "west" || owner === "north" ? "url(#" + owner + "-ink)" : "none");
+    const {mark, hint, badge, glyph} = markers[id];
+    const kind = actor || (r.grave ? "dormant" : "outpost");
+    const awake = !actor && (id === "west" || id === "north");
+    badge.setAttribute("class", "asset-" + (awake ? id : kind));
+    glyph.setAttribute("href", "#mark-" + kind);
+    mark.classList.toggle("target", id === "center");
+    mark.classList.toggle("vacant", !actor);
+    hint.textContent = r.label + " · " + (unitNames[actor] || "주둔 없음") + (id === "north" ? " · 술사" : "");
+    mark.setAttribute("aria-label", hint.textContent + " · 구역 정보");
+  }
+}
+
+function plotRoute(start, end, type, side, bend = 0, endGap = 24) {
+  const line = bezier(start, end, bend);
+  const length = Math.max(1, Math.hypot(end[0] - start[0], end[1] - start[1]));
+  const from = Math.min(.26, 24 * tokenScale() / length), to = 1 - Math.min(.36, endGap * tokenScale() / length);
+  const p = line(from), q = line(to), mid = line((from + to) / 2);
+  const control = mid.map((v, i) => 2 * v - (p[i] + q[i]) / 2);
+  const d = "M" + p.join(" ") + "Q" + control.join(" ") + " " + q.join(" ");
+  make(orders, "path", {d, class: "order-underlay"});
+  const path = make(orders, "path", {d, class: "order-path " + type, stroke: colors[side]});
+  if (type === "blocked") {
+    const angle = Math.atan2(q[1] - control[1], q[0] - control[0]) * 180 / Math.PI;
+    make(orders, "path", {d: "M0-6V6m-5-10v8", transform: "translate(" + q.join(" ") + ") rotate(" + angle + ")",
+      class: "route-stop", stroke: colors[side]});
+  } else {
+    path.setAttribute("marker-end", "url(#" + (type === "support" ? "help-" : "arrow-") + side + ")");
+  }
+  return line;
+}
+
+function drawOrders() {
+  orders.replaceChildren();
+  const {ex, after, captured, entering, defending} = board;
+  const where = id => toScreen(regions[id].at);
+  const target = where("center"), attacking = sideOf(entering);
+  const route = plotRoute(where(ex.mover), target, after && !captured ? "blocked" : "move", attacking, -.105, 29);
+  if (!after) {
+    ex.attackHelp.forEach((id, i) => {
+      const t = ex.attackHelp.length > 1 ? [.42, .66][i] : .71;
+      plotRoute(where(id), route(t), "support", attacking, id === "southwest" ? .40 : .04, 0);
+    });
+    for (const id of ex.defenseHelp) plotRoute(where(id), target, "support", sideOf(defending), -.10, 30);
+  } else if (captured) {
+    plotRoute(target, where(ex.retreat), "retreat", "retreat", .15);
+  }
+}
+
+function paintCamera() {
+  const scale = camera.base * camera.zoom, [left, top] = toScreen([0, 0]);
+  world.setAttribute("transform", "translate(" + left + " " + top + ") scale(" + scale + ")");
+  for (const {x, y, node, angle} of mapNames)
+    node.setAttribute("transform", "translate(" + toScreen([x, y]).join(" ") + ") rotate(" + angle + ")");
+  for (const [id, r] of Object.entries(regions)) {
+    const m = markers[id];
+    m.mark.setAttribute("transform", "translate(" + toScreen(r.at).join(" ") + ")");
+    m.badge.setAttribute("transform", "scale(" + tokenScale() + ")");
+    m.bracket.setAttribute("transform", "scale(" + tokenScale() + ")");
+    m.name.setAttribute("y", board.actors[id] ? (camera.width < 640 ? 32 : 39) : 28);
+  }
+  drawOrders();
+  $("zoom-in").disabled = camera.zoom >= 3.2;
+  $("zoom-out").disabled = camera.zoom <= .75;
+  if (state.region) positionRegion();
+}
+
+function fitView(measure = false) {
+  if (measure) {
+    const wasHome = camera.zoom === 1 && (!camera.width || (camera.x === homeCenter().x && camera.y === homeCenter().y));
+    const rect = atlas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    camera.width = rect.width; camera.height = rect.height;
+    const small = rect.width < 640, short = rect.height < 460;
+    camera.base = small
+      ? Math.min((rect.width - 76) / 352, (rect.height - (short ? 76 : 156)) / 318)
+      : Math.min((rect.width - 112) / 560, (rect.height - (short ? 72 : 100)) / 435);
+    camera.base = Math.max(.25, camera.base);
+    atlas.setAttribute("viewBox", "0 0 " + rect.width + " " + rect.height);
+    if (wasHome) Object.assign(camera, homeCenter());
+  } else {
+    Object.assign(camera, homeCenter(), {zoom: 1});
+  }
+  paintCamera();
+}
+function zoomFrom(factor, from, to = from) {
+  const old = camera.base * camera.zoom, zoom = clamp(camera.zoom * factor, .75, 3.2), next = camera.base * zoom;
+  const origin = [camera.width / 2, camera.height * .48];
+  camera.x += (from[0] - origin[0]) / old - (to[0] - origin[0]) / next;
+  camera.y += (from[1] - origin[1]) / old - (to[1] - origin[1]) / next;
+  camera.zoom = zoom;
+  limitCamera(); paintCamera();
+}
+function zoomMiddle(factor) { zoomFrom(factor, [camera.width / 2, camera.height * .48]); }
+
+function prepareChoices() {
+  for (const [id, ex] of Object.entries(cases)) {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "case-choice"; button.dataset.case = id;
+    button.innerHTML = '<svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg><b></b><span class="case-score"></span>';
+    button.querySelector("b").textContent = caseLabels[id][0];
+    button.querySelector(".case-score").textContent = (1 + ex.attackHelp.length) + " : " + (1 + ex.defenseHelp.length);
+    button.addEventListener("click", () => {
+      state.example = id; state.phase = "before";
+      closeOverlay(true); render(true);
+    });
+    $("case-list").appendChild(button);
+  }
+}
+
+function positionRegion() {
+  const panel = $("region-panel"), gap = 12;
+  const w = panel.offsetWidth, h = panel.offsetHeight;
+  const [x, y] = toScreen(regions[state.region].at);
+  const leftSpace = x - 32 - gap, rightSpace = camera.width - x - 32 - gap;
+  const ceiling = Math.max(gap, $("menu-toggle").getBoundingClientRect().bottom + 8);
+  const floor = $("command").getBoundingClientRect().top - gap;
+  let left = x + 36, top = y - 25;
+  if (rightSpace < w && leftSpace >= w) left = x - w - 36;
+  else if (rightSpace < w) {
+    left = x - w / 2;
+    top = y - h - 32 >= ceiling ? y - h - 32 : y + 48;
+  }
+  panel.style.left = clamp(left, gap, camera.width - w - gap) + "px";
+  panel.style.top = clamp(top, Math.min(ceiling, Math.max(gap, floor - h)), Math.max(gap, floor - h)) + "px";
+}
+
+function showRegion() {
+  const id = state.region, {actors, owners, ex, after} = board, actor = actors[id];
+  $("region-title").textContent = regions[id].label;
+  $("region-owner").textContent = names[owners[id]];
+  $("region-owner").dataset.side = owners[id] === "quiet" ? "" : sideOf(owners[id]);
+  $("region-unit").textContent = [unitNames[actor], id === "north" ? "술사" : ""].filter(Boolean).join(" · ") || "없음";
+  $("order-caption").textContent = after ? "결과" : "명령";
+  $("region-order").textContent = orderAt(id);
+  const detail = id === "center" ? ex[state.phase][1] : (id === "southwest" && !actor ? "도착 턴부터 두 턴 머물면 무리가 깨어납니다." : "");
+  $("region-detail").textContent = detail;
+  $("region-detail").hidden = !detail;
+  positionRegion();
+}
+
+function overlay(type, id = null) {
+  state.overlay = type;
+  state.region = type === "region" ? id : null;
+  $("menu-panel").hidden = type !== "menu";
+  $("tools-panel").hidden = type !== "tools";
+  $("region-panel").hidden = type !== "region";
+  for (const key of ["menu", "tools"]) {
+    const toggle = $(key + "-toggle"), open = type === key;
+    toggle.setAttribute("aria-expanded", open);
+    toggle.setAttribute("aria-label", (key === "menu" ? "전선 메뉴" : "지도 도구") + (open ? " 닫기" : " 열기"));
+  }
+  for (const [key, m] of Object.entries(markers)) {
+    const selected = key === state.region;
+    m.mark.classList.toggle("is-selected", selected);
+    m.mark.setAttribute("aria-expanded", selected);
+    cells[key].cell.classList.toggle("is-selected", selected);
+  }
+  if (state.region) showRegion();
+}
+function closeOverlay(restore = false) {
+  if (!state.overlay) return;
+  const trigger = state.region ? markers[state.region].mark : $(state.overlay + "-toggle");
+  overlay(null);
+  if (restore) trigger.focus({preventScroll: true});
+}
+function toggleRegion(id, keyboard = false) {
+  if (state.region === id) { closeOverlay(keyboard); return; }
+  overlay("region", id);
+  if (keyboard) $("region-panel").querySelector("button").focus({preventScroll: true});
+}
+function setTab(name, focus = false) {
+  for (const key of ["cases", "guide"]) {
+    const active = name === key, tab = $("tab-" + key);
+    tab.setAttribute("aria-selected", active);
+    tab.tabIndex = active ? 0 : -1;
+    $(key === "cases" ? "case-panel" : "guide-panel").hidden = !active;
+    if (active && focus) tab.focus();
+  }
+}
+
+function render(announce = false) {
+  board = readBoard();
+  const {a, d, after, entering, defending} = board;
+  const phase = after ? "판정 결과" : "명령 배치";
+  const [name, outcome] = caseLabels[state.example];
+  $("case-name").textContent = name;
+  $("phase-label").textContent = phase;
+  $("target-state").textContent = after ? outcome : "중앙 거점";
+  $("action-text").textContent = after ? "명령 다시 보기" : "판정 보기";
+  $("action-icon").setAttribute("href", after ? "#i-back" : "#i-next");
+  $("command").dataset.phase = state.phase;
+  $("command").style.setProperty("--result-color", colors[sideOf(board.actors.center)]);
+  for (const [which, actor, strength] of [["attack", entering, a], ["defense", defending, d]]) {
+    const box = $(which + "-box"), side = sideOf(actor);
+    box.dataset.side = side;
+    const info = (side === "zombie" ? "좀비 " : "인간 ") + (which === "attack" ? "공격 " : "방어 ") + strength;
+    box.title = info; box.setAttribute("aria-label", info); box.setAttribute("role", "img");
+    $(which + "-num").textContent = strength;
+  }
+  $("map-desc").textContent = name + ". " + board.ex[state.phase].join(". ");
+  if (announce) $("announcement").textContent = name + ". " + phase + ". 공격 " + a + ", 방어 " + d + ". " + (after ? outcome : "중앙 거점");
   for (const button of document.querySelectorAll("[data-case]")) button.setAttribute("aria-pressed", button.dataset.case === state.example);
-  for (const button of document.querySelectorAll("[data-phase]")) button.setAttribute("aria-pressed", button.dataset.phase === state.phase);
-  renderMap(ex, after, a > d);
+  updateTerritory();
+  if (camera.width) paintCamera();
+  if (state.region) showRegion();
 }
 
 prepareMap();
-for (const button of document.querySelectorAll("[data-case]")) {
-  button.addEventListener("click", () => { state.example = button.dataset.case; render(); });
-}
-for (const button of document.querySelectorAll("[data-phase]")) {
-  button.addEventListener("click", () => { state.phase = button.dataset.phase; render(); });
-}
-const smallMap = window.matchMedia("(max-width: 510px)");
-function fitMap() {
-  atlas.setAttribute("viewBox", smallMap.matches ? "95 0 645 490" : "0 0 820 490");
-  document.getElementById("map-compass").setAttribute("transform", smallMap.matches ? "translate(130 72)" : "translate(65 69)");
-}
-smallMap.addEventListener("change", fitMap);
-fitMap();
+prepareChoices();
 render();
+fitView(true);
+new ResizeObserver(() => fitView(true)).observe(atlas);
+
+for (const key of ["menu", "tools"]) {
+  $(key + "-toggle").addEventListener("click", e => {
+    if (state.overlay === key) { closeOverlay(); return; }
+    overlay(key);
+    if (e.detail === 0) {
+      const first = key === "menu" ? $("menu-panel").querySelector('[aria-selected="true"]') : $("zoom-in");
+      (first.disabled ? $("fit") : first).focus({preventScroll: true});
+    }
+  });
+}
+for (const dismiss of document.querySelectorAll("[data-dismiss]")) dismiss.addEventListener("click", () => closeOverlay(true));
+for (const key of ["cases", "guide"]) {
+  const tab = $("tab-" + key);
+  tab.addEventListener("click", () => setTab(key));
+  tab.addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    setTab(e.key === "Home" ? "cases" : e.key === "End" ? "guide" : (key === "cases" ? "guide" : "cases"), true);
+  });
+}
+$("phase-action").addEventListener("click", () => {
+  if (state.overlay !== "region") closeOverlay();
+  state.phase = state.phase === "before" ? "after" : "before"; render(true);
+});
+$("zoom-in").addEventListener("click", () => zoomMiddle(1.25));
+$("zoom-out").addEventListener("click", () => zoomMiddle(.8));
+$("fit").addEventListener("click", () => { fitView(); closeOverlay(true); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeOverlay(true); });
+
+atlas.addEventListener("keydown", e => {
+  const id = e.target.closest("[data-pick]")?.dataset.pick;
+  if (id && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleRegion(id, true); return; }
+  const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+  if (directions[e.key]) {
+    e.preventDefault();
+    const [dx, dy] = directions[e.key], step = 64 / (camera.base * camera.zoom);
+    camera.x += dx * step; camera.y += dy * step;
+    limitCamera(); paintCamera();
+  } else if (["+", "=", "-", "Home"].includes(e.key)) {
+    e.preventDefault();
+    if (e.key === "Home") fitView();
+    else zoomMiddle(e.key === "-" ? .8 : 1.25);
+  }
+});
+
+let hot = null;
+function highlight(id) {
+  if (hot === id) return;
+  if (hot) cells[hot].cell.classList.remove("is-hot");
+  hot = id || null;
+  if (hot) cells[hot].cell.classList.add("is-hot");
+}
+atlas.addEventListener("pointerover", e => {
+  if (e.pointerType === "mouse" && !e.buttons) highlight(e.target.closest("[data-pick]")?.dataset.pick);
+});
+atlas.addEventListener("pointerleave", () => highlight(null));
+atlas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? camera.height : 1;
+  zoomFrom(Math.exp(-clamp(e.deltaY * unit, -450, 450) * .0023), pixelPoint(e));
+}, {passive: false});
+
+const pointers = new Map();
+let dragged = false, blockClick = false;
+function twoFingers() {
+  const [a, b] = [...pointers.values()].map(p => p.current);
+  return {middle: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], distance: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]))};
+}
+function startDrag() {
+  if (dragged) return;
+  dragged = true; blockClick = true;
+  closeOverlay(); highlight(null); atlas.classList.add("dragging");
+  for (const id of pointers.keys()) atlas.setPointerCapture(id);
+}
+atlas.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || pointers.size >= 2) return;
+  if (!pointers.size) { dragged = false; blockClick = false; }
+  const point = pixelPoint(e);
+  pointers.set(e.pointerId, {start: point, current: point});
+  if (pointers.size === 2) startDrag();
+});
+atlas.addEventListener("pointermove", e => {
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  const point = pixelPoint(e), last = p.current;
+  const two = pointers.size === 2, from = two ? twoFingers() : null;
+  p.current = point;
+  if (two) {
+    const to = twoFingers();
+    zoomFrom(to.distance / from.distance, from.middle, to.middle);
+  } else {
+    if (!dragged && Math.hypot(point[0] - p.start[0], point[1] - p.start[1]) < 5) return;
+    const prev = dragged ? last : p.start;
+    startDrag(); zoomFrom(1, prev, point);
+  }
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (!pointers.size) atlas.classList.remove("dragging");
+}
+document.addEventListener("pointerup", endPointer);
+document.addEventListener("pointercancel", endPointer);
+atlas.addEventListener("click", e => {
+  if (blockClick) { blockClick = false; return; }
+  const id = e.target.closest("[data-pick]")?.dataset.pick;
+  if (id) toggleRegion(id);
+  else closeOverlay();
+});
