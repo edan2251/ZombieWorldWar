@@ -7,7 +7,7 @@
   <meta name="description" content="이베리아반도에서 두 묘지의 좀비 무리가 합류하는 턴제 전략 지도 시안">
   <title>이베리아 전선 · 좀비세계정복</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23191c26' d='M0 0h32v32H0z'/%3E%3Cpath d='m16 3 10 6v16l-10 4-10-4V9zM16 9v13m-5-9 5 5 5-5' fill='none' stroke='%23ebd8b8' stroke-width='2'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./atlas.css?v=62f5a899">
+  <link rel="stylesheet" href="./atlas.css?v=d5a82895">
   <script defer src="./geography.js?v=21d2373f"></script>
   <script defer src="./atlas.js?v=4c8a96e3"></script>
 </head>
@@ -33,7 +33,9 @@
       <g id="tread" fill="currentColor"><path d="m-3.4-2.2 3.5-.8 1.2 1.3-1.1 1.1-3.8.2zm4.6 3.5 4-1 1.2 1.1-2 1.5-3.7.2z"/></g>
       <g id="walker" fill="currentColor">
         <path fill-rule="evenodd" d="m1-12 3-2 4 1 2 3-1 3-2 .2-.8 2-3.8-.7L.5-9Zm5.6 2 .3 1.3 2-.5-.4-1.1Z"/>
-        <path d="m-3-7.9 4.5.4L4-5l1.1 3.1L11-3l2.3-2.2 2.6.4-.3 1.2-1.9.5-1 2.1L5 .5 2-1.4.7 3.7l1.2 2.6-2.3-.3-1.5 1.6-1.8-.9L-5.6 8l-3.1-1.1 1.9-4.1.2-4.5z"/>
+        <path class="walker-bruise" d="m1.5-9.1 2 .7 1.8 1.3-.3 1.5-2.2-.6z"/>
+        <path class="walker-rags" d="m-3-7.9 4.5.4L4-5l1.1 3.1L5 .5 2-1.4.7 3.7l1.2 2.6-2.3-.3-1.5 1.6-1.8-.9L-5.6 8l-3.1-1.1 1.9-4.1.2-4.5z"/>
+        <path d="M5.1-1.9 11-3l2.3-2.2 2.6.4-.3 1.2-1.9.5-1 2.1L5 .5z"/>
         <path d="m-5.8 4.4 3 .7-.5 3.2-4.7 3.2-1.1 2.4-4.1-.1 1.3-4.2L-7 6.8Zm3.1.3 3.6-.6.4 4.7 3.2 4.1 2.6 1.3-.3 1.2-5.1-.3L-2 10.8Z"/>
         <path d="m-3.2-5.4 1.4 1.5-1.5 4.4-1.2 1 .1-1.8z" class="figure-notch"/>
       </g>
@@ -120,7 +122,12 @@
           <span><svg class="icon" aria-hidden="true"><use href="#i-support"/></svg>지원</span>
           <span><svg class="icon" aria-hidden="true"><use href="#i-retreat"/></svg>퇴각</span>
           <span><svg class="icon" aria-hidden="true"><use href="#i-blocked"/></svg>저지</span></div>
-        <details><summary>지도 읽기</summary><p>몸을 숙인 두 형체가 좀비 무리입니다. 무리가 떠나도 비석은 남습니다. 가지 표식은 서부, 초승달은 북부 묘지에서 일어난 무리를 뜻합니다.</p><p>갈라진 흙은 좀비가 차지한 땅에 남은 자국입니다. 두 묘지의 자국이 이어진 중앙에서는 마을 창이 어두워집니다. 인간이 탈환하면 다시 불이 켜집니다.</p></details>
+        <details>
+          <summary>지도 읽기</summary>
+          <ul class="land-key" aria-label="점령 상태"><li data-owner="quiet">미점령</li><li data-owner="west">좀비</li><li data-owner="human">인간</li></ul>
+          <p>가지 표식은 서부, 초승달은 북부 무리입니다. 무리가 떠나도 비석은 남습니다.</p>
+          <p>좀비가 차지한 땅에는 발자국이 남습니다. 두 묘지의 자국이 중앙에서 이어지면 마을 불이 꺼지고, 인간이 탈환하면 다시 켜집니다.</p>
+        </details>
         <details><summary>전투 판정</summary><p>각 무리의 전력은 1입니다. 진입하는 무리에 지원을 더해 수비 전력과 비교합니다. 공격이 더 크면 점령하고, 동점이면 수비 측이 남습니다.</p><p>두 무리가 같은 땅에 각각 진입하면 지원이 성립하지 않습니다. 밀려난 무리는 빈 이웃 구역으로 퇴각합니다. 갈 곳이 없으면 해산합니다.</p></details>
         <details><summary>술사와 묘지</summary><p>술사는 점령 여부와 관계없이 한 턴에 한 구역을 걷습니다. 빈 묘지에 도착한 턴부터 두 턴 머물면 새로운 무리가 깨어납니다. 의식 중에도 다른 무리를 지휘할 수 있습니다.</p><p>술사가 있는 구역에 인간이 있고 지켜 줄 좀비가 없으면 체포됩니다.</p></details>
         <details><summary>확산과 탈환</summary><p>묘지별 무리는 고유 문양을 유지하며 서로 지원할 수 있습니다. 명령이 없는 무리는 비어 있는 미점령 이웃으로 한 칸 전진합니다.</p><p>자경단은 지역을 지키고 군대는 이동합니다. 대표 거점을 확보하고 그 나라 군대가 해산하면 점령합니다. 인간이 대표 거점을 되찾으면 국가도 탈환됩니다.</p></details>

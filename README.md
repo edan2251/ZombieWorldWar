@@ -24,8 +24,8 @@
 - 두 묘지의 무리는 서로의 명령을 지원합니다. 자동 확산은 별도 명령이 없는 무리가 빈 미점령 이웃으로 한 칸 전진하는 방식이 첫 테스트 기본값입니다.
 - 군대는 이동하고 자경단은 지역을 지킵니다. 술사가 인간과 같은 지역에 남고 보호하는 좀비가 없으면 체포됩니다.
 - 국가 점령 기준안은 해당국 군대 해산과 대표 거점 확보입니다. 정복한 나라에도 인간 측이 다시 진입해 대표 거점을 탈환할 수 있습니다.
-- 좀비는 허리가 굽고 한 발을 끄는 뼈색 실루엣입니다. 묘비는 무리가 떠난 자리에 남고, 무리는 출신 묘지의 표식(서부의 가지, 북부의 초승달)을 지닙니다.
-- 회보라색 땅 위에 갈라진 흙과 발자국이 남습니다. 중앙을 점령하면 두 묘지에서 온 흔적이 만나고 마을 창이 어두워집니다. 인간이 탈환하면 중앙의 자국이 끊기고 창이 다시 켜집니다.
+- 좀비는 허리를 굽히고 한 발을 끄는 형체입니다. 얼굴과 뻗은 손은 창백한 연올리브색, 해진 옷은 탁한 이끼색, 뺨의 그늘은 멍든 자줏빛입니다. 무리가 떠난 자리에는 비석이 남고, 가지와 초승달 표식으로 서부·북부 무리를 구별합니다.
+- 미점령지는 마른 흙빛입니다. 좀비가 점령한 구역은 서부의 탁한 올리브색과 북부의 회녹색으로 물들고, 갈라진 흙에 발자국이 이어집니다. 중앙 점령 때 두 묘지의 흔적이 만나면서 마을 창이 어두워집니다. 인간이 탈환하면 중앙의 자국이 끊기고 창이 다시 켜집니다.
 - 인간 군대는 창에 불이 켜진 망루, 자경단은 등이 달린 바리케이드입니다. 이동은 실선 화살표, 지원은 점선과 마름모, 퇴각은 일점쇄선입니다. 진입이 막히면 화살표 끝이 가로막대로 바뀝니다.
 
 ## 지도와 규칙 자료
@@ -35,6 +35,8 @@
 - [Natural Earth 원본 지리 데이터](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson)
 - [Natural Earth 하천 원본](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_rivers_lake_centerlines.geojson)
 - [배색과 명도 참고 · Pixel Pow Color Lab](https://pixel-pow.com/)
+- [좀비 피부 배색 참고 · Zombicide 공식 도색 가이드 9쪽](https://cdn.svc.asmodee.net/production-zombicide/uploads/dl/Zombicide-Painting-Guide.pdf#page=9)
+- [배경 지도 명도·채도 참고 · Ordnance Survey](https://www.ordnancesurvey.co.uk/blog/effective-basemaps)
 - [Natural Earth 자료 이용 안내](https://www.naturalearthdata.com/about/terms-of-use/)
 - [Diplomacy 공식 빠른 규칙](https://renegadegamestudios.com/content/File%20Storage%20for%20site/Rulebooks/Diplomacy/DiplomacyRGS_QuickStartRules_lo.pdf)
 
