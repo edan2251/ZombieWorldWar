@@ -2,15 +2,29 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
 #campaign { position:relative; height:100%; height:100dvh; overflow:hidden; isolation:isolate; }
 #war-map { display:block; width:100%; height:100%; background:#191d27; touch-action:none; user-select:none; cursor:grab; }
 #war-map.dragging, #war-map.dragging * {cursor:grabbing!important}
-.field-land {fill:var(--soil,#39352e);stroke:#77736b;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
-#war-map.overview .field-land {stroke-width:.55}
-.field-land.available {stroke:#d3c49e;stroke-width:1.8;filter:brightness(1.1)}
-.field-land.chosen {stroke:#f2dcae;stroke-width:2.3}
+.field-land {fill:var(--soil,#39352e);stroke:#9b9584;stroke-width:2.6;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
+#war-borders, #war-rivers, #war-fronts, #war-names, #war-waves, #war-passages {pointer-events:none}
+#war-borders {display:none}
+#war-map.overview #war-borders,#war-map.regional #war-borders {display:block}
+#war-borders path {fill:none;stroke:#aca38d;stroke-width:2.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#war-map.regional .field-land {stroke:#8c877b;stroke-width:1.65}
+#war-map.regional #war-borders path {stroke-width:2}
+#war-map.overview .field-land {stroke:none}
+#war-map.overview #war-borders path {stroke:#a09b8b;stroke-width:1.05}
+.field-cluster {cursor:pointer;color:#c6d6a1}
+.field-cluster rect {fill:#30362d;stroke:#bcca99;stroke-width:1}
+.field-cluster text {fill:#deebc0;font:600 10px/1 system-ui,sans-serif;pointer-events:none}
+#war-map .field-land.available {stroke:#d3c49e;stroke-width:3.2;filter:brightness(1.13)}
+#war-map .field-land.chosen {stroke:#f2dcae;stroke-width:4}
 .field-land:hover {filter:brightness(1.18)}
-#war-rivers,#war-fronts,#war-names,#war-waves,#war-passages {pointer-events:none}
-#war-rivers path {fill:none;stroke:#8895a1;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.54}
-.field-trail {fill:none;stroke:#b4b68a;stroke-width:2;stroke-dasharray:3 4;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.field-trail-under {fill:none;stroke:#393137;stroke-width:5;vector-effect:non-scaling-stroke;opacity:.83}
+#war-rivers {display:none}
+.show-rivers #war-rivers {display:block}
+#war-rivers path {fill:none;stroke:#88959a;stroke-width:.7;vector-effect:non-scaling-stroke;opacity:.38}
+.field-capital {stroke:#292a2d;stroke-width:.75;pointer-events:none}
+.field-capital.human {fill:#a1bbc4}
+.field-capital.undead {fill:#bfd498}
+.field-trail {fill:none;stroke:#b4b68a;stroke-width:1.55;stroke-dasharray:2 5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.field-trail-under {fill:none;stroke:#393137;stroke-width:3.4;vector-effect:non-scaling-stroke;opacity:.70}
 .field-passage {fill:none;stroke:#a19c8c;stroke-width:1.2;stroke-dasharray:2 7;opacity:.64}
 .field-passage.open {stroke:#a4bbc1;opacity:.82}
 .field-order {fill:none;stroke:var(--tone);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -28,6 +42,9 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
 .field-name {font-family:inherit;font-size:13px;font-weight:600;fill:#e5dfd3;stroke:#302f32;stroke-width:3.5}
 .field-country {font-size:12px;font-weight:600;letter-spacing:.10em;fill:#b6b3a3;stroke:#373933;stroke-width:2.5}
 .field-ocean {font:italic 18px Georgia,serif;letter-spacing:.07em;fill:#84919e;stroke:none}
+.field-order-check {pointer-events:none}
+.field-order-check rect {fill:#31362d;stroke:#c4d59e;stroke-width:1}
+.field-order-check path {fill:none;stroke:#d1e2ad;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .field-piece {cursor:pointer}
 .field-piece .piece-graphic {transition:transform .12s ease-out}
 .field-piece:hover .piece-graphic {transform:translateY(-2px)}
@@ -76,6 +93,12 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
 .field-shortcuts button:hover {background:var(--surface-hover)}
 .field-shortcuts svg {width:19px;height:19px}
 #find-mage svg {width:26px;height:26px}
+#find-mage.is-planned {box-shadow:inset 0 -2px #d4b0c6}
+#find-hordes {padding:0 5px}
+.field-tally {display:grid;gap:2px;text-align:left;white-space:nowrap}
+.field-tally small {font:500 9px/1.1 system-ui,sans-serif;color:var(--muted)}
+.field-tally b,.field-row.is-planned small {color:#c8d9a5}
+.field-row small {text-align:right}
 #end-turn {min-width:108px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--paper);color:#29272c;font-weight:700}
 #end-turn:hover {background:#f4e3c2}
 .field-log-turn {color:var(--paper);font:600 12px/1.3 Consolas,monospace;margin:9px 0 3px}
