@@ -19,9 +19,7 @@
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
       <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h14m-6-6 6 6-6 6m8-13v14"/></symbol>
       <symbol id="i-back" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M4 11h9c4 0 6 2 6 6v2"/></symbol>
-      <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m9-3 4 4-4 4-4-4z"/></symbol>
-      <symbol id="i-attack" viewBox="0 0 24 24"><path d="m5 19 4-4m-4-4 8 8m-5-6L18 3h3v3L11 16"/></symbol>
-      <symbol id="i-defend" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 8-8 11-4-3-8-6-8-11V5zM8 11h8"/></symbol>
+      <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5 M12 8l4 4-4 4-4-4z"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -118,8 +116,8 @@
     <section id="command" class="command surface" aria-label="중앙 거점 판정">
       <div class="target-state"><svg class="icon reticle" aria-hidden="true"><use href="#i-focus"/></svg><div><span id="phase-label">명령 배치</span><strong id="target-state">중앙 거점</strong></div></div>
       <div class="balance" role="group" aria-label="중앙 거점 전력">
-        <div id="attack-box" class="force"><span><svg class="icon" aria-hidden="true"><use href="#i-attack"/></svg>공격</span><b id="attack-num">2</b></div><i aria-hidden="true">:</i>
-        <div id="defense-box" class="force"><span><svg class="icon" aria-hidden="true"><use href="#i-defend"/></svg>방어</span><b id="defense-num">1</b></div>
+        <div id="attack-box" class="force"><span><svg class="force-mark" viewBox="-18 -18 36 36" aria-hidden="true"><use id="attack-mark" href="#mark-west"/></svg>공격</span><b id="attack-num">2</b></div><i aria-hidden="true">:</i>
+        <div id="defense-box" class="force"><span><svg class="force-mark" viewBox="-18 -18 36 36" aria-hidden="true"><use id="defense-mark" href="#mark-human"/></svg>방어</span><b id="defense-num">1</b></div>
       </div>
       <button type="button" id="phase-action"><span id="action-text">판정 보기</span><svg class="icon" aria-hidden="true"><use id="action-icon" href="#i-next"/></svg></button>
     </section>

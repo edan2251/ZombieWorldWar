@@ -239,7 +239,8 @@ function paintCamera() {
     m.mark.setAttribute("transform", "translate(" + toScreen(r.at).join(" ") + ")");
     m.badge.setAttribute("transform", "scale(" + tokenScale() + ")");
     m.bracket.setAttribute("transform", "scale(" + tokenScale() + ")");
-    m.name.setAttribute("y", board.actors[id] ? (camera.width < 640 ? 32 : 39) : 28);
+    const offset = camera.width < 640 ? 32 : 39;
+    m.name.setAttribute("y", id === "north" ? -offset : (board.actors[id] ? offset : 28));
   }
   drawOrders();
   $("zoom-in").disabled = camera.zoom >= 3.2;
@@ -369,13 +370,14 @@ function render(announce = false) {
   $("case-name").textContent = name;
   $("phase-label").textContent = phase;
   $("target-state").textContent = after ? outcome : "중앙 거점";
-  $("action-text").textContent = after ? "명령 다시 보기" : "판정 보기";
+  $("action-text").textContent = after ? "명령 보기" : "판정 보기";
   $("action-icon").setAttribute("href", after ? "#i-back" : "#i-next");
   $("command").dataset.phase = state.phase;
   $("command").style.setProperty("--result-color", colors[sideOf(board.actors.center)]);
   for (const [which, actor, strength] of [["attack", entering, a], ["defense", defending, d]]) {
     const box = $(which + "-box"), side = sideOf(actor);
     box.dataset.side = side;
+    $(which + "-mark").setAttribute("href", "#mark-" + actor);
     const info = (side === "zombie" ? "좀비 " : "인간 ") + (which === "attack" ? "공격 " : "방어 ") + strength;
     box.title = info; box.setAttribute("aria-label", info); box.setAttribute("role", "img");
     $(which + "-num").textContent = strength;
