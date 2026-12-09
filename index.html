@@ -19,6 +19,10 @@
           tag.onload = ready; tag.onerror = fail; tag.src = src; document.head.append(tag);
         });
       }
+      const example = document.getElementById("game");
+      document.getElementById("phase-action").disabled = false;
+      example.inert = false;
+      example.setAttribute("aria-busy","false");
     } else {
       try { await import("./campaign-ui.mjs?v=1"); }
       catch (error) { document.getElementById("field-note").textContent="지도를 불러오지 못했습니다. 새로 고침해 주세요."; console.error(error); }
@@ -143,7 +147,7 @@
     </defs>
   </svg>
 
-  <main id="game" aria-label="좀비세계정복 전선 지도">
+  <main id="game" aria-label="좀비세계정복 전선 지도" aria-busy="true" inert>
     <svg id="atlas" role="group" aria-labelledby="map-title map-desc" tabindex="0">
       <title id="map-title">이베리아반도 전선 지도</title>
       <desc id="map-desc">구역을 선택해 주둔 세력과 명령을 확인할 수 있습니다.</desc>
@@ -221,7 +225,7 @@
         <div id="attack-box" class="force"><span><svg class="force-mark" viewBox="-18 -18 36 36" aria-hidden="true"><use id="attack-mark" href="#hud-zombie"/></svg><span id="attack-label">좀비 공격</span></span><b id="attack-num">2</b></div><i aria-hidden="true">:</i>
         <div id="defense-box" class="force"><span><svg class="force-mark" viewBox="-18 -18 36 36" aria-hidden="true"><use id="defense-mark" href="#hud-human"/></svg><span id="defense-label">인간 방어</span></span><b id="defense-num">1</b></div>
       </div>
-      <button type="button" id="phase-action"><span id="action-text">판정 보기</span><svg class="icon" aria-hidden="true"><use id="action-icon" href="#i-next"/></svg></button>
+      <button type="button" id="phase-action" disabled><span id="action-text">판정 보기</span><svg class="icon" aria-hidden="true"><use id="action-icon" href="#i-next"/></svg></button>
     </section>
     <div id="announcement" class="sr" role="status" aria-atomic="true"></div>
     <noscript><p class="no-js">전선 지도를 보려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
