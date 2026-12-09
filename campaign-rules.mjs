@@ -1,4 +1,5 @@
-export const HUMAN = "human";
+import {HUMAN, zombieHeld, raiseFromCemeteries} from "./campaign-ritual.mjs?v=2";
+export {HUMAN, zombieHeld};
 export const isHorde = unit => unit?.kind === "horde";
 export const occupantMap = state => Object.fromEntries(Object.values(state.units).map(unit => [unit.at, unit]));
 const hold = () => ({type: "hold"});
@@ -23,7 +24,7 @@ export function neighbours(world, state, id, who = "unit") {
   return region.land.concat(sails);
 }
 export function createCampaign(world) {
-  const s = {version: 1, turn: 1, mage: "PRT1", ritual: null, owners: {}, units: {}, graves: {}, ports: {},
+  const s = {version: 2, turn: 1, mage: "PRT1", owners: {}, units: {}, graves: {}, ports: {},
     intel: {}, conquered: {}, fallen: {}, nextUnit: 1, history: [], ending: null};
   const districts = {};
   for (const [id, r] of Object.entries(world.regions)) {
@@ -43,14 +44,14 @@ export function createCampaign(world) {
     if (ids.length >= 5) place("search", country, country === "ESP" ? "ESP6" : ids.at(-2));
     if (ids.length > 1 || seed % 3 === 0 || degree < 2) {
       const grave = country === "PRT" ? "PRT1" : country === "ESP" ? "ESP2" : ids[ids.length > 1 ? 1 : 0];
-      s.graves[grave] = {active: false};
-      if (ids.length >= 6) s.graves[ids[3]] = {active: false};
+      s.graves[grave] = {};
+      if (ids.length >= 6) s.graves[ids[3]] = {};
     }
   }
   delete s.graves.ESP3;
-  s.graves.PRT2 = {active: false};
-  s.graves.ESP5 = {active: false};
-  s.graves.PRT1.active = true;
+  s.graves.PRT2 = {};
+  s.graves.ESP5 = {};
+  s.graves.PRT1.awakened = true;
   place("horde", "PRT1", "PRT1");
   s.ports.PRT1 = true;
   return s;
@@ -211,8 +212,8 @@ export function adjudicate(world, s, submitted) {
 
 export function graveLinks(world,s) {
   const groups=[],seen=new Set();
-  const live=id => s.graves[id]?.active && !s.graves[id].lost;
-  const held=id => s.owners[id] && s.owners[id]!==HUMAN;
+  const live=id => Boolean(s.graves[id]?.awakened);
+  const held=id => zombieHeld(s,id);
   for (const id of Object.keys(s.graves)) {
     if (seen.has(id) || !live(id) || !held(id)) continue;
     const area = new Set([id]), roots=[];
@@ -247,9 +248,7 @@ function convertDefeated(world, before, s, combat, events) {
   const survivors = new Set(Object.values(s.units).filter(u=>!isHorde(u)).map(u=>u.home));
   for (const m of combat.moves) if (m.type==="disband") {
     const u=before.units[m.id];
-    if (isHorde(u)) {
-      if (s.graves[u.home]) {s.graves[u.home].lost=true;events.push({type:"extinct",at:u.home});}
-    } else if (!survivors.has(u.home) && !s.fallen[u.home]) {
+    if (!isHorde(u) && !survivors.has(u.home) && !s.fallen[u.home]) {
       s.fallen[u.home]={field:m.from,deployed:false};
       events.push({type:"converted",country:u.home,at:m.from});
     }
@@ -271,7 +270,7 @@ function convertDefeated(world, before, s, combat, events) {
     events.push({type:"muster",country,at,id});
   }
 }
-export function resolveTurn(world,before,draft={},mageTo=null,applyRitual=null) {
+export function resolveTurn(world,before,draft={},mageTo=null) {
   if (before.ending) return {state:before,events:[],combat:{moves:[],battles:[],cuts:[],orders:{}},changes:[]};
   const s=structuredClone(before), events=[];
   const combat=adjudicate(world,before,{...humanOrders(world,before),...zombieOrders(world,before,draft)});
@@ -284,13 +283,13 @@ export function resolveTurn(world,before,draft={},mageTo=null,applyRitual=null) 
     if (m.type==="retreat") events.push({type:"retreat",from:m.from,at:m.to});
   }
   if (neighbours(world,before,s.mage,"mage").includes(mageTo)) {
-    events.push({type:"mage",from:s.mage,at:mageTo});s.mage=mageTo;s.ritual=null;
+    events.push({type:"mage",from:s.mage,at:mageTo});s.mage=mageTo;
   }
   if (world.regions[s.mage].sea.length) s.ports[s.mage]=true;
   const occupied=occupantMap(s),guard=occupied[s.mage];
   let awakened=null;
-  if (guard && !isHorde(guard)) {s.ending="caught";s.ritual=null;events.push({type:"caught",at:s.mage});}
-  else if (applyRitual) awakened=applyRitual(s,occupied,events);
+  if (guard && !isHorde(guard)) {s.ending="caught";events.push({type:"caught",at:s.mage});}
+  else awakened=raiseFromCemeteries(before,s,occupied,events);
   recordIntel(world,s,awakened);convertDefeated(world,before,s,combat,events);updateCountries(world,s,events);
   const oldGroups=graveLinks(world,before), nextGroups=graveLinks(world,s);
   const linked=(groups,a,b)=>groups.some(list=>list.includes(a)&&list.includes(b));

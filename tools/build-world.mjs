@@ -109,7 +109,7 @@ function buildWorld(boundaries, waterways, localWater, sites, voyages, straits) 
     }):[[name,project([LABEL_X,LABEL_Y])]];
     const polygons=(f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates).map(poly=>poly.map(r=>r.slice(0,-1).map(project)));
     const ids=points.map((_,i)=>code+i);
-    countries[code]={name,seat:ids[0]};
+    countries[code]={name,seat:ids[0],outline:polygons.flat().map(ring=>path(ring,true)).join("")};
     for(const [i,[label,site]] of points.entries()) {
       const pieces=[];
       for(const poly of polygons)for(const ring of poly){

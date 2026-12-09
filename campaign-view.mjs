@@ -1,4 +1,4 @@
-import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle} from "./campaign-rules.mjs?v=1";
+import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,graveLinks,zombieHeld} from "./campaign-rules.mjs?v=2";
 
 const ns="http://www.w3.org/2000/svg";
 function svg(parent,tag,attributes={},text="") {
@@ -20,10 +20,28 @@ export const pawnName=u=>({army:"정규군",militia:"자경단",search:"수색�
 export const pawnMark=u=>isHorde(u)?sourceStyle(u.home):u.kind==="army"?"human":u.kind;
 const oceans=[[-12,38,"Atlântico"],[4,38,"Mediterrâneo"],[-36,32,"Atlantic Ocean"],[75,-24,"Indian Ocean"],[-135,-12,"Pacific Ocean"],[148,30,"Pacific Ocean"]];
 
+// Trace one connected set of paths between held cemeteries, pruning branches that reach no grave.
+function cemeteryTrails(world, state) {
+  const edges=[];
+  for(const [root,...otherGraves] of graveLinks(world,state)){
+    const parent=new Map([[root,null]]);
+    for(const at of parent.keys()){
+      for(const next of world.regions[at].land)
+        if(!parent.has(next)&&zombieHeld(state,next))parent.set(next,at);
+    }
+    const connected=new Set([root]);
+    for(let at of otherGraves)while(!connected.has(at)){
+      const next=parent.get(at);
+      edges.push([at,next]);connected.add(at);at=next;
+    }
+  }
+  return edges;
+}
+
 export class CampaignView {
   constructor(world,onPick) {
     this.world=world;this.onPick=onPick;this.root=document.getElementById("war-map");this.paths={};
-    for(const k of ["defs","ground","rivers","waves","fronts","passages","names","orders","sites","pawns"])this[k]=document.getElementById("war-"+k);
+    for(const k of ["defs","ground","rivers","waves","borders","fronts","passages","names","orders","sites","pawns"])this[k]=document.getElementById("war-"+k);
     this.land=document.getElementById("war-world");
     this.camera={x:-5.6,y:-51.9,k:1};this.width=0;this.height=0;
     this.motion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -35,11 +53,14 @@ export class CampaignView {
       }
     }
     this.inks=svg(this.defs,"g");
+    this.districtCounts={};
     for(const [id,r] of Object.entries(world.regions)){
+      this.districtCounts[r.country]=(this.districtCounts[r.country]||0)+1;
       const p=svg(this.ground,"path",{d:r.d,"fill-rule":"evenodd",class:"field-land","data-tile":id});
       svg(p,"title",{},r.name+" · "+world.countries[r.country].name);this.paths[id]=p;
     }
     svg(this.rivers,"path",{d:world.rivers.join("")});
+    svg(this.borders,"path",{d:Object.values(world.countries).map(c=>c.outline).join("")});
     this.bindInput();
     new ResizeObserver(()=>this.resize()).observe(this.root);
     this.motion.addEventListener("change",()=>{if(this.motion.matches)this.stop();});
@@ -71,8 +92,9 @@ export class CampaignView {
     c.y=clamp(c.y+(from[1]-this.height*.47)/old-(to[1]-this.height*.47)/next,-106,72);c.k=next;
     if(!this.pending)this.pending=requestAnimationFrame(()=>{this.pending=0;this.draw();});
   }
-  setBoard(s,ours,humans,selection,mageTo){
-    this.state=s;this.ours=ours;this.humans=humans;this.selection=selection;this.mageTo=mageTo;
+  setBoard(s,ours,humans,selection,mageTo,draft){
+    if(this.state!==s)this.trails=cemeteryTrails(this.world,s);
+    this.draft=draft;this.state=s;this.ours=ours;this.humans=humans;this.selection=selection;this.mageTo=mageTo;
     if(!this.width)this.resize();else this.draw();
   }
   terrain(){
@@ -80,8 +102,11 @@ export class CampaignView {
     const selected=sel?.type==="unit"?s.units[sel.id]?.at:sel?.type==="mage"?s.mage:sel?.id;
     const valid=sel?.type==="mage"?neighbours(this.world,s,s.mage,"mage"):sel?.type==="unit"&&selected?neighbours(this.world,s,selected):[];
     this.root.classList.toggle("overview",overview);
+    this.root.classList.toggle("regional",!overview&&this.camera.k<26);
+    this.root.classList.toggle("show-rivers",this.camera.k>=32);
     for(const [id,p] of Object.entries(this.paths)){
-      const r=this.world.regions[id],owner=overview&&s.conquered[r.country]?s.owners[this.world.countries[r.country].seat]:s.owners[id];
+      const r=this.world.regions[id];
+      const owner=overview?(s.conquered[r.country]?s.owners[this.world.countries[r.country].seat]:HUMAN):s.owners[id];
       p.style.setProperty("--soil",soil(owner));p.classList.toggle("available",valid.includes(id));p.classList.toggle("chosen",id===selected);
     }
   }
@@ -93,18 +118,14 @@ export class CampaignView {
     if(this.anim)this.paint(this.anim.t);
   }
   drawTrails(){
-    const s=this.state;
-    for(const [id,r] of Object.entries(this.world.regions)){
-      if(!s.owners[id]||s.owners[id]===HUMAN)continue;
-      for(const n of r.land){
-        if(n<=id||!s.owners[n]||s.owners[n]===HUMAN)continue;
-        const end=this.world.regions[n].at;
-        if(Math.abs(end[0]-r.at[0])>180)continue;
-        const d="M"+r.at.join(" ")+"Q"+curve(r.at,end,.5).join(" ")+" "+end.join(" ");
-        const g=svg(this.fronts,"g");
-        if(this.anim&&[n,id].some(key=>this.anim.before.owners[key]!==s.owners[key]))g.setAttribute("class","fresh-track");
-        svg(g,"path",{d,class:"field-trail-under"});svg(g,"path",{d,class:"field-trail"});
-      }
+    if(this.camera.k<7)return;
+    for(const [id,next] of this.trails){
+      const a=this.world.regions[id].at,b=this.world.regions[next].at;
+      if(Math.abs(a[0]-b[0])>180||(!this.visible(this.point(a))&&!this.visible(this.point(b))))continue;
+      const d="M"+a.join(" ")+"Q"+curve(a,b,.5).join(" ")+" "+b.join(" ");
+      const g=svg(this.fronts,"g");
+      if(this.anim&&[id,next].some(at=>this.anim.before.owners[at]!==this.state.owners[at]))g.setAttribute("class","fresh-track");
+      svg(g,"path",{d,class:"field-trail-under"});svg(g,"path",{d,class:"field-trail"});
     }
   }
   arrow(a,b,side,kind,id=null,auto=false){
@@ -141,6 +162,10 @@ export class CampaignView {
     const all={...this.humans,...this.ours};
     for(const [id,o] of Object.entries(all)){
       const u=s.units[id];if(!u||o.type==="hold"||(!isHorde(u)&&this.camera.k<12))continue;
+      const inspected=this.selection?.type==="tile"&&[u.at,o.to].includes(this.selection.id);
+      if(this.camera.k<7)continue;
+      if(!isHorde(u)&&!inspected&&!zombieHeld(s,o.to))continue;
+      if(o.auto&&this.camera.k<17&&this.selection?.id!==id)continue;
       const helper=o.type==="support",from=helper&&all[o.unit]?.type==="move"?s.units[o.unit].at:null;
       this.route(u.at,o.to,isHorde(u)?"zombie":"human",helper?"help":"move",helper?null:id,o.auto,from);
     }
@@ -157,18 +182,23 @@ export class CampaignView {
     const s=this.state,k=this.camera.k,occupied=occupantMap(s),labels=[];
     for(const [id,r] of Object.entries(this.world.regions)){
       const p=this.point(r.at);if(!this.visible(p,35))continue;
-      const seat=this.world.countries[r.country].seat===id,grave=s.graves[id],active=grave?.active&&!grave.lost;
+      const seat=this.world.countries[r.country].seat===id,grave=s.graves[id],active=Boolean(grave)&&zombieHeld(s,id);
       if(k<17){
-        if(k>=5&&(seat||active)){
-          svg(this.sites,"circle",{cx:p[0],cy:p[1],r:active?3.4:2.2,fill:active?"#c1d69a":"#afaa94","pointer-events":"none"});
-          if(seat)labels.push({p:[p[0],p[1]+13],name:this.world.countries[r.country].name,country:true,rank:active?3:1});
+        const size=this.districtCounts[r.country];
+        if(seat||active){
+          if(k>=2.2||size>=3||active){
+            const held=zombieHeld(s,id),radius=active?3.4:(k<4?1.9:2.7);
+            svg(this.sites,"path",{d:"M0 "+(-radius)+" "+radius+" 0 0 "+radius+" "+(-radius)+" 0Z",
+              transform:"translate("+p.join(" ")+")",class:"field-capital "+(held?"undead":"human")});
+          }
+          if(seat&&(k>=5||size>=3||active))labels.push({p:[p[0],p[1]+13],name:this.world.countries[r.country].name,country:true,rank:size+(active?10:0)});
         }
         continue;
       }
       const group=svg(this.sites,"g",{transform:"translate("+p.join(" ")+")",class:"site-mark","data-tile":id,role:"button",tabindex:0,"aria-label":r.name+" 구역"});
       svg(group,"rect",{x:-15,y:-16,width:30,height:31,class:"hit"});
       const busy=occupied[id]||s.mage===id,scale=this.small?.72:.88;
-      if(grave)svg(group,"use",{href:active?"#site-"+sourceStyle(id):"#mark-dormant",opacity:grave.lost?.46:1,transform:"translate("+(busy?-24:-8)+" 2) scale("+scale+")"});
+      if(grave)svg(group,"use",{href:active?"#site-"+sourceStyle(id):"#mark-dormant",transform:"translate("+(busy?-24:-8)+" 2) scale("+scale+")"});
       if(seat||(!grave&&k>=26)){
         const town=svg(group,"g",{class:"field-town",transform:"translate("+(busy?21:grave?15:0)+" -5) scale("+scale+")"});
         svg(town,"use",{href:seat?"#site-tower":"#hamlet",class:seat?"garrison-site":""});this.towns[id]=town;this.town(town,s.owners[id]);
@@ -200,10 +230,36 @@ export class CampaignView {
       g.classList.toggle("selected",mage?this.selection?.type==="mage":this.selection?.type==="unit"&&this.selection.id===id);
       svg(g,"title",{},label);svg(g,"rect",{x:-22,y:-25,width:44,height:47,class:"hit"});
       svg(g,"path",{d:"M-21-12v-8h7m29 0h7v8M22 10v9h-7m-29 0h-7v-9",class:"piece-frame"});
-      svg(g,"use",{href:"#mark-"+mark,class:"piece-graphic"});this.units[id]={g,offset,scale};
+      svg(g,"use",{href:"#mark-"+mark,class:"piece-graphic"});
+      if(!this.anim&&(mage?this.mageTo:this.draft[id])){
+        const badge=svg(g,"g",{class:"field-order-check",transform:"translate(14 -15)","aria-hidden":"true"});
+        svg(badge,"rect",{x:-5.5,y:-5.5,width:11,height:11,rx:1});
+        svg(badge,"path",{d:"m-3 0 2 2 4-4"});
+      }
+      this.units[id]={g,offset,scale};
     };
-    for(const u of Object.values(units))make(u.id,u.at,pawnMark(u),isHorde(u)?"zombie":"human",this.world.regions[u.at].name+" "+pawnName(u),[0,0]);
-    make("mage",s.mage,"mage","mage","술사 · "+this.world.regions[s.mage].name,occupied[s.mage]?[this.small?22:27,-18]:[0,0]);
+    if(this.camera.k<7){
+      const groups=new Map();
+      for(const u of Object.values(s.units).filter(isHorde)){
+        const country=this.world.regions[u.at].country;
+        if(!groups.has(country))groups.set(country,{at:u.at,count:0});
+        groups.get(country).count++;
+      }
+      const marks=[];
+      for(const [country,{at,count}] of groups){
+        const [x,anchor]=this.point(this.world.regions[at].at);
+        if(!this.visible([x,anchor]))continue;
+        let y=anchor;
+        while(marks.some(p=>Math.abs(p.x-x)<25&&Math.abs(p.y-y)<15))y+=15;
+        marks.push({x,y});
+        const name=this.world.countries[country].name+" · 좀비 "+count+"무리 · 확대";
+        const g=svg(this.pawns,"g",{"data-cluster":at,class:"field-cluster",role:"button",tabindex:0,"aria-label":name,transform:"translate("+x+" "+y+")"});
+        svg(g,"title",{},name);svg(g,"rect",{x:-11,y:-7,width:count<10?23:29,height:14});
+        svg(g,"use",{href:"#hud-zombie",transform:"translate(-4 0) scale(.33)"});
+        svg(g,"text",{x:3,y:3.5},String(count));
+      }
+    }else for(const u of Object.values(units))make(u.id,u.at,pawnMark(u),isHorde(u)?"zombie":"human",this.world.regions[u.at].name+" "+pawnName(u),[0,0]);
+    make("mage",s.mage,"mage","mage","주술사 · "+this.world.regions[s.mage].name,this.camera.k<7?[8,-13]:occupied[s.mage]?[this.small?22:27,-18]:[0,0]);
   }
   animate(before,result,finish){
     this.stop();
@@ -281,8 +337,8 @@ export class CampaignView {
     const end=e=>{pointers.delete(e.pointerId);if(!pointers.size)root.classList.remove("dragging");};
     document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
     const choose=e=>{
-      const el=e.target.closest("[data-arrow],[data-pawn],[data-mage],[data-tile]");
-      if(el)for(const kind of ["arrow","pawn","mage","tile"])if(el.hasAttribute("data-"+kind)){this.onPick(kind,el.getAttribute("data-"+kind));return;}
+      const el=e.target.closest("[data-arrow],[data-pawn],[data-mage],[data-cluster],[data-tile]");
+      if(el)for(const kind of ["arrow","pawn","mage","cluster","tile"])if(el.hasAttribute("data-"+kind)){this.onPick(kind,el.getAttribute("data-"+kind));return;}
       this.onPick("none");
     };
     root.addEventListener("click",e=>{if(suppress){suppress=false;return;}choose(e);});

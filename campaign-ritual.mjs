@@ -1,25 +1,25 @@
-// An awakened cemetery is spent permanently, including after its horde is lost.
-export function canBegin(state, at) {
-  return Boolean(state.graves[at] && !state.graves[at].active);
+// Cemeteries use the same start and end positions as the simultaneous combat verdict.
+export const HUMAN = "human";
+
+export function zombieHeld(state, at) {
+  return Boolean(state.owners[at]) && state.owners[at] !== HUMAN;
 }
 
-export function performRitual(state, occupied, events) {
-  const at = state.mage;
-  if (!canBegin(state, at)) {
-    state.ritual = null;
-    return null;
+export function raiseFromCemeteries(before, state, occupied, events) {
+  let ritualAt = null;
+  for (const at of Object.keys(state.graves)) {
+    if (occupied[at]) continue;
+    const kept = zombieHeld(before, at) && zombieHeld(state, at);
+    const stayed = before.mage === at && state.mage === at;
+    if (!kept && !stayed) continue;
+
+    const id = "u" + state.nextUnit++;
+    const unit = {id, kind: "horde", home: at, at};
+    state.units[id] = occupied[at] = unit;
+    state.owners[at] = at;
+    state.graves[at].awakened = true;
+    events.push({type: kept ? "reinforce" : "awake", at, id});
+    if (!kept) ritualAt = at;
   }
-  const nights = state.ritual?.at === at ? Math.min(2, state.ritual.nights + 1) : 1;
-  state.ritual = {at, nights};
-  if (nights === 1 || occupied[at]) {
-    events.push({type: nights === 1 ? "ritual" : "space", at});
-    return null;
-  }
-  const id = "u" + state.nextUnit++;
-  state.units[id] = {id, at, kind: "horde", home: at};
-  state.owners[at] = at;
-  state.graves[at].active = true;
-  state.ritual = null;
-  events.push({type: "awake", at, id});
-  return at;
+  return ritualAt;
 }
