@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {createCampaign,humanOrders,humanFronts,COUNTERATTACK_AT,zombieOrders,adjudicate,resolveTurn,isHorde,neighbours} from "../campaign-rules.mjs";
+import {createCampaign,humanOrders,humanFronts,COUNTERATTACK_AT,zombieOrders,adjudicate,resolveTurn,isHorde,neighbours,validOrder,mageReach} from "../campaign-rules.mjs";
 import {restoreSave} from "../campaign-save.mjs";
 const world=JSON.parse(readFileSync(new URL("../campaign-map.json",import.meta.url),"utf8"));
 
@@ -20,19 +20,18 @@ function board(w,rows) {
   for(const [id,kind,home,at] of rows){s.units[id]={id,kind,home,at};s.owners[at]=kind==="horde"?home:"human";}
   return s;
 }
-const hold={type:"hold"},move=to=>({type:"move",to}),help=(unit,to)=>({type:"support",unit,to});
+const hold={type:"hold"},move=to=>({type:"move",to}),guard=to=>({type:"support",to});
 function playLisbon(s=createCampaign(world)){
   const plan=[
     ["ESP1",{PRT1:move("PRT2")}],
-    ["ESP2",{PRT2:move("PRT0"),PRT1:help("PRT2","PRT0")}],
+    ["ESP2",{PRT2:move("PRT0"),PRT1:move("PRT0")}],
     [null,{PRT0:hold,PRT2:move("ESP4"),PRT1:move("ESP3")}],
-    ["ESP1",{PRT0:hold,PRT2:hold,PRT1:hold}]
+    ["ESP1",{PRT0:hold,PRT2:hold,PRT1:hold,ESP3:move("ESP1")}]
   ];
   const history=[];
   for(const [mage,commands] of plan){
     const draft={},at=tile=>Object.values(s.units).find(u=>isHorde(u)&&u.at===tile).id;
-    for(const [from,o] of Object.entries(commands))
-      draft[at(from)]=o.type==="support"?help(at(o.unit),o.to):o;
+    for(const [from,o] of Object.entries(commands))draft[at(from)]=o;
     const result=resolveTurn(world,s,draft,mage);history.push(result);s=result.state;
   }
   return history;
@@ -46,32 +45,63 @@ test("the world graph reaches every district and every border has a reverse edge
   assert.equal(all.size,Object.keys(world.regions).length);
   for(const r of Object.values(world.regions))assert.ok(!r.land.some(n=>r.sea.includes(n)));
 });
-for(const defenders of [0,1,2])test("joint advance 2 vs "+(1+defenders),()=>{
+for(const defenders of [0,1,2])test("two arrows into one district add up: 2 vs "+(1+defenders),()=>{
   const w=fixture(),rows=[["z","horde","W","W"],["a","horde","N","N"],["d","army","A","C"]];
   if(defenders>=1)rows.push(["e","army","B","E"]);if(defenders===2)rows.push(["s","militia","B","S"]);
-  const f=adjudicate(w,board(w,rows),{z:move("C"),a:help("z","C"),e:help("d","C"),s:help("d","C")});
+  const f=adjudicate(w,board(w,rows),{z:move("C"),a:move("C"),e:guard("C"),s:guard("C")});
   assert.equal(f.battles[0].attack,2);assert.equal(f.battles[0].defense,1+defenders);
   assert.equal(f.battles[0].winner,defenders?null:"z");
   assert.ok(!f.moves.some(m=>m.id==="a"));
-  if(!defenders)assert.ok(f.moves.some(m=>m.id==="d"&&m.type==="retreat"&&m.to==="R"));
+  if(!defenders){
+    assert.ok(f.moves.some(m=>m.id==="d"&&m.type==="retreat"&&m.to==="R"));
+    assert.deepEqual(f.assists.map(x=>x.id),["a"]);
+  }else assert.deepEqual(f.bounced.map(x=>x.id).sort(),["a","z"]);
 });
-test("two independent advances do not add up; reciprocal moves bounce; rotations resolve simultaneously",()=>{
-  const w=fixture(),s=board(w,[["w","horde","W","W"],["n","horde","N","N"]]);
-  assert.equal(adjudicate(w,s,{w:move("C"),n:move("C")}).moves.length,0);
-  assert.equal(adjudicate(w,s,{w:move("N"),n:move("W")}).moves.length,0);
-  s.units.c={id:"c",kind:"horde",home:"W",at:"C"};
-  assert.equal(adjudicate(w,s,{w:move("N"),n:move("C"),c:move("W")}).moves.length,3);
+test("the first-ordered horde enters a won district and the others keep their own ground",()=>{
+  const w=fixture(),s=board(w,[["z","horde","W","W"],["a","horde","N","N"],["d","army","A","C"]]);
+  const r=adjudicate(w,s,{a:move("C"),z:move("C")});
+  assert.deepEqual(r.moves.filter(m=>m.type==="move").map(m=>m.id),["a"]);
+  const empty=adjudicate(w,board(w,[["z","horde","W","W"],["a","horde","N","N"]]),{z:move("C"),a:move("C")});
+  assert.deepEqual(empty.moves.map(m=>[m.id,m.to]),[["z","C"]]);
 });
-test("an attack on a supporter cuts its contribution even if the attack is stopped",()=>{
-  const w=fixture(),s=board(w,[["w","horde","W","W"],["n","horde","N","N"],["d","army","A","C"],["x","army","B","X"]]);
-  const r=adjudicate(w,s,{w:move("C"),n:help("w","C"),x:move("N")});
-  assert.deepEqual(r.cuts,["n"]);assert.equal(r.battles.find(b=>b.at==="C").attack,1);assert.equal(r.moves.length,0);
+test("a defender holds on a tie, and reciprocal attacks collide instead of passing",()=>{
+  const w=fixture(),s=board(w,[["z","horde","W","W"],["d","army","A","C"]]);
+  assert.equal(adjudicate(w,s,{z:move("C")}).moves.length,0);
+  assert.equal(adjudicate(w,s,{z:move("C"),d:move("W")}).moves.length,0);
+  s.units.n={id:"n",kind:"horde",home:"N",at:"N"};s.owners.N="N";
+  const r=adjudicate(w,s,{z:move("C"),n:move("C"),d:move("W")});
+  assert.ok(r.moves.some(m=>m.id==="z"&&m.type==="move"&&m.to==="C"));
+  assert.ok(r.moves.some(m=>m.id==="d"&&m.type==="retreat"));
 });
-test("human 3 vs 2 retakes a stronghold with stationary militia support",()=>{
-  const w=fixture(),s=board(w,[["d","horde","W","C"],["n","horde","N","N"],["army","army","B","E"],["s","militia","B","S"],["r","army","B","R"]]);
-  const r=adjudicate(w,s,{army:move("C"),s:help("army","C"),r:help("army","C"),n:help("d","C")});
+test("a supporter adds 1 to its ally and leaves its own district at 0",()=>{
+  const w=fixture(),s=board(w,[["z","horde","W","C"],["n","horde","N","N"],["army","army","B","E"],["r","army","B","R"],["x","army","B","X"]]);
+  const held=adjudicate(w,s,{n:guard("C"),army:move("C"),r:move("C"),x:move("N")});
+  assert.equal(held.battles.find(b=>b.at==="C").defense,2);assert.equal(held.battles.find(b=>b.at==="C").winner,null);
+  assert.ok(held.moves.some(m=>m.id==="x"&&m.to==="N"));assert.ok(held.moves.some(m=>m.id==="n"&&m.type==="retreat"));
+  assert.ok(!validOrder(w,s,s.units.n,guard("W")),"empty allied land is entered, not supported");
+  assert.ok(validOrder(w,s,s.units.n,move("W"))&&!validOrder(w,s,s.units.n,move("C")));
+});
+test("a horde that leaves its district gives it no defence, and humans add three arrows against two",()=>{
+  const w=fixture(),s=board(w,[["d","horde","W","C"],["n","horde","N","N"],["army","army","B","E"],["s","militia","B","S"],["r","army","B","R"],["x","army","A","W"]]);
+  const r=adjudicate(w,s,{army:move("C"),r:move("C"),x:move("C"),n:guard("C"),s:guard("E")});
   assert.equal(r.battles[0].attack,3);assert.equal(r.battles[0].defense,2);assert.equal(r.battles[0].winner,"army");
-  assert.ok(r.moves.some(m=>m.id==="d"&&m.to==="W"));assert.ok(!r.moves.some(m=>m.id==="s"));
+  assert.ok(r.moves.some(m=>m.id==="d"&&m.type==="disband"));
+  const away=adjudicate(w,s,{d:move("S"),army:move("C")});
+  assert.ok(away.moves.some(m=>m.id==="army"&&m.to==="C"));assert.ok(away.moves.some(m=>m.id==="d"&&m.type==="disband"));
+});
+test("uncommanded hordes always defend their own district",()=>{
+  const s=createCampaign(world),orders=zombieOrders(world,s);
+  assert.ok(Object.values(orders).every(o=>o.type==="hold"));
+  const quiet=resolveTurn(world,s,{},null);
+  assert.deepEqual(Object.values(quiet.state.units).filter(isHorde).map(u=>u.at),["PRT1"]);
+});
+test("the mage crosses connected zombie land and may stop one district beyond it",()=>{
+  const w=fixture(),s=board(w,[]);s.mage="W";s.owners.W="W";s.owners.C="W";s.owners.R="W";
+  const reach=mageReach(w,s);
+  for(const at of ["N","C","E","S","R"])assert.ok(reach.has(at),at);
+  assert.ok(!reach.has("X")&&!reach.has("W"));
+  assert.equal(resolveTurn(w,s,{},"E").state.mage,"E");
+  s.owners.C="human";assert.ok(!mageReach(w,s).has("E"));
 });
 test("Porto reinforces after departure, a second-turn supported attack takes Lisbon, and Portugal converts once",()=>{
   const [first,second,third,fourth]=playLisbon(),s=fourth.state;
@@ -99,6 +129,7 @@ test("a Portuguese militia abroad prevents conversion, independently of national
 test("humans retaking grave land stop reinforcements even when its original horde disbands",()=>{
   const w=fixture(),s=board(w,[["z","horde","W","C"],["army","army","B","E"],["mil","militia","B","S"]]);
   Object.keys(w.regions).forEach(id=>s.owners[id]="human");s.owners.C="W";s.conquered.A=true;s.graves={C:{}};s.alerted={B:true};
+  s.units.r={id:"r",kind:"army",home:"B",at:"R"};
   const r=resolveTurn(w,s,{z:hold});
   assert.ok(r.events.some(e=>e.type==="liberated"&&e.country==="A"));assert.ok(!r.state.units.z);
   assert.equal(r.state.owners.C,"human");assert.ok(!r.state.conquered.A);
@@ -119,10 +150,9 @@ test("scouts follow fresh reports rather than hidden player coordinates",()=>{
   s.mage="S";assert.deepEqual(humanOrders(w,s),old);
   s.turn=6;assert.equal(humanOrders(w,s).search.type,"hold");
 });
-test("the mage opens voyages while automatic spread is restricted to empty unclaimed land",()=>{
+test("the mage opens voyages while hordes sail only from visited ports",()=>{
   const s=createCampaign(world),u=Object.values(s.units).find(isHorde);
   assert.ok(neighbours(world,s,"PRT1","mage").includes("IRL1"));assert.ok(!neighbours(world,s,"PRT0").includes("USA1"));
-  assert.ok(world.regions[u.at].land.includes(zombieOrders(world,s)[u.id].to));
   const r=resolveTurn(world,s,{[u.id]:hold},"IRL1");assert.equal(r.state.mage,"IRL1");assert.ok(r.state.ports.IRL1);
 });
 test("capture and world conquest are terminal and cannot resolve twice",()=>{
@@ -171,6 +201,7 @@ test("a captured cemetery only produces after another full turn, even without it
 test("a retreat into an owned cemetery fills the space before it can produce",()=>{
   const w=fixture(),s=board(w,[["z","horde","W","C"],["army","army","B","E"],["mil","militia","B","S"]]);
   s.graves={W:{}};s.mage="X";s.alerted={B:true};s.owners.W="W";s.owners.N="human";s.owners.R="human";
+  s.units.r={id:"r",kind:"army",home:"B",at:"R"};
   const result=resolveTurn(w,s,{z:hold});
   assert.ok(result.combat.moves.some(m=>m.id==="z"&&m.type==="retreat"&&m.to==="W"));
   assert.equal(Object.values(result.state.units).filter(u=>u.at==="W").length,1);
@@ -191,18 +222,14 @@ test("the lighter world roster keeps all three human roles and only three units 
   assert.deepEqual(["army","militia","search"].map(kind=>humans.filter(u=>u.kind===kind).length),[101,9,6]);
   assert.deepEqual(humans.filter(u=>u.home==="PRT"||u.home==="ESP").map(u=>u.at).sort(),["ESP0","ESP6","PRT0"]);
 });
-test("the uncommanded Porto opening gains surrounding land before the first national counterattack",()=>{
+test("an idle opening stays quiet, and a five-district push wakes only the neighbouring country",()=>{
   let state=createCampaign(world);
   for(let turn=1;turn<=3;turn++){
     assert.ok(Object.values(humanOrders(world,state)).every(o=>o.type!=="move"));
-    const result=resolveTurn(world,state);
-    if(turn<3)assert.ok(!result.events.some(e=>e.type==="alert"));
-    else assert.ok(result.events.some(e=>e.type==="alert"&&e.country==="ESP"));
-    state=result.state;
+    const result=resolveTurn(world,state);assert.ok(!result.events.some(e=>e.type==="alert"));state=result.state;
   }
-  const owned=Object.values(state.owners).filter(owner=>owner&&owner!=="human").length;
-  assert.ok(owned>=COUNTERATTACK_AT);assert.equal(state.ending,null);
-  const orders=humanOrders(world,state);
+  for(const at of ["PRT1","PRT2","ESP1","ESP3","ESP4"])state.owners[at]="PRT1";
+  const orders=humanOrders(world,state);assert.equal(state.ending,null);
   assert.ok(Object.values(state.units).some(u=>u.home==="ESP"&&orders[u.id].type==="move"));
   assert.ok(Object.values(state.units).filter(u=>u.home==="USA").every(u=>orders[u.id].type!=="move"));
 });
@@ -222,10 +249,13 @@ test("losing the home stronghold triggers a response even with one occupied dist
   const w=fixture(),s=board(w,[["soldier","army","A","W"],["guard","militia","A","N"],["z","horde","W","C"]]);
   const fronts=humanFronts(w,s),orders=humanOrders(w,s,fronts);
   assert.deepEqual(fronts.A,{tiles:["C"],active:true});
-  assert.equal(orders.soldier.to,"C");assert.deepEqual(orders.guard,help("soldier","C"));
+  assert.equal(orders.soldier.type,"hold","a lone army does not attack a held stronghold at 1 vs 1");
+  assert.deepEqual(orders.guard,hold);
+  s.units.second={id:"second",kind:"army",home:"A",at:"N"};delete s.units.guard;
+  const pair=humanOrders(w,s);assert.deepEqual([pair.soldier.to,pair.second.to],["C","C"]);
 });
 test("a mobilized country continues retaking land below five and stands down once its border is clear",()=>{
-  const w=fixture(),s=board(w,[["soldier","army","B","E"],["guard","militia","B","S"]]);
+  const w=fixture(),s=board(w,[["soldier","army","B","R"],["guard","militia","B","S"]]);
   s.graves={};s.mage="X";s.owners.C="W";s.alerted={B:true};
   const fronts=humanFronts(w,s);assert.equal(fronts.B.active,true);assert.equal(fronts.B.tiles.length,1);
   const result=resolveTurn(w,s);

@@ -27,12 +27,24 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
 .field-trail-under {fill:none;stroke:#393137;stroke-width:3.4;vector-effect:non-scaling-stroke;opacity:.70}
 .field-passage {fill:none;stroke:#a19c8c;stroke-width:1.2;stroke-dasharray:2 7;opacity:.64}
 .field-passage.open {stroke:#a4bbc1;opacity:.82}
-.field-order {fill:none;stroke:var(--tone);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.field-order.auto {stroke-dasharray:4 6;opacity:.7}
-.field-order.help {stroke-dasharray:2 5}
-.field-order.retreat {stroke-dasharray:8 4 1 4}
-.field-order.hostile {stroke-width:2.1;opacity:.78}
-.order-hit {fill:none;stroke:transparent;stroke-width:17;pointer-events:stroke;cursor:pointer}
+.field-order {fill:none;stroke:var(--tone);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.field-order-under {fill:none;stroke:#15171d;stroke-width:9.5;stroke-linecap:round;stroke-linejoin:round;opacity:.62;pointer-events:none}
+.field-order.auto {stroke-dasharray:7 9;opacity:.6}
+.field-order.help {stroke-dasharray:3 7}
+.field-order.retreat {stroke-dasharray:10 5 2 5}
+.field-order.hostile {stroke-width:4.2;opacity:.85}
+.field-order-under.hostile {stroke-width:8}
+#war-drag {pointer-events:none}
+#war-map.ordering, #war-map.ordering * {cursor:crosshair!important}
+#war-map .field-land.drag-target {stroke:#f2dcae;stroke-width:4.5;filter:brightness(1.25)}
+.drag-label rect {fill:#22262c;stroke:#bfd498;stroke-width:1}
+.drag-label text {fill:#e3edca;font:700 13px/1 system-ui,sans-serif;text-anchor:middle}
+.drag-label.invalid rect {stroke:#9a8f86}
+.drag-label.invalid text {fill:#b9aea4}
+.field-total {pointer-events:none}
+.field-total rect {fill:#2c3327;stroke:#bfd498;stroke-width:1.4}
+.field-total text {fill:#e4f0c6;font:800 13px/1 system-ui,sans-serif;text-anchor:middle}
+.field-total.attack rect {fill:#3a2f2a;stroke:#e0c98f}
 .site-mark {cursor:pointer;color:#c0b9a5}
 .field-town {--houses:#302d2c;--roof-light:#858071;--window-light:#443b36}
 .field-town.human {--houses:#2d3339;--roof-light:#9a9b90;--window-light:#f4be74;--site-ink:#92a4a8}

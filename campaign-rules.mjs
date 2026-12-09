@@ -4,7 +4,8 @@ export const isHorde = unit => unit?.kind === "horde";
 export const occupantMap = state => Object.fromEntries(Object.values(state.units).map(unit => [unit.at, unit]));
 const hold = () => ({type: "hold"});
 const move = to => ({type: "move", to});
-const support = (unit, to) => ({type: "support", unit, to});
+const support = to => ({type: "support", to});
+const side = u => isHorde(u) ? "zombie" : "human";
 
 function hash(text) {
   let n = 2166136261;
@@ -56,29 +57,32 @@ export function createCampaign(world) {
   s.ports.PRT1 = true;
   return s;
 }
+// One unit adds 1 to exactly one place: its own district (hold), a neighbouring district it enters (move),
+// or a neighbouring district held by an allied unit (support). Allied land without a unit is entered, not supported.
 export function validOrder(world, s, u, order) {
   if (!u || !order) return false;
   if (order.type === "hold") return true;
   if (!neighbours(world, s, u.at).includes(order.to)) return false;
-  if (order.type === "move") return u.kind !== "militia";
-  const ally = s.units[order.unit];
-  return order.type === "support" && Boolean(ally) && ally.id !== u.id && isHorde(ally) === isHorde(u)
-    && (ally.at === order.to || (ally.kind !== "militia" && neighbours(world, s, ally.at).includes(order.to)));
+  const there = Object.values(s.units).find(v => v.at === order.to);
+  const ally = Boolean(there) && isHorde(there) === isHorde(u);
+  if (order.type === "move") return u.kind !== "militia" && !ally;
+  return order.type === "support" && ally;
 }
+// Hordes without a valid order defend their own district.
 export function zombieOrders(world, s, draft = {}) {
-  const result = {}, occupied = occupantMap(s), reserved = new Set();
-  const hordes = Object.values(s.units).filter(isHorde);
-  for (const u of hordes) if (validOrder(world, s, u, draft[u.id])) {
-    result[u.id] = draft[u.id];
-    if (draft[u.id].type === "move") reserved.add(draft[u.id].to);
-  }
-  for (const u of hordes) if (!result[u.id]) {
-    const choices = world.regions[u.at].land.filter(n => !s.owners[n] && !occupied[n] && !reserved.has(n));
-    choices.sort((a, b) => hash(a + u.id + s.turn) - hash(b + u.id + s.turn));
-    result[u.id] = choices.length ? {...move(choices[0]), auto: true} : {...hold(), auto: true};
-    if (choices.length) reserved.add(choices[0]);
-  }
+  const result = {};
+  for (const u of Object.values(s.units).filter(isHorde))
+    result[u.id] = validOrder(world, s, u, draft[u.id]) ? draft[u.id] : {...hold(), auto: true};
   return result;
+}
+// The mage walks freely through connected zombie land and may stop one step beyond it.
+export function mageReach(world, s) {
+  const reach = new Set(), seen = new Set([s.mage]), queue = [s.mage];
+  for (const at of queue) for (const n of neighbours(world, s, at, "mage")) {
+    if (n !== s.mage) reach.add(n);
+    if (!seen.has(n) && zombieHeld(s, n)) { seen.add(n); queue.push(n); }
+  }
+  return reach;
 }
 function distances(world, s, goals, limit) {
   const result = new Map(goals.map(id => [id, 0]));
@@ -132,7 +136,7 @@ export function humanOrders(world, s, fronts = humanFronts(world,s)) {
       }
       for (const to of near) {
         if (!response.tiles.includes(to) || (occupied[to] && !isHorde(occupied[to]))) continue;
-        const help = team.filter(v => v.id !== u.id && neighbours(world, s, v.at).includes(to));
+        const help = team.filter(v => v.id !== u.id && v.kind !== "militia" && neighbours(world, s, v.at).includes(to));
         const own = world.regions[to].country === country, stronghold = world.countries[world.regions[to].country].seat === to;
         if (!own && !stronghold && !danger(seat)) continue;
         if (occupied[to] && !help.length) continue;
@@ -152,84 +156,79 @@ export function humanOrders(world, s, fronts = humanFronts(world,s)) {
       if (isHorde(occupied[to]) && !available.length) continue;
       orders[u.id] = {...move(to), intent};
       reserved.add(to);
-      for (const v of available.slice(0,2)) orders[v.id] = support(u.id,to);
+      for (const v of available.slice(0,2)) orders[v.id] = {...move(to), intent: "assist"};
     }
   }
+  // A supporter leaves its own district at 0, so only units off a stronghold lend strength to a threatened one.
+  const seats = new Set(Object.values(world.countries).map(c => c.seat));
   for (const u of humans) if (!orders[u.id]) {
-    const possible = neighbours(world,s,u.at).map(n => occupied[n]).filter(v =>
-      v && !isHorde(v) && orders[v.id]?.type !== "move" && danger(v.at));
-    possible.sort((a,b) => Number(world.countries[b.home].seat === b.at) - Number(world.countries[a.home].seat === a.at) || a.id.localeCompare(b.id));
-    orders[u.id] = possible.length ? support(possible[0].id,possible[0].at) : hold();
+    const possible = seats.has(u.at) ? [] : neighbours(world,s,u.at).map(n => occupied[n]).filter(v =>
+      v && !isHorde(v) && seats.has(v.at) && orders[v.id]?.type !== "move" && danger(v.at));
+    possible.sort((a,b) => a.id.localeCompare(b.id));
+    orders[u.id] = possible.length ? support(possible[0].at) : hold();
   }
   return orders;
 }
 
-// Resolve unique strongest entrants against a single snapshot. Pruning blocked moves permits rotations.
+// Every order is counted where its arrow points; the side with more strength takes the district.
+// A tie keeps the side already there; on unclaimed land a tie stops both sides.
+// When a side wins with several arrows, the first-ordered of them enters and the rest stay where they are.
 export function adjudicate(world, s, submitted) {
-  const units = Object.values(s.units), here = occupantMap(s), orders = {}, strength = {}, incoming = {};
-  const disputed = new Set(), cuts = [];
+  const units = Object.values(s.units), here = occupantMap(s), orders = {}, power = {}, movers = {};
+  const rank = new Map(Object.keys(submitted).map((id, i) => [id, i]));
+  const first = (a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity) || a.id.localeCompare(b.id, "en", {numeric: true});
+  const holder = at => here[at] ? side(here[at]) : s.owners[at] === HUMAN ? "human" : s.owners[at] ? "zombie" : null;
   for (const u of units) {
-    const order = validOrder(world,s,u,submitted[u.id]) ? submitted[u.id] : hold();
-    orders[u.id] = order; strength[u.id] = 1;
-    if (order.type === "move") (incoming[order.to] ??= []).push(u);
+    const o = validOrder(world, s, u, submitted[u.id]) ? submitted[u.id] : hold();
+    const at = o.type === "hold" ? u.at : o.to;
+    orders[u.id] = o;
+    (power[at] ??= {zombie: 0, human: 0})[side(u)]++;
+    if (o.type === "move") (movers[at] ??= []).push(u);
   }
-  for (const u of units) {
-    const o = orders[u.id];
-    if (o.type !== "support") continue;
-    if ((incoming[u.at] || []).some(v => isHorde(v) !== isHorde(u))) { cuts.push(u.id); continue; }
-    const ally = s.units[o.unit], aim = orders[ally.id];
-    if ((aim.type === "move" ? aim.to : ally.at) === o.to) strength[ally.id]++;
+  const result = {}, entering = {}, standoffs = new Set();
+  for (const [at, p] of Object.entries(power)) {
+    const d = holder(at), other = d === "zombie" ? "human" : "zombie";
+    const team = d ? (p[other] > p[d] ? other : d) : p.zombie > p.human ? "zombie" : p.human > p.zombie ? "human" : null;
+    result[at] = team;
+    if (!team) { standoffs.add(at); continue; }
+    const lead = (movers[at] || []).filter(u => side(u) === team).sort(first)[0];
+    if (lead) entering[at] = lead;
   }
-  const winners = new Set();
-  for (const [to, attackers] of Object.entries(incoming)) {
-    attackers.sort((a,b) => strength[b.id] - strength[a.id]);
-    if (attackers.length === 1 || strength[attackers[0].id] > strength[attackers[1].id]) winners.add(attackers[0].id);
-    else disputed.add(to);
+  // Two enemy columns that would pass each other on one border collide instead; the larger total goes through.
+  for (const [b, u] of Object.entries(entering)) {
+    const a = u.at, v = entering[a];
+    if (!v || v.at !== b || side(v) === side(u) || a > b) continue;
+    const pu = power[b][side(u)], pv = power[a][side(v)];
+    if (pu >= pv) { delete entering[a]; result[a] = holder(a); }
+    if (pv >= pu) { delete entering[b]; result[b] = holder(b); }
   }
-  let revised = true;
-  while (revised) {
-    revised = false;
-    for (const id of winners) {
-      const u = s.units[id], defender = here[orders[id].to];
-      if (!defender) continue;
-      const d = orders[defender.id], opposed = d.type === "move" && d.to === u.at;
-      if (!opposed && winners.has(defender.id)) continue;
-      const defense = d.type === "move" && !opposed ? 1 : strength[defender.id];
-      if (isHorde(u) === isHorde(defender) || strength[id] <= defense) { winners.delete(id); revised = true; }
-    }
-  }
-  const moves = [], dislodged = new Set(), routed = [];
-  for (const id of winners) {
-    const u = s.units[id], to = orders[id].to, defender = here[to];
-    moves.push({id, from:u.at, to, type:"move"});
-    if (defender && !winners.has(defender.id)) { dislodged.add(defender.id); routed.push({u:defender, attacker:u}); }
-  }
-  const filled = new Set(units.filter(u => !winners.has(u.id) && !dislodged.has(u.id)).map(u => u.at));
+  const moves = [], dislodged = [], moved = new Set(Object.values(entering).map(u => u.id));
+  for (const [to, u] of Object.entries(entering)) moves.push({id: u.id, from: u.at, to, type: "move"});
+  for (const u of units) if (!moved.has(u.id) && result[u.at] && result[u.at] !== side(u)) dislodged.push(u);
+  const lost = new Set(dislodged.map(u => u.id));
+  const filled = new Set(units.filter(u => !moved.has(u.id) && !lost.has(u.id)).map(u => u.at));
   for (const m of moves) filled.add(m.to);
   const retreats = [], landings = new Map();
-  for (const {u,attacker} of routed) {
+  for (const u of dislodged) {
+    const attacker = entering[u.at];
     const safe = n => isHorde(u) ? s.owners[n] !== HUMAN : world.regions[n].country === u.home && (!s.owners[n] || s.owners[n] === HUMAN);
-    const choices = neighbours(world,s,u.at).filter(n => !filled.has(n) && !disputed.has(n) && n !== attacker.at && safe(n));
-    const rank = n => Number(n === u.home || n === world.countries[u.home]?.seat)*3 + Number(Boolean(s.owners[n]));
-    choices.sort((a,b) => rank(b)-rank(a) || a.localeCompare(b));
+    const choices = neighbours(world,s,u.at).filter(n => !filled.has(n) && !standoffs.has(n) && n !== attacker?.at && safe(n));
+    const score = n => Number(n === u.home || n === world.countries[u.home]?.seat)*3 + Number(Boolean(s.owners[n]));
+    choices.sort((a,b) => score(b)-score(a) || a.localeCompare(b));
     const to = u.kind === "militia" ? null : choices[0] || null;
     if (to) landings.set(to, (landings.get(to)||0)+1);
     retreats.push({id:u.id, from:u.at, to, type:"retreat"});
   }
   for (const r of retreats) if (!r.to || landings.get(r.to)>1) { r.type = "disband"; r.to = null; }
-  const battles = [];
-  for (const [to,attackers] of Object.entries(incoming)) {
-    const occupant = here[to], leader = attackers[0], second = attackers[1];
-    if (!occupant && !second) continue;
-    let defense = 0;
-    if (occupant && !winners.has(occupant.id)) {
-      const order=orders[occupant.id];
-      defense=order.type === "move" && order.to !== leader.at ? 1 : strength[occupant.id];
-    }
-    battles.push({at:to,attack:strength[leader.id],defense:Math.max(defense,second ? strength[second.id] : 0),
-      attacker:leader.id,winner:attackers.find(u => winners.has(u.id))?.id || null});
+  const battles = [], bounced = [], assists = [];
+  for (const [at, list] of Object.entries(movers)) {
+    const p = power[at], d = holder(at);
+    const attackers = d ? list.filter(u => side(u) !== d) : list.filter(u => side(u) === "zombie").length ? list.filter(u => side(u) === "zombie") : list;
+    const team = attackers.length ? side(attackers[0]) : null, rival = team === "zombie" ? "human" : "zombie";
+    if (team && (d || p[rival])) battles.push({at, attack: p[team], defense: p[rival], attacker: attackers.sort(first)[0].id, winner: entering[at] && side(entering[at]) === team ? entering[at].id : null});
+    for (const u of list) if (!moved.has(u.id)) (result[at] === side(u) ? assists : bounced).push({id: u.id, from: u.at, to: at});
   }
-  return {moves:[...moves,...retreats], battles, cuts, orders};
+  return {moves:[...moves,...retreats], battles, orders, bounced, assists};
 }
 
 export function graveLinks(world,s) {
@@ -293,7 +292,7 @@ function convertDefeated(world, before, s, combat, events) {
   }
 }
 export function resolveTurn(world,before,draft={},mageTo=null) {
-  if (before.ending) return {state:before,events:[],combat:{moves:[],battles:[],cuts:[],orders:{}},changes:[]};
+  if (before.ending) return {state:before,events:[],combat:{moves:[],battles:[],orders:{},bounced:[],assists:[]},changes:[]};
   const s=structuredClone(before), events=[];
   const priorFronts=humanFronts(world,before);
   const combat=adjudicate(world,before,{...humanOrders(world,before,priorFronts),...zombieOrders(world,before,draft)});
@@ -305,7 +304,7 @@ export function resolveTurn(world,before,draft={},mageTo=null) {
     else if (!s.owners[m.to]||s.owners[m.to]===HUMAN) s.owners[m.to]=u.home;
     if (m.type==="retreat") events.push({type:"retreat",from:m.from,at:m.to});
   }
-  if (neighbours(world,before,s.mage,"mage").includes(mageTo)) {
+  if (mageReach(world,before).has(mageTo)) {
     events.push({type:"mage",from:s.mage,at:mageTo});s.mage=mageTo;
   }
   if (world.regions[s.mage].sea.length) s.ports[s.mage]=true;

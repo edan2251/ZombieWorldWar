@@ -1,4 +1,4 @@
-import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,graveLinks,zombieHeld} from "./campaign-rules.mjs?v=3";
+import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,graveLinks,zombieHeld,mageReach} from "./campaign-rules.mjs?v=4";
 
 const ns="http://www.w3.org/2000/svg";
 function svg(parent,tag,attributes={},text="") {
@@ -39,17 +39,17 @@ function cemeteryTrails(world, state) {
 }
 
 export class CampaignView {
-  constructor(world,onPick) {
-    this.world=world;this.onPick=onPick;this.root=document.getElementById("war-map");this.paths={};
+  constructor(world,onPick,command=null) {
+    this.world=world;this.onPick=onPick;this.command=command;this.root=document.getElementById("war-map");this.paths={};
     for(const k of ["defs","ground","rivers","waves","borders","fronts","passages","names","orders","sites","pawns"])this[k]=document.getElementById("war-"+k);
     this.land=document.getElementById("war-world");
     this.camera={x:-5.6,y:-51.9,k:1};this.width=0;this.height=0;
     this.motion=matchMedia("(prefers-reduced-motion: reduce)");
     for(const [side,color] of Object.entries(tones)){
       for(const help of [false,true]){
-        const marker=svg(this.defs,"marker",{id:(help?"gem-":"tip-")+side,viewBox:"0 0 10 10",refX:help?5:8,refY:5,
-          markerWidth:help?8:10,markerHeight:help?8:10,markerUnits:"userSpaceOnUse",orient:"auto"});
-        svg(marker,"path",help?{d:"m5 1 4 4-4 4-4-4z",fill:"#292933",stroke:color}:{d:"m1 1 8 4-8 4 2-4z",fill:color});
+        const marker=svg(this.defs,"marker",{id:(help?"gem-":"tip-")+side,viewBox:"0 0 10 10",refX:help?5:7,refY:5,
+          markerWidth:help?15:19,markerHeight:help?15:19,markerUnits:"userSpaceOnUse",orient:"auto"});
+        svg(marker,"path",help?{d:"m5 1 4 4-4 4-4-4z",fill:"#292933",stroke:color,"stroke-width":1.4}:{d:"m1 1 8 4-8 4 2-4z",fill:color,stroke:"#1d2026","stroke-width":.6});
       }
     }
     this.inks=svg(this.defs,"g");
@@ -61,6 +61,7 @@ export class CampaignView {
     }
     svg(this.rivers,"path",{d:world.rivers.join("")});
     svg(this.borders,"path",{d:Object.values(world.countries).map(c=>c.outline).join("")});
+    this.preview=svg(this.root,"g",{id:"war-drag","aria-hidden":"true"});
     this.bindInput();
     new ResizeObserver(()=>this.resize()).observe(this.root);
     this.motion.addEventListener("change",()=>{if(this.motion.matches)this.stop();});
@@ -100,7 +101,7 @@ export class CampaignView {
   terrain(){
     const s=this.anim?.before||this.state,sel=this.selection,overview=this.camera.k<7;
     const selected=sel?.type==="unit"?s.units[sel.id]?.at:sel?.type==="mage"?s.mage:sel?.id;
-    const valid=sel?.type==="mage"?neighbours(this.world,s,s.mage,"mage"):sel?.type==="unit"&&selected?neighbours(this.world,s,selected):[];
+    const valid=this.anim?[]:sel?.type==="mage"?[...mageReach(this.world,s)]:sel?.type==="unit"&&selected?neighbours(this.world,s,selected):[];
     this.root.classList.toggle("overview",overview);
     this.root.classList.toggle("regional",!overview&&this.camera.k<26);
     this.root.classList.toggle("show-rivers",this.camera.k>=32);
@@ -114,7 +115,7 @@ export class CampaignView {
     if(!this.state||!this.width)return;
     this.land.setAttribute("transform","translate("+this.point([0,0]).join(" ")+") scale("+this.camera.k+")");this.terrain();
     for(const g of [this.names,this.passages,this.sites,this.orders,this.pawns,this.fronts])g.replaceChildren();
-    this.towns={};this.units={};this.drawTrails();this.drawOrders();this.drawPlaces();this.drawPieces();
+    this.towns={};this.units={};this.drawTrails();this.drawOrders();this.drawPlaces();this.drawPieces();this.drawTotals();
     if(this.anim)this.paint(this.anim.t);
   }
   drawTrails(){
@@ -128,35 +129,36 @@ export class CampaignView {
       svg(g,"path",{d,class:"field-trail-under"});svg(g,"path",{d,class:"field-trail"});
     }
   }
-  arrow(a,b,side,kind,id=null,auto=false){
+  arrow(a,b,side,kind,auto=false,parent=this.orders){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<7)return;
-    const left=Math.min(.24,18/len),right=1-Math.min(.22,(kind==="help"?5:19)/len);
+    const left=Math.min(.24,18/len),right=1-Math.min(.22,(kind==="help"?8:13)/len);
     const p=curve(a,b,left),q=curve(a,b,right),mid=curve(a,b,(left+right)/2);
     const ctrl=mid.map((n,i)=>2*n-(p[i]+q[i])/2);
     const d="M"+p.join(" ")+"Q"+ctrl.join(" ")+" "+q.join(" ");
-    const line=svg(this.orders,"path",{d,class:"field-order "+kind+(side==="human"?" hostile":"")+(auto?" auto":"")});
+    const cls=" "+kind+(side==="human"?" hostile":"")+(auto?" auto":"");
+    svg(parent,"path",{d,class:"field-order-under"+cls});
+    const line=svg(parent,"path",{d,class:"field-order"+cls});
     line.style.setProperty("--tone",tones[side]);
     if(kind==="blocked"){
       const angle=180*Math.atan2(q[1]-ctrl[1],q[0]-ctrl[0])/Math.PI;
-      svg(this.orders,"path",{d:"M0-5v10m-4-9v8",transform:"translate("+q.join(" ")+") rotate("+angle+")",fill:"none",stroke:tones[side],"stroke-width":2});
+      svg(parent,"path",{d:"M0-7v14m-5-13v12",transform:"translate("+q.join(" ")+") rotate("+angle+")",fill:"none",stroke:tones[side],"stroke-width":3.2,"stroke-linecap":"round"});
     }else line.setAttribute("marker-end","url(#"+(kind==="help"?"gem-":"tip-")+side+")");
-    if(id&&side==="zombie"){const hit=svg(this.orders,"path",{d,class:"order-hit","data-arrow":id});svg(hit,"title",{},"이 진입을 지원");}
   }
-  route(from,to,side,kind,id=null,auto=false,supportFrom=null){
+  route(from,to,side,kind,auto=false){
     const a=this.world.regions[from].at,b=this.world.regions[to].at;
-    const wrap=(x,origin)=>Math.abs(x-origin)>180?x+Math.sign(origin-x)*360:x;
-    const end=[wrap(b[0],a[0]),b[1]];
-    const target=supportFrom?curve([wrap(this.world.regions[supportFrom].at[0],end[0]),this.world.regions[supportFrom].at[1]],end,.67):end;
+    const end=[Math.abs(b[0]-a[0])>180?b[0]+Math.sign(a[0]-b[0])*360:b[0],b[1]];
     for(const dx of (end[0]!==b[0]?[0,b[0]-end[0]]:[0])){
-      const p=this.point([a[0]+dx,a[1]]),q=this.point([target[0]+dx,target[1]]);
-      if(this.visible(p)||this.visible(q))this.arrow(p,q,side,kind,id,auto);
+      const p=this.point([a[0]+dx,a[1]]),q=this.point([end[0]+dx,end[1]]);
+      if(this.visible(p)||this.visible(q))this.arrow(p,q,side,kind,auto);
     }
   }
   drawOrders(){
     const s=this.state;
     if(this.anim){
-      for(const m of this.anim.combat.moves)if(m.to)this.route(m.from,m.to,m.type==="retreat"?"retreat":isHorde(this.anim.before.units[m.id])?"zombie":"human",m.type);
-      for(const b of this.anim.combat.battles)if(!b.winner){const u=this.anim.before.units[b.attacker];this.route(u.at,b.at,isHorde(u)?"zombie":"human","blocked");}
+      const team=id=>isHorde(this.anim.before.units[id])?"zombie":"human";
+      for(const m of this.anim.combat.moves)if(m.to)this.route(m.from,m.to,m.type==="retreat"?"retreat":team(m.id),m.type);
+      for(const m of this.anim.combat.assists||[])this.route(m.from,m.to,team(m.id),"help");
+      for(const m of this.anim.combat.bounced||[])this.route(m.from,m.to,team(m.id),"blocked");
       return;
     }
     const all={...this.humans,...this.ours};
@@ -165,9 +167,7 @@ export class CampaignView {
       const inspected=this.selection?.type==="tile"&&[u.at,o.to].includes(this.selection.id);
       if(this.camera.k<7)continue;
       if(!isHorde(u)&&!inspected&&!zombieHeld(s,o.to))continue;
-      if(o.auto&&this.camera.k<17&&this.selection?.id!==id)continue;
-      const helper=o.type==="support",from=helper&&all[o.unit]?.type==="move"?s.units[o.unit].at:null;
-      this.route(u.at,o.to,isHorde(u)?"zombie":"human",helper?"help":"move",helper?null:id,o.auto,from);
+      this.route(u.at,o.to,isHorde(u)?"zombie":"human",o.type==="support"?"help":"move",o.auto);
     }
     if(this.mageTo)this.route(s.mage,this.mageTo,"mage","move");
     const sel=this.selection,at=sel?.type==="mage"?s.mage:sel?.type==="unit"?s.units[sel.id]?.at:sel?.id;
@@ -216,6 +216,23 @@ export class CampaignView {
       used.push({x,y,pad});svg(this.names,"text",{x,y,class:row.country?"field-country":"field-name"},row.name);
     }
     for(const [x,y,name] of oceans){const p=this.point([x,-y*1.28]);if(this.visible(p)&&k>=5&&(k<24?name.includes("Ocean"):!name.includes("Ocean")))svg(this.names,"text",{x:p[0],y:p[1],class:"field-ocean"},name);}
+  }
+  // Zombie strength each order adds up to, shown wherever arrows converge or meet a human district.
+  drawTotals(){
+    if(this.anim||this.camera.k<7)return;
+    const s=this.state,occupied=occupantMap(s),total={},aimed=new Set();
+    for(const [id,o] of Object.entries(this.ours||{})){
+      const u=s.units[id];if(!u)continue;
+      const at=o.type==="hold"?u.at:o.to;total[at]=(total[at]||0)+1;if(o.type!=="hold")aimed.add(at);
+    }
+    for(const at of aimed){
+      const enemy=s.owners[at]===HUMAN||(occupied[at]&&!isHorde(occupied[at]));
+      if(total[at]<2&&!enemy)continue;
+      const [x,y]=this.point(this.world.regions[at].at);if(!this.visible([x,y]))continue;
+      const g=svg(this.pawns,"g",{class:"field-total"+(enemy?" attack":""),transform:"translate("+x+" "+(y-(this.camera.k<17?24:38))+")","aria-hidden":"true"});
+      svg(g,"rect",{x:-13,y:-10,width:26,height:20,rx:2});
+      svg(g,"text",{x:0,y:5},String(total[at]));
+    }
   }
   town(node,owner){node.classList.toggle("human",owner===HUMAN);node.classList.toggle("undead",Boolean(owner)&&owner!==HUMAN);}
   drawPieces(){
@@ -317,16 +334,58 @@ export class CampaignView {
     if(!this.anim)return;cancelAnimationFrame(this.frame);
     const done=this.anim.finish;this.anim=null;this.waves.replaceChildren();this.inks.replaceChildren();this.draw();done();
   }
+  // A press that starts on a controllable piece draws an order arrow; anywhere else it pans the map.
+  dragTarget(e){
+    const el=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-pawn],[data-mage],[data-cluster],[data-tile]");
+    if(!el||!this.root.contains(el))return null;
+    if(el.hasAttribute("data-pawn"))return this.state.units[el.getAttribute("data-pawn")]?.at||null;
+    if(el.hasAttribute("data-mage"))return this.state.mage;
+    return el.getAttribute("data-cluster")||el.getAttribute("data-tile");
+  }
+  drawDrag(drag,p,target){
+    this.preview.replaceChildren();
+    for(const node of this.root.querySelectorAll(".drag-target"))node.classList.remove("drag-target");
+    const from=drag.kind==="mage"?this.state.mage:this.state.units[drag.id]?.at;if(!from)return;
+    const a=this.point(this.world.regions[from].at),label=target&&this.command.target(drag.kind,drag.id,target);
+    let b=p;
+    if(label&&target!==from){b=this.point(this.world.regions[target].at);this.paths[target]?.classList.add("drag-target");}
+    const side=drag.kind==="mage"?"mage":"zombie",kind=label==="지원수비"?"help":"move";
+    if(Math.hypot(b[0]-a[0],b[1]-a[1])>=7)this.arrow(a,b,side,kind,!label,this.preview);
+    const tag=svg(this.preview,"g",{class:"drag-label"+(label?"":" invalid"),transform:"translate("+p[0]+" "+(p[1]-30)+")"});
+    const text=label||(target?"갈 수 없음":"취소");
+    svg(tag,"rect",{x:-(text.length*7+10),y:-12,width:text.length*14+20,height:24,rx:2});
+    svg(tag,"text",{x:0,y:5},text);
+  }
   bindInput(){
-    const root=this.root,pointers=new Map();let dragging=false,suppress=false;
+    const root=this.root,pointers=new Map();let dragging=false,suppress=false,order=null;
     const pos=e=>{const r=root.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
     const pinch=()=>{const [a,b]=[...pointers.values()].map(p=>p.now);return {center:a.map((n,i)=>(n+b[i])/2),d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))};};
+    const dropOrder=()=>{
+      if(!order)return;const active=order.active;order=null;
+      this.preview.replaceChildren();for(const node of root.querySelectorAll(".drag-target"))node.classList.remove("drag-target");
+      root.classList.remove("ordering");if(active)this.command?.cancel();
+    };
     root.addEventListener("wheel",e=>{e.preventDefault();this.zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?15:1),-420,420)*.0026),pos(e));},{passive:false});
     root.addEventListener("pointerdown",e=>{
-      if(e.button!==0||pointers.size>=2)return;const p=pos(e);if(!pointers.size){dragging=false;suppress=false;}
+      if(e.button!==0)return;
+      if(order){dropOrder();return;}
+      const piece=e.target.closest("[data-pawn],[data-mage]"),p=pos(e);
+      if(!pointers.size&&piece&&!this.anim&&this.command){
+        const kind=piece.hasAttribute("data-mage")?"mage":"unit",id=kind==="mage"?"mage":piece.getAttribute("data-pawn");
+        if(this.command.can(kind,id)){order={pointerId:e.pointerId,kind,id,start:p,active:false};suppress=false;return;}
+      }
+      if(pointers.size>=2)return;if(!pointers.size){dragging=false;suppress=false;}
       pointers.set(e.pointerId,{start:p,now:p});
     });
     root.addEventListener("pointermove",e=>{
+      if(order&&e.pointerId===order.pointerId){
+        const p=pos(e);
+        if(!order.active){
+          if(Math.hypot(p[0]-order.start[0],p[1]-order.start[1])<6)return;
+          order.active=suppress=true;try{root.setPointerCapture(e.pointerId);}catch{}root.classList.add("ordering");this.command.start(order.kind,order.id);
+        }
+        this.drawDrag(order,p,this.dragTarget(e));return;
+      }
       const prev=pointers.get(e.pointerId);if(!prev)return;
       const p=pos(e),two=pointers.size===2,from=two?pinch():null,old=prev.now;prev.now=p;
       if(!dragging&&!two&&Math.hypot(p[0]-prev.start[0],p[1]-prev.start[1])<5)return;
@@ -334,11 +393,21 @@ export class CampaignView {
       if(!dragging){dragging=suppress=true;root.classList.add("dragging");for(const id of pointers.keys())root.setPointerCapture(id);}
       if(two){const next=pinch();this.zoom(next.d/from.d,from.center,next.center);}else this.zoom(1,origin,p);
     });
-    const end=e=>{pointers.delete(e.pointerId);if(!pointers.size)root.classList.remove("dragging");};
+    const end=e=>{
+      if(order&&e.pointerId===order.pointerId){
+        const done=order.active?order:null,target=done&&e.type==="pointerup"?this.dragTarget(e):null;
+        if(done&&target){order=null;this.preview.replaceChildren();root.classList.remove("ordering");
+          for(const node of root.querySelectorAll(".drag-target"))node.classList.remove("drag-target");
+          this.command.finish(done.kind,done.id,target);}
+        else dropOrder();
+        return;
+      }
+      pointers.delete(e.pointerId);if(!pointers.size)root.classList.remove("dragging");
+    };
     document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
     const choose=e=>{
-      const el=e.target.closest("[data-arrow],[data-pawn],[data-mage],[data-cluster],[data-tile]");
-      if(el)for(const kind of ["arrow","pawn","mage","cluster","tile"])if(el.hasAttribute("data-"+kind)){this.onPick(kind,el.getAttribute("data-"+kind));return;}
+      const el=e.target.closest("[data-pawn],[data-mage],[data-cluster],[data-tile]");
+      if(el)for(const kind of ["pawn","mage","cluster","tile"])if(el.hasAttribute("data-"+kind)){this.onPick(kind,el.getAttribute("data-"+kind));return;}
       this.onPick("none");
     };
     root.addEventListener("click",e=>{if(suppress){suppress=false;return;}choose(e);});
