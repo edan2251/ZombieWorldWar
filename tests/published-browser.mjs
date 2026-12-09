@@ -8,7 +8,7 @@ try {
   const errors=[];
   const ready=async p=>{await p.locator("#war-pawns [data-mage]").waitFor({timeout:45000});assert.equal(await p.locator("#war-ground > path").count(),296);};
   const page=await browser.newPage({viewport:{width:1280,height:780},deviceScaleFactor:1});
-  page.on("pageerror",e=>errors.push(String(e)));await page.goto(root+"?practice=1&v=eebaa3f2");await ready(page);
+  page.on("pageerror",e=>errors.push(String(e)));await page.goto(root+"?practice=1&v=673ef453");await ready(page);
   const image=async (p,id)=>{await p.screenshot({path:resolve("/tmp","zww-"+id+".jpg"),type:"jpeg",quality:73});};
   await image(page,"local");
   assert.equal(await page.locator("#issued-count").textContent(),"0");
@@ -44,7 +44,7 @@ try {
   assert.ok(await page.locator("#war-pawns [data-cluster]").count()>0);await page.locator("#war-pawns [data-cluster]").last().click();await page.locator("#war-map:not(.overview)").waitFor();
   console.log("Desktop turn 1 reinforcement, two independent orders with mage movement, support edits, reload, turn 2 Lisbon 2:1 and turn 3 awakening verified. World labels:",labels.length);
   const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-  mobile.on("pageerror",e=>errors.push(String(e)));await mobile.goto(root+"?practice=1&v=eebaa3f2");await ready(mobile);
+  mobile.on("pageerror",e=>errors.push(String(e)));await mobile.goto(root+"?practice=1&v=673ef453");await ready(mobile);
   for(const [selector,name] of [["#find-mage","갈리시아"],["#war-pawns [data-pawn][aria-label='포르투 좀비 무리']","에보라"]]){
     await mobile.locator(selector).tap();await mobile.locator("#field-info summary").tap();
     await mobile.locator("#field-info details").getByRole("button",{name:new RegExp("^"+name)}).tap();
@@ -54,3 +54,5 @@ try {
   await page.goto(root+"?mode=examples");await page.locator("#phase-action").click();await page.getByText("좀비 점령",{exact:true}).waitFor();
   assert.deepEqual(errors,[]);console.log("Mobile touch, two recruited hordes and viewport verified.");
 } finally {if(browser)await browser.close();}
+
+await import("./published-restart.mjs");

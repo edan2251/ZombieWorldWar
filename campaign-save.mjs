@@ -19,6 +19,7 @@ export function restoreSave(world, text) {
       s.version=2;
     }
     s.fallen??={};
+    s.alerted??={};
     return saved;
   } catch { return null; }
 }

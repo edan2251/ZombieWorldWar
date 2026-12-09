@@ -54,6 +54,19 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
 .asset-fallen {color:#c1c79a}
 .field-tools {position:absolute;right:var(--inset-x);top:var(--inset-y);display:grid;justify-items:end;gap:5px;z-index:3}
 .field-tools .surface {background:var(--surface-deep)}
+.field-tool-buttons {display:flex;align-items:flex-start;gap:6px}
+#restart-game {display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 11px;color:var(--ink);font-size:13px}
+#restart-game[hidden] {display:none}
+#restart-game .icon {width:16px;height:16px}
+#restart-game:hover,#restart-cancel:hover {background:var(--surface-hover)}
+#restart-dialog {width:min(316px,calc(100vw - 32px));margin:auto;padding:20px;background:var(--surface-deep);color:var(--ink);border:1px solid var(--edge)}
+#restart-dialog::backdrop {background:#10131c99}
+#restart-dialog h2 {margin:0;font-size:19px}
+#restart-dialog p {margin:9px 0 19px;color:var(--secondary);font-size:13px;line-height:1.5}
+.restart-actions {display:flex;justify-content:flex-end;gap:6px}
+.restart-actions button {min-height:40px;padding:0 14px;border:1px solid var(--edge);font-size:13px}
+#restart-confirm {background:var(--paper);color:#29272c;font-weight:700}
+#restart-confirm:hover {background:#f4e3c2}
 #field-compass {width:46px;height:46px} #field-compass svg {width:33px;height:33px}
 #field-zoom button+button {border-top:1px solid var(--edge)}
 .field-panel {position:absolute;z-index:4;background:#24262e;box-shadow:0 5px 18px #15151b4d;width:min(304px,calc(100vw - 32px));max-height:calc(100% - 178px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#716d69 #282932}
@@ -111,5 +124,17 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
   #field-info {width:min(264px,calc(100% - 58px));padding:10px}
   #field-dock {gap:8px;padding:5px 6px 5px 10px} .field-shortcuts {padding-left:4px}
   .field-name {font-size:11px}
+}
+@media(max-width:640px) {
+  #field-menu {max-width:calc(100vw - 181px)}
+  #field-menu .front-type {min-width:0}
+  #field-location {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+@media(max-width:365px) {
+  #field-menu .front-icon {display:none}
+  #field-menu .chevron {margin-left:0}
+  #field-dock {gap:5px;padding-left:6px}
+  .field-shortcuts button {min-width:28px}
+  #end-turn {min-width:84px;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.field-piece .piece-graphic{transition:none}}

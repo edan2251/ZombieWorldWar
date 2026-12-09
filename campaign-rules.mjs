@@ -25,7 +25,7 @@ export function neighbours(world, state, id, who = "unit") {
 }
 export function createCampaign(world) {
   const s = {version: 2, turn: 1, mage: "PRT1", owners: {}, units: {}, graves: {}, ports: {},
-    intel: {}, conquered: {}, fallen: {}, nextUnit: 1, history: [], ending: null};
+    intel: {}, alerted: {}, conquered: {}, fallen: {}, nextUnit: 1, history: [], ending: null};
   const districts = {};
   for (const [id, r] of Object.entries(world.regions)) {
     s.owners[id] = null;
@@ -39,9 +39,9 @@ export function createCampaign(world) {
   for (const [country, c] of Object.entries(world.countries)) {
     const ids = districts[country], seat = c.seat, degree = world.regions[seat].land.length, seed = hash(country);
     s.owners[seat] = HUMAN;
-    if (ids.length > 1 || (degree >= 2 && seed % 3 !== 0)) place("army", country, seat);
-    if (ids.length >= 4) place("militia", country, ids.at(-1));
-    if (ids.length >= 5) place("search", country, country === "ESP" ? "ESP6" : ids.at(-2));
+    if (ids.length > 1 || (degree >= 4 && seed % 3 !== 0)) place("army", country, seat);
+    if (ids.length >= 6) place("search", country, country === "ESP" ? "ESP6" : ids.at(-2));
+    else if (ids.length >= 4) place("militia", country, ids.at(-1));
     if (ids.length > 1 || seed % 3 === 0 || degree < 2) {
       const grave = country === "PRT" ? "PRT1" : country === "ESP" ? "ESP2" : ids[ids.length > 1 ? 1 : 0];
       s.graves[grave] = {};
@@ -87,18 +87,40 @@ function distances(world, s, goals, limit) {
   }
   return result;
 }
-// Each commander's plan is fixed at turn start. Search parties see recent reports, not hidden mage coordinates.
-export function humanOrders(world, s) {
+export const COUNTERATTACK_AT = 5;
+
+// Each occupied district counts once per country that contains it or touches it by land.
+export function humanFronts(world, state) {
+  const fronts = {};
+  for (const [at, region] of Object.entries(world.regions)) {
+    if (!zombieHeld(state, at)) continue;
+    const affected = new Set([region.country, ...region.land.map(id => world.regions[id].country)]);
+    for (const country of affected) {
+      const front = fronts[country] ??= {tiles: [], active: false};
+      front.tiles.push(at);
+    }
+  }
+  for (const [country, front] of Object.entries(fronts)) {
+    front.active = front.tiles.length >= COUNTERATTACK_AT || Boolean(state.alerted?.[country])
+      || zombieHeld(state, world.countries[country].seat);
+  }
+  return fronts;
+}
+
+// Each commander plans from the turn-start board. Quiet fronts can hold and give defensive support.
+export function humanOrders(world, s, fronts = humanFronts(world,s)) {
   const occupied = occupantMap(s), humans = Object.values(s.units).filter(u => !isHorde(u));
-  const orders = {}, reserved = new Set(), teams = {}, fronts = {};
+  const orders = {}, reserved = new Set(), teams = {};
   const hostile = id => s.owners[id] && s.owners[id] !== HUMAN;
   const danger = id => neighbours(world, s, id).some(hostile);
   for (const u of humans) (teams[u.home] ??= []).push(u);
-  for (const [id, r] of Object.entries(world.regions)) if (hostile(id)) (fronts[r.country] ??= []).push(id);
-  const relief = distances(world, s, Object.keys(s.conquered).map(c => world.countries[c].seat), 4);
   for (const [country, team] of Object.entries(teams)) {
+    const response = fronts[country];
+    if (!response?.active) continue;
     const seat = world.countries[country].seat, sight = s.intel[country], proposals = [];
-    const front = fronts[country] ? distances(world,s,hostile(seat) ? [seat] : fronts[country],4) : relief;
+    const ownLand = response.tiles.filter(at => world.regions[at].country === country);
+    const goals = hostile(seat) ? [seat] : ownLand.length ? ownLand : response.tiles;
+    const front = distances(world, s, goals, 4);
     for (const u of team) {
       if (u.kind === "militia") continue;
       const near = neighbours(world, s, u.at);
@@ -109,7 +131,7 @@ export function humanOrders(world, s) {
         if (next) proposals.push({u, to: next, score: 85, help: [], intent: "pursue"});
       }
       for (const to of near) {
-        if (!hostile(to) || (occupied[to] && !isHorde(occupied[to]))) continue;
+        if (!response.tiles.includes(to) || (occupied[to] && !isHorde(occupied[to]))) continue;
         const help = team.filter(v => v.id !== u.id && neighbours(world, s, v.at).includes(to));
         const own = world.regions[to].country === country, stronghold = world.countries[world.regions[to].country].seat === to;
         if (!own && !stronghold && !danger(seat)) continue;
@@ -273,7 +295,8 @@ function convertDefeated(world, before, s, combat, events) {
 export function resolveTurn(world,before,draft={},mageTo=null) {
   if (before.ending) return {state:before,events:[],combat:{moves:[],battles:[],cuts:[],orders:{}},changes:[]};
   const s=structuredClone(before), events=[];
-  const combat=adjudicate(world,before,{...humanOrders(world,before),...zombieOrders(world,before,draft)});
+  const priorFronts=humanFronts(world,before);
+  const combat=adjudicate(world,before,{...humanOrders(world,before,priorFronts),...zombieOrders(world,before,draft)});
   for (const m of combat.moves) {
     const u=s.units[m.id];
     if (m.type==="disband") {events.push({type:"disband",at:m.from,id:m.id,kind:u.kind});delete s.units[m.id];continue;}
@@ -291,6 +314,15 @@ export function resolveTurn(world,before,draft={},mageTo=null) {
   if (guard && !isHorde(guard)) {s.ending="caught";events.push({type:"caught",at:s.mage});}
   else awakened=raiseFromCemeteries(before,s,occupied,events);
   recordIntel(world,s,awakened);convertDefeated(world,before,s,combat,events);updateCountries(world,s,events);
+  // Once mobilized, a country stands down only when its own land and land borders are clear.
+  const nextFronts = humanFronts(world,s);
+  const survivingCountries = new Set(Object.values(s.units).filter(u => !isHorde(u)).map(u => u.home));
+  s.alerted = {};
+  for (const [country, front] of Object.entries(nextFronts)) {
+    if (!survivingCountries.has(country) || !(front.active || priorFronts[country]?.active)) continue;
+    s.alerted[country] = true;
+    if (!priorFronts[country]?.active) events.push({type:"alert",country,at:world.countries[country].seat});
+  }
   const oldGroups=graveLinks(world,before), nextGroups=graveLinks(world,s);
   const linked=(groups,a,b)=>groups.some(list=>list.includes(a)&&list.includes(b));
   for (const group of nextGroups) if (group.some((a,i)=>group.slice(i+1).some(b=>!linked(oldGroups,a,b)))) events.push({type:"link",at:group[0],sources:group});

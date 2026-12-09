@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {createCampaign,humanOrders,zombieOrders,adjudicate,resolveTurn,isHorde,neighbours} from "../campaign-rules.mjs";
+import {createCampaign,humanOrders,humanFronts,COUNTERATTACK_AT,zombieOrders,adjudicate,resolveTurn,isHorde,neighbours} from "../campaign-rules.mjs";
 import {restoreSave} from "../campaign-save.mjs";
 const world=JSON.parse(readFileSync(new URL("../campaign-map.json",import.meta.url),"utf8"));
 
@@ -98,7 +98,7 @@ test("a Portuguese militia abroad prevents conversion, independently of national
 });
 test("humans retaking grave land stop reinforcements even when its original horde disbands",()=>{
   const w=fixture(),s=board(w,[["z","horde","W","C"],["army","army","B","E"],["mil","militia","B","S"]]);
-  Object.keys(w.regions).forEach(id=>s.owners[id]="human");s.owners.C="W";s.conquered.A=true;s.graves={C:{}};
+  Object.keys(w.regions).forEach(id=>s.owners[id]="human");s.owners.C="W";s.conquered.A=true;s.graves={C:{}};s.alerted={B:true};
   const r=resolveTurn(w,s,{z:hold});
   assert.ok(r.events.some(e=>e.type==="liberated"&&e.country==="A"));assert.ok(!r.state.units.z);
   assert.equal(r.state.owners.C,"human");assert.ok(!r.state.conquered.A);
@@ -114,6 +114,7 @@ test("a pending converted faction deploys to the first vacancy, once",()=>{
 });
 test("scouts follow fresh reports rather than hidden player coordinates",()=>{
   const w=fixture(),s=board(w,[["search","search","B","E"]]);s.intel.B={at:"N",turn:1,source:"sighting"};
+  s.owners.N="N";s.alerted={B:true};
   const old=humanOrders(w,s);assert.equal(old.search.to,"C");
   s.mage="S";assert.deepEqual(humanOrders(w,s),old);
   s.turn=6;assert.equal(humanOrders(w,s).search.type,"hold");
@@ -169,7 +170,7 @@ test("a captured cemetery only produces after another full turn, even without it
 });
 test("a retreat into an owned cemetery fills the space before it can produce",()=>{
   const w=fixture(),s=board(w,[["z","horde","W","C"],["army","army","B","E"],["mil","militia","B","S"]]);
-  s.graves={W:{}};s.mage="X";s.owners.W="W";s.owners.N="human";s.owners.R="human";
+  s.graves={W:{}};s.mage="X";s.alerted={B:true};s.owners.W="W";s.owners.N="human";s.owners.R="human";
   const result=resolveTurn(w,s,{z:hold});
   assert.ok(result.combat.moves.some(m=>m.id==="z"&&m.type==="retreat"&&m.to==="W"));
   assert.equal(Object.values(result.state.units).filter(u=>u.at==="W").length,1);
@@ -182,4 +183,60 @@ test("version-one spent grave, incomplete rite, mage move and independent draft 
   assert.equal(saved.state.version,2);assert.ok(!("ritual" in saved.state));
   assert.deepEqual(saved.state.graves,{W:{awakened:true},N:{awakened:true}});assert.deepEqual(saved.draft,draft);assert.equal(saved.mageTo,"C");
   assert.ok(resolveTurn(w,saved.state,saved.draft,saved.mageTo).events.some(e=>e.type==="reinforce"&&e.at==="W"));
+});
+
+test("the lighter world roster keeps all three human roles and only three units in Iberia",()=>{
+  const state=createCampaign(world);
+  const humans=Object.values(state.units).filter(u=>!isHorde(u));
+  assert.deepEqual(["army","militia","search"].map(kind=>humans.filter(u=>u.kind===kind).length),[101,9,6]);
+  assert.deepEqual(humans.filter(u=>u.home==="PRT"||u.home==="ESP").map(u=>u.at).sort(),["ESP0","ESP6","PRT0"]);
+});
+test("the uncommanded Porto opening gains surrounding land before the first national counterattack",()=>{
+  let state=createCampaign(world);
+  for(let turn=1;turn<=3;turn++){
+    assert.ok(Object.values(humanOrders(world,state)).every(o=>o.type!=="move"));
+    const result=resolveTurn(world,state);
+    if(turn<3)assert.ok(!result.events.some(e=>e.type==="alert"));
+    else assert.ok(result.events.some(e=>e.type==="alert"&&e.country==="ESP"));
+    state=result.state;
+  }
+  const owned=Object.values(state.owners).filter(owner=>owner&&owner!=="human").length;
+  assert.ok(owned>=COUNTERATTACK_AT);assert.equal(state.ending,null);
+  const orders=humanOrders(world,state);
+  assert.ok(Object.values(state.units).some(u=>u.home==="ESP"&&orders[u.id].type==="move"));
+  assert.ok(Object.values(state.units).filter(u=>u.home==="USA").every(u=>orders[u.id].type!=="move"));
+});
+test("fronts count distinct onshore districts; an early sighting or overseas incident cannot trigger pursuit",()=>{
+  const state=createCampaign(world);
+  for(const at of ["PRT1","PRT2","ESP1","ESP3"])state.owners[at]="PRT1";
+  state.intel.ESP={at:"ESP2",turn:1,source:"sighting"};
+  const front=humanFronts(world,state);
+  assert.equal(front.ESP.tiles.length,COUNTERATTACK_AT-1);assert.equal(front.ESP.active,false);
+  assert.equal(front.IRL,undefined);
+  const search=Object.values(state.units).find(u=>u.home==="ESP"&&u.kind==="search");
+  assert.notEqual(humanOrders(world,state,front)[search.id].type,"move");
+  state.owners.ESP2="ESP2";
+  assert.equal(humanFronts(world,state).ESP.active,true);
+});
+test("losing the home stronghold triggers a response even with one occupied district",()=>{
+  const w=fixture(),s=board(w,[["soldier","army","A","W"],["guard","militia","A","N"],["z","horde","W","C"]]);
+  const fronts=humanFronts(w,s),orders=humanOrders(w,s,fronts);
+  assert.deepEqual(fronts.A,{tiles:["C"],active:true});
+  assert.equal(orders.soldier.to,"C");assert.deepEqual(orders.guard,help("soldier","C"));
+});
+test("a mobilized country continues retaking land below five and stands down once its border is clear",()=>{
+  const w=fixture(),s=board(w,[["soldier","army","B","E"],["guard","militia","B","S"]]);
+  s.graves={};s.mage="X";s.owners.C="W";s.alerted={B:true};
+  const fronts=humanFronts(w,s);assert.equal(fronts.B.active,true);assert.equal(fronts.B.tiles.length,1);
+  const result=resolveTurn(w,s);
+  assert.equal(result.state.owners.C,"human");assert.equal(result.state.alerted.B,undefined);
+  assert.ok(Object.values(humanOrders(w,result.state)).every(o=>o.type!=="move"));
+});
+test("an older campaign keeps its unit placements and pending orders on load",()=>{
+  const s=createCampaign(world);delete s.alerted;
+  s.units.extra={id:"extra",kind:"militia",home:"ESP",at:"ESP7"};s.owners.ESP7="human";
+  const z=Object.values(s.units).find(isHorde),draft={[z.id]:move("PRT2")};
+  const saved=restoreSave(world,JSON.stringify({state:s,draft,mageTo:"ESP1"}));
+  assert.deepEqual(saved.state.units,s.units);assert.deepEqual(saved.state.alerted,{});
+  assert.deepEqual(saved.draft,draft);assert.equal(saved.mageTo,"ESP1");
 });
