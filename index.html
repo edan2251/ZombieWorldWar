@@ -4,12 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#191c26">
-  <meta name="description" content="이베리아반도에서 두 묘지의 좀비 무리가 합류하는 턴제 전략 지도 시안">
-  <title>이베리아 전선 · 좀비세계정복</title>
+  <meta name="description" content="세계지도를 여행하며 묘지를 깨우고 인간 세력과 맞서는 턴제 전략 게임">
+  <title>세계 전선 · 좀비세계정복</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23191c26' d='M0 0h32v32H0z'/%3E%3Cpath d='m16 3 10 6v16l-10 4-10-4V9zM16 9v13m-5-9 5 5 5-5' fill='none' stroke='%23ebd8b8' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./atlas.css?v=8fa74a53">
-  <script defer src="./geography.js?v=21d2373f"></script>
-  <script defer src="./atlas.js?v=cbdba504"></script>
+  <link rel="stylesheet" href="./campaign.css?v=1">
+  <script>document.documentElement.dataset.mode = new URLSearchParams(location.search).get("mode")==="examples" ? "examples" : "campaign";</script>
+  <script type="module">
+    if (document.documentElement.dataset.mode === "examples") {
+      document.title = "이베리아 판정 예시 · 좀비세계정복";
+      for (const src of ["./geography.js?v=21d2373f", "./atlas.js?v=cbdba504"]) {
+        await new Promise((ready, fail) => {
+          const tag = document.createElement("script");
+          tag.onload = ready; tag.onerror = fail; tag.src = src; document.head.append(tag);
+        });
+      }
+    } else {
+      try { await import("./campaign-ui.mjs?v=1"); }
+      catch (error) { document.getElementById("field-note").textContent="지도를 불러오지 못했습니다. 새로 고침해 주세요."; console.error(error); }
+    }
+  </script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -121,6 +135,11 @@
         <path class="town-roof" d="m-12.5-2.7 4.3-3.5 3.7 2M-5-11.3l3.1-5 3.3 5M.9-3.4l5.8-4 9.1 5.8"/>
         <path class="town-windows" d="M-2.8-9h1.6v3h-1.6zm-6 8h2v3.2h-2zM5 0h2v3H5zm5 0h2v3h-2z"/>
       </g>
+      <symbol id="w-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7.5h14M5 16.5h14"/></symbol>
+      <symbol id="w-port" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M5 11v4q2 4 7 5 5-1 7-5v-4M3 13l2-2 2 2m10 0 2-2 2 2"/></symbol>
+      <symbol id="w-log" viewBox="0 0 24 24"><path d="M4 5h15v14H4zM7 9h9m-9 3h9m-9 3h6"/></symbol>
+      <g id="mark-search" class="board-piece" fill="currentColor"><use href="#mark-human"/><path d="M-6-10h15l3 3H-6z" fill="#535f63"/><path d="M1-6h8l1 3H0z" fill="#302e33"/><path d="M1-5h2m3 0h2" stroke="#f0cb88" stroke-width="1.4"/><path d="m7 1 7 5-1 3-8-5z" fill="#c2ae83"/></g>
+      <g id="mark-fallen" class="board-piece"><use href="#pawn-stand"/><use href="#shrouded" class="rear-walker" transform="translate(-8 -2) scale(.76)"/><use href="#walker" transform="translate(5 -1) scale(.96)"/><path d="m7-16 7 1 3 5-4 1-8-3z" fill="#758882"/><path d="m-2 12 2 3 3-3m0 0 2 3 3-3" fill="none" stroke="#cfcca2" stroke-width="1.4"/></g>
     </defs>
   </svg>
 
@@ -148,6 +167,7 @@
       </div>
       <div id="case-panel" class="panel-scroll" role="tabpanel" aria-labelledby="tab-cases">
         <div id="case-list" role="group" aria-label="판정 예시 선택"></div>
+        <a class="field-link" href="./">세계 전선으로 돌아가기 ↗</a>
       </div>
       <div id="guide-panel" class="panel-scroll guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
         <h2>지도 기호</h2>
@@ -205,6 +225,44 @@
     </section>
     <div id="announcement" class="sr" role="status" aria-atomic="true"></div>
     <noscript><p class="no-js">전선 지도를 보려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+  </main>
+  <main id="campaign" aria-label="세계 전선">
+    <svg id="war-map" role="group" aria-label="플레이 가능한 세계지도" tabindex="0">
+      <defs id="war-defs"></defs>
+      <g id="war-world"><g id="war-ground"></g><g id="war-waves"></g><g id="war-rivers"></g><g id="war-fronts"></g></g>
+      <g id="war-passages"></g><g id="war-names"></g><g id="war-orders"></g><g id="war-sites"></g><g id="war-pawns"></g>
+    </svg>
+    <button id="field-menu" class="front-button surface" aria-label="전선 메뉴" aria-controls="field-panel" aria-expanded="false">
+      <span class="front-icon"><svg class="icon"><use href="#i-atlas"/></svg></span>
+      <span class="front-type"><strong>세계 전선</strong><span id="field-location">포르투</span></span><svg class="icon chevron"><use href="#i-down"/></svg>
+    </button>
+    <aside id="field-panel" class="field-panel surface" aria-label="전선 메뉴" hidden>
+      <div class="field-tabs"><button data-pane="forces">내 무리</button><button data-pane="log">전황</button><button data-pane="guide">규칙</button><button class="icon-button" data-close aria-label="전선 메뉴 닫기">×</button></div>
+      <div id="field-content"></div>
+    </aside>
+    <div class="field-tools">
+      <button id="field-compass" class="icon-button surface" aria-label="지도 도구" title="지도 도구" aria-expanded="false" aria-controls="field-zoom"><svg viewBox="0 0 44 44"><path d="M19 9V3l6 6V3" class="north-letter"/><path d="m22 13 8 23-8-5-8 5z" class="compass-body"/><path d="m22 13 8 23-8-5z" class="compass-half"/></svg></button>
+      <div id="field-zoom" class="surface" hidden>
+        <button class="icon-button" data-camera="in" aria-label="확대"><svg class="icon"><use href="#i-plus"/></svg></button>
+        <button class="icon-button" data-camera="out" aria-label="축소"><svg class="icon"><use href="#i-minus"/></svg></button>
+        <button class="icon-button" data-camera="world" aria-label="세계 전체" title="세계 전체"><svg class="icon"><use href="#w-world"/></svg></button>
+        <button class="icon-button" data-camera="mage" aria-label="술사 위치" title="술사 위치"><svg class="icon"><use href="#i-focus"/></svg></button>
+      </div>
+    </div>
+    <aside id="field-info" class="field-panel surface" aria-label="선택과 명령" hidden></aside>
+    <div class="field-bottom">
+      <div id="field-note" role="status" aria-live="polite">세계지도 불러오는 중…</div>
+      <section id="field-dock" class="surface" aria-label="턴 명령">
+        <div class="field-turn"><small>작전 턴</small><b id="turn-number">01</b></div>
+        <div class="field-shortcuts">
+          <button id="find-mage" aria-label="술사 선택" title="술사 선택"><svg class="asset-mage" viewBox="-21 -22 42 44"><use href="#mark-mage"/></svg></button>
+          <button id="find-hordes" aria-label="내 무리" title="내 무리"><svg class="asset-west" viewBox="-24 -24 48 48"><use href="#hud-zombie"/></svg><span id="horde-count">1</span></button>
+          <button id="show-report" aria-label="전황 기록" title="전황 기록"><svg class="icon"><use href="#w-log"/></svg></button>
+        </div>
+        <button id="end-turn" disabled><span>턴 종료</span><svg class="icon"><use href="#i-next"/></svg></button>
+      </section>
+    </div>
+    <noscript>게임을 진행하려면 JavaScript를 켜 주세요.</noscript>
   </main>
 </body>
 </html>
