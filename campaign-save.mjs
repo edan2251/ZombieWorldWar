@@ -2,7 +2,7 @@
 export function restoreSave(world, text) {
   try {
     const saved=JSON.parse(text||"null"),s=saved?.state;
-    if (!s || ![1,2,3,4,5].includes(s.version) || !world.regions[s.mage] || !Number.isInteger(s.turn) || s.turn<1) return null;
+    if (!s || ![1,2,3,4,5,6].includes(s.version) || !world.regions[s.mage] || !Number.isInteger(s.turn) || s.turn<1) return null;
     if (!s.units || !s.owners || !s.graves || !s.intel || !s.conquered || !Array.isArray(s.history)) return null;
     if (Object.keys(s.owners).length!==Object.keys(world.regions).length || Object.keys(s.owners).some(id=>!world.regions[id])) return null;
     // Version 3 let units of one side stack; the two sides never shared a district.
@@ -43,6 +43,8 @@ export function restoreSave(world, text) {
       delete s.lanes;
       s.version=5;
     }
+    // Version 6 is the 1939 map; an older world map fails the district check above.
+    if (s.version===5) s.version=6;
     if (new Set(Object.values(s.units).map(u=>u.at)).size!==Object.keys(s.units).length) return null;
     s.ports??={};
     s.fallen??={};

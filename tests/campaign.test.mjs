@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {createCampaign,humanOrders,humanFronts,COUNTERATTACK_AT,zombieOrders,adjudicate,resolveTurn,isHorde,neighbours,validOrder,mageReach,NAVIES} from "../campaign-rules.mjs";
+import {createCampaign,humanOrders,humanFronts,COUNTERATTACK_AT,zombieOrders,adjudicate,resolveTurn,isHorde,neighbours,validOrder,mageReach,NAVIES,atWar,attacks,campOf,seasonName} from "../campaign-rules.mjs";
 import {restoreSave} from "../campaign-save.mjs";
 const world=JSON.parse(readFileSync(new URL("../campaign-map.json",import.meta.url),"utf8"));
 
@@ -35,7 +35,7 @@ function playLisbon(s=createCampaign(world)){
 }
 
 test("the world graph reaches every district by land and sea zones, and every link has a reverse edge",()=>{
-  assert.equal(Object.keys(world.regions).length,296);assert.equal(Object.keys(world.countries).length,175);
+  assert.equal(Object.keys(world.regions).length,319);assert.equal(Object.keys(world.countries).length,120);
   assert.equal(Object.keys(world.seas).length,65);
   const all=new Set(["PRT1"]),at=id=>world.regions[id]||world.seas[id];
   for(const id of all)for(const n of [...(at(id).land||[]),...at(id).coast,...at(id).sea]){
@@ -175,7 +175,7 @@ test("Porto has no grave left; Évora wakes once, then a supported attack takes 
   assert.deepEqual(rite.events.filter(e=>e.type==="awake").map(e=>e.at),["PRT2"]);assert.ok(!rite.state.graves.PRT2);
   assert.ok(assault.events.some(e=>e.type==="advance"&&e.at==="PRT0"&&e.attack===2&&e.defense===1));
   const s=assault.state;
-  assert.ok(s.conquered.PRT);assert.equal(assault.events.filter(e=>e.type==="converted").length,1);
+  assert.ok(s.conquered.PRT);assert.equal(assault.events.filter(e=>e.type==="converted"&&e.country==="PRT").length,1);
   assert.ok(s.fallen.PRT.deployed);assert.equal(Object.values(s.units).filter(u=>u.home==="fallen:PRT").length,1);
   assert.ok(s.graves.PRT0,"Lisbon, taken by zombies, becomes a grave");
   assert.equal(new Set(Object.values(s.units).map(u=>u.at)).size,Object.keys(s.units).length);
@@ -240,7 +240,7 @@ test("older saves migrate: spent graves go, stacked units spread out, orders sta
   const w=fixture(),s=board(w,[["z","horde","W","C"],["n","horde","N","N"]]);
   s.version=1;s.graves={W:{active:true,lost:true},N:{active:true},X:{}};s.ritual={at:"W",nights:1};s.owners.W="W";
   const draft={z:hold,n:hold},saved=restoreSave(w,JSON.stringify({state:s,draft,mageTo:"C"}));
-  assert.equal(saved.state.version,5);assert.ok(!("ritual" in saved.state));
+  assert.equal(saved.state.version,6);assert.ok(!("ritual" in saved.state));
   assert.deepEqual(saved.state.graves,{X:{}});assert.deepEqual(saved.draft,draft);assert.equal(saved.mageTo,"C");
   const stacked=board(w,[["z","horde","W","C"],["n","horde","N","C"]]);stacked.version=3;
   const spread=restoreSave(w,JSON.stringify({state:stacked})).state;
@@ -251,21 +251,44 @@ test("older saves migrate: spent graves go, stacked units spread out, orders sta
 test("the lighter world roster keeps all three human roles, navies for sea powers and only three units in Iberia",()=>{
   const state=createCampaign(world);
   const humans=Object.values(state.units).filter(u=>!isHorde(u));
-  assert.deepEqual(["army","militia","search","navy"].map(kind=>humans.filter(u=>u.kind===kind).length),[101,9,6,7]);
+  assert.deepEqual(["army","militia","search","navy"].map(kind=>humans.filter(u=>u.kind===kind).length),[97,14,7,10]);
   assert.deepEqual([...new Set(humans.filter(u=>u.kind==="navy").map(u=>u.home))].sort(),Object.keys(NAVIES).sort());
   assert.ok(humans.filter(u=>u.kind==="navy").every(u=>world.seas[u.at]));
   assert.deepEqual(humans.filter(u=>u.home==="PRT"||u.home==="ESP").map(u=>u.at).sort(),["ESP0","ESP6","PRT0"]);
 });
-test("an idle opening stays quiet, and a five-district push wakes only the neighbouring country",()=>{
+test("an idle opening stays quiet toward zombies, and a five-district push wakes only the neighbouring country",()=>{
   let state=createCampaign(world);
   for(let turn=1;turn<=3;turn++){
-    assert.ok(Object.values(humanOrders(world,state)).every(o=>o.type!=="move"));
+    const orders=humanOrders(world,state);
+    for(const [id,o] of Object.entries(orders))if(o.type==="move"){
+      const u=state.units[id],v=Object.values(state.units).find(w=>w.at===o.to);
+      assert.equal(o.intent,"war");assert.ok(v&&atWar(world,u.home,v.home),"humans only march on their enemies");
+    }
     const result=resolveTurn(world,state);assert.ok(!result.events.some(e=>e.type==="alert"));state=result.state;
   }
   for(const at of ["PRT1","PRT2","ESP1","ESP3","ESP4"])state.owners[at]="PRT1";
   const orders=humanOrders(world,state);assert.equal(state.ending,null);
   assert.ok(Object.values(state.units).some(u=>u.home==="ESP"&&orders[u.id].type==="move"));
   assert.ok(Object.values(state.units).filter(u=>u.home==="USA").every(u=>orders[u.id].type!=="move"));
+});
+test("1939 opens with Germany invading Poland; the defender never strikes first and neutrals stay out",()=>{
+  assert.equal(campOf(world,"RAJ"),"allies");assert.equal(campOf(world,"MAN"),"axis");assert.equal(campOf(world,"PRT"),"neutral");
+  assert.ok(attacks(world,"DEU","POL")&&!attacks(world,"POL","DEU")&&atWar(world,"POL","DEU"));
+  assert.ok(attacks(world,"SUN","POL")&&!atWar(world,"SUN","FRA")&&!atWar(world,"USA","DEU")&&!atWar(world,"DEU","ITA"));
+  const first=resolveTurn(world,createCampaign(world));
+  assert.ok(first.events.some(e=>e.type==="invade"&&e.attacker==="DEU"&&e.defender==="POL"));
+  assert.ok(!first.events.some(e=>(e.type==="invade"||e.type==="repelled")&&campOf(world,e.attacker)==="allies"));
+  assert.deepEqual([1,2,3,5].map(seasonName),["1939년 가을","1939년 겨울","1940년 봄","1940년 가을"]);
+});
+test("humans at war dislodge each other and cut each other's supports; humans at peace never do",()=>{
+  const w={...fixture(),wars:[["axis","allies"]]};w.countries.A.camp="axis";w.countries.B.camp="allies";
+  const s=board(w,[["a","army","A","N"],["b","army","A","W"],["d","army","B","C"]]);
+  const r=adjudicate(w,s,{a:move("C"),b:help("a","C")});
+  assert.deepEqual(r.moves.find(m=>m.id==="a"),{id:"a",from:"N",to:"C",type:"move"});
+  const cut=board(w,[["a","army","A","N"],["b","army","A","W"],["d","army","B","C"],["e","army","B","E"]]);
+  assert.ok(adjudicate(w,cut,{a:move("C"),b:help("a","C"),e:move("C")}).cuts.length===0,"a move from the target does not cut");
+  const peace={...w,wars:[]};
+  assert.equal(adjudicate(peace,s,{a:move("C"),b:help("a","C")}).moves.length,0,"allies of convenience bounce");
 });
 test("fronts count distinct onshore districts; an early sighting or overseas incident cannot trigger pursuit",()=>{
   const state=createCampaign(world);
@@ -298,6 +321,6 @@ test("an older campaign keeps its unit placements and pending orders on load",()
   s.units.extra={id:"extra",kind:"militia",home:"ESP",at:"ESP7"};s.owners.ESP7="human";
   const z=Object.values(s.units).find(isHorde),draft={[z.id]:move("PRT2")};
   const saved=restoreSave(world,JSON.stringify({state:s,draft,mageTo:"ESP1"}));
-  assert.deepEqual(saved.state.units,s.units);assert.deepEqual(saved.state.alerted,{});assert.ok(!("lanes" in saved.state));assert.equal(saved.state.version,5);
+  assert.deepEqual(saved.state.units,s.units);assert.deepEqual(saved.state.alerted,{});assert.ok(!("lanes" in saved.state));assert.equal(saved.state.version,6);
   assert.deepEqual(saved.draft,draft);assert.equal(saved.mageTo,"ESP1");
 });

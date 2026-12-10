@@ -55,6 +55,7 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
 .field-name,.field-ocean,.field-country {text-anchor:middle;pointer-events:none;paint-order:stroke;stroke-linejoin:round}
 .field-name {font-family:inherit;font-size:13px;font-weight:600;fill:#e5dfd3;stroke:#302f32;stroke-width:3.5}
 .field-country {font-size:12px;font-weight:600;letter-spacing:.10em;fill:#b6b3a3;stroke:#373933;stroke-width:2.5}
+.field-country.big {font-size:15px;letter-spacing:.16em}
 .field-ocean {font:italic 18px Georgia,serif;letter-spacing:.07em;fill:#84919e;stroke:none}
 .field-order-check {pointer-events:none}
 .field-order-check rect {fill:#31362d;stroke:#c4d59e;stroke-width:1}
@@ -168,3 +169,6 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
 .asset-navy {color:var(--human)}
 .bridge-water {stroke:#7f9bb0}
 .bridge-eyes {fill:#1e2129}
+.board-piece .rifle {fill:#3d3a33}
+.board-piece .helmet {fill:#56614f}
+.board-piece .armband {fill:#b9a36c}

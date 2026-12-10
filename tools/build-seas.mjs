@@ -5,7 +5,7 @@
 // Narrow straits become land links: hordes walk across them without a bridge.
 import {readFile,writeFile} from "node:fs/promises";
 
-const STRAITS="JPN0/JPN2 ITA2/ITA3 AUS4/AUS5 NZL0/NZL1 IDN0/IDN1 IDN0/IDN2 IDN1/IDN2 IDN2/IDN3 IDN3/IDN4";
+const STRAITS="JPN0/JPN2 ITA2/ITA3 AUS4/AUS5 NZL0/NZL1 NEI0/NEI1 NEI0/NEI2 NEI1/NEI2 NEI2/NEI3 NEI3/NEI4";
 // name lon lat
 const SEEDS=`북대서양 서부 -55 38|북대서양 동부 -30 45|이베리아 앞바다 -13 40|비스케이만 -5 45.5|켈트해 -8 50|북해 3 56|노르웨이해 3 67|바렌츠해 40 73|발트해 19 57
 |덴마크 해협 -30 64|래브라도해 -54 58|배핀만 -65 73|허드슨만 -85 60|대서양 중부 -40 22|카나리아 앞바다 -18 28|카리브해 -75 15|멕시코만 -90 25

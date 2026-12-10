@@ -1,13 +1,19 @@
-import {HUMAN,createCampaign,isHorde,isZombie,isSea,spot,crossing,occupantMap,neighbours,sourceStyle,zombieHeld,validOrder,zombieOrders,humanOrders,humanFronts,COUNTERATTACK_AT,resolveTurn,mageReach,adjudicate,validMageSupport} from "./campaign-rules.mjs?v=9";
-import {restoreSave} from "./campaign-save.mjs?v=7";
-import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=9";
+import {HUMAN,createCampaign,isHorde,isZombie,isSea,spot,crossing,occupantMap,neighbours,sourceStyle,zombieHeld,validOrder,zombieOrders,humanOrders,humanFronts,COUNTERATTACK_AT,resolveTurn,mageReach,adjudicate,validMageSupport,campOf,seasonOf,seasonName} from "./campaign-rules.mjs?v=10";
+import {restoreSave} from "./campaign-save.mjs?v=8";
+import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=10";
 
-const response=await fetch(new URL("./campaign-map.json?v=5",import.meta.url));
+const response=await fetch(new URL("./campaign-map.json?v=6",import.meta.url));
 if(!response.ok)throw Error("Map HTTP "+response.status);
 const world=await response.json(),{regions,countries,seas}=world;
 const $=id=>document.getElementById(id), key="zww.campaign.1";
 const practice=new URLSearchParams(location.search).has("practice");
 const storage=()=>practice?sessionStorage:localStorage;
+// Korean particles follow the last syllable: 독일이 / 프랑스가, 포즈난을 / 파리를.
+const batchim=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28!==0;};
+const josa=(w,a,b)=>w+(batchim(w)?a:b);
+const campName=c=>world.camps[campOf(world,c)];
+// "독일 · 추축국" or, for a colony, "영국령 인도 · 영국 식민지 · 연합국".
+const polityLine=c=>countries[c].name+(countries[c].power?" · "+countries[countries[c].power].name+" 식민지":"")+" · "+campName(c);
 const title=id=>regions[id]?.name||seas[id]?.name||(id?.startsWith("fallen:")?countries[id.slice(7)].name:id);
 function load(){try{return restoreSave(world,storage().getItem(key));}catch{return null;}}
 const loaded=load();
@@ -130,7 +136,7 @@ function menu(which=tab){selection=null;panel="menu";tab=which;render();}
 function orderText(unit,order) {
   if(!order||order.type==="hold")return order?.auto?"수비 (기본)":"수비";
   if(order.type==="move"){
-    const verb=({pursue:"단서 수색",retake:"탈환",march:"전선 이동",advance:"공격",cut:"다리 끊기",hunt:"다리 추적"})[order.intent]
+    const verb=({pursue:"단서 수색",retake:"탈환",march:"전선 이동",advance:"공격",cut:"다리 끊기",hunt:"다리 추적",war:"침공"})[order.intent]
       ||(isHorde(unit)?commandName(order,unit):"공격");
     return verb+" → "+title(order.to);
   }
@@ -192,6 +198,8 @@ function eventText(e){
     case "liberated":return countries[e.country].name+" · 인간이 대표 거점을 탈환";
     case "disband":return place+" · "+pawnName({kind:e.kind})+" 해산";
     case "advance":return place+" 함락 · "+e.attack+" 대 "+e.defense;
+    case "invade":return josa(countries[e.attacker].name,"이","가")+" "+josa(place,"을","를")+" 쳐 "+countries[e.defender].name+" 부대를 몰아냈습니다 · "+e.attack+" 대 "+e.defense;
+    case "repelled":return josa(countries[e.defender].name,"이","가")+" "+place+"에서 "+countries[e.attacker].name+"의 침공을 막았습니다 · "+e.defense+" 대 "+e.attack;
     case "blocked":return place+" 공격 막힘 · "+e.attack+" 대 "+e.defense;
     case "grave-made":return place+" 거점이 잠든 묘지가 되었습니다.";
     case "seat-restored":return place+" · 인간이 되찾아 다시 거점이 되었습니다.";
@@ -226,7 +234,7 @@ function renderInfo(){
   const at=sel.type==="mage"?state.mage:u?.at||sel.id,v=occupied[at];
   if(isSea(world,at)){renderSea(p,at,v);return;}
   const r=regions[at],grave=state.graves[at];
-  el(p,"p","field-topline",countries[r.country].name+(countries[r.country].seat===at?" · 대표 거점":"")+(r.coast.length?" · 해안":""));
+  el(p,"p","field-topline",polityLine(r.country)+(countries[r.country].seat===at?" · ★ 대표 거점":"")+(r.coast.length?" · 해안":""));
   const header=el(p,"div","field-info-head");
   el(header,"h2","",sel.type==="mage"?"주술사 · "+r.name:u?title(u.home)+" 무리":r.name);
   button(header,"×",clear,"icon-button").setAttribute("aria-label","선택 닫기");
@@ -301,10 +309,11 @@ function renderMenu(){
     el(p,"p","field-order-name","정복 "+Object.keys(state.conquered).length+" / "+Object.keys(countries).length+" 국가·지역");
     if(!state.history.length)el(p,"p","","턴을 마치면 전투와 의식 결과가 기록됩니다.");
     for(const h of state.history){
-      el(p,"div","field-log-turn","TURN "+String(h.turn).padStart(2,"0"));
+      el(p,"div","field-log-turn",seasonName(h.turn)+" · "+h.turn+"턴");
       for(const e of h.events)button(p,eventText(e),()=>{if(e.at)select("tile",e.at,true);},"field-log-line");
     }
   }else{
+    details(p,"1939년 가을","1939년 9월, 독일이 폴란드를 침공하며 전쟁이 시작되었습니다. 주술사는 중립국 포르투갈의 포르투에서 깨어납니다. 지도의 구역은 모두 도시이고, 나라는 1939년 국경을 따릅니다. ★은 나라의 대표 거점(수도)입니다. 한 턴은 한 계절입니다.");
     details(p,"한 턴의 행동","주술사는 한 턴에 하나만 합니다. 이어진 좀비 땅과 다리를 거쳐 그 너머 한 구역까지 이동하거나, 닿는 곳의 무리를 지원하거나, 머물러 묘지 의식을 합니다. 같은 턴에 모든 좀비 무리에 각각 명령 한 개를 내립니다. 말을 끌어 화살표를 그리거나, 말을 누른 뒤 땅을 누릅니다. 명령하지 않은 무리는 자기 땅을 수비합니다. 숫자 표시는 이번 턴의 예상 결과입니다.");
     details(p,"공격·수비·지원","한 구역에는 무리 하나만 섭니다. 말을 이웃 땅으로 끌면 이동·공격입니다. 다른 무리가 공격하는 땅으로 끌면 그 공격을 지원하고, 제자리를 지키는 이웃 무리 위로 끌면 그 수비를 지원합니다. 지원하는 무리는 움직이지 않습니다.");
     details(p,"판정","모든 명령은 동시에 처리됩니다. 무리 하나의 힘은 1이고 지원 하나마다 1이 더해집니다. 공격이 수비보다 크면 땅을 빼앗고, 같거나 작으면 막힙니다. 같은 곳에 들어가려는 힘이 같으면 모두 멈춥니다. 지원하는 부대가 다른 곳에서 공격받으면 지원이 끊깁니다. 지원받는 공격의 목표에서 오는 공격은 지원을 끊지 못합니다. 밀려난 부대는 빈 이웃 땅으로 퇴각하고, 갈 곳이 없으면 해산합니다.");
@@ -312,6 +321,8 @@ function renderMenu(){
     details(p,"묘지와 거점","주술사가 잠든 묘지에서 다른 행동 없이 한 턴을 보내면 무리 하나가 깨어나고 그 묘지는 사라집니다. 묘지 위에 무리가 서 있으면 깨어나지 못합니다. 좀비가 나라의 대표 거점을 차지하면 그 거점은 잠든 묘지가 되고, 인간이 되찾으면 다시 거점이 됩니다. 그래서 거점을 새로 빼앗을 때마다 무리를 하나 더 얻을 수 있습니다. 포르투 묘지는 첫 무리를 이미 냈습니다.");
     details(p,"바다와 시체 다리","바다는 구역으로 나뉩니다. 해안의 무리를 이웃 바다 구역으로 끌면 무리 하나를 바쳐 시체 다리를 놓습니다. 다리는 움직이지도 공격하지도 않고 되돌릴 수도 없습니다. 다리가 해안에서 해안까지 이어지면, 무리는 그 위를 지나 한 턴에 건너편 해안까지 이동·공격합니다. 다리 끝의 빈 바다로 끌면 다리를 늘립니다. 주술사도 다리를 좀비 땅처럼 건너며, 열린 바다는 건너지 못합니다. 해안의 무리는 다리 위로 끌어 다리의 수비를 지원할 수 있습니다.");
     details(p,"다리 끊기와 해군","바다에 닿은 인간 부대는 다리를 공격해 끊을 수 있지만 바다로 나가지는 않습니다. 다리가 끊기면 그 턴에 그 다리를 지나던 이동은 실패합니다. 공격을 버티기만 하면 다리는 남습니다. 미국·영국·프랑스·일본·중국·러시아는 해군을 가지고 바다 구역을 오가며 다리를 쫓습니다. 해군이 있는 바다로 무리를 끌면 해군을 공격하고, 이기면 그 자리에 다리가 놓입니다.");
+    details(p,"인간끼리의 전쟁","인간은 추축국(독일·이탈리아·일본), 연합국(영국·프랑스·폴란드·중화민국과 영연방), 소련, 중립국으로 나뉩니다. 추축국은 연합국을, 소련은 폴란드를 공격합니다. 공격하는 쪽은 이웃한 적 부대를 더 많은 지원으로 칠 수 있을 때 침공하고, 공격받는 쪽은 자기 땅에 들어온 적만 되칩니다. 같은 진영끼리만 지원하며, 좀비가 다가와 반격을 시작한 나라는 전쟁보다 좀비를 먼저 막습니다. 전쟁으로 마지막 부대를 잃은 나라도 좀비 세력으로 넘어옵니다.");
+    details(p,"식민지","식민지는 본국과 같은 진영이지만 따로 정복하고 따로 좀비로 넘어옵니다. 영국령 인도를 정복해도 영국은 그대로 남습니다.");
     details(p,"인간 세력 전환","한 나라의 정규군·자경단·수색대가 모두 해산하면 그 나라 이름의 좀비 무리 한 개가 편입됩니다. 마지막 전투와 이어진 빈 좀비 땅에 합류하고, 자리가 없으면 생길 때까지 기다립니다. 한 나라는 한 번만 전환됩니다.");
     details(p,"인간 세력","처음에는 거점을 지키고, 위협받는 거점을 이웃 부대가 지원합니다. 자국과 바로 육로로 접한 땅까지 합쳐 좀비 점령지가 "+COUNTERATTACK_AT+"곳에 이르거나 자국 대표 거점이 함락되면 다음 턴부터 지원을 모아 반격합니다. 인간의 다음 명령은 지도에 화살표로 미리 보입니다. 정규군은 탈환에 나서고, 자경단은 움직이지 않고 지원하며, 수색대는 최근 3턴의 단서를 좇습니다.");
     details(p,"승리와 패배","대표 거점을 확보하고 그 나라 정규군이 모두 해산하면 국가를 정복합니다. 인간이 거점을 되찾으면 다시 탈환됩니다. 지도에 있는 국가·지역을 동시에 정복하면 승리합니다. 턴 판정 뒤 주술사가 인간과 같은 구역에 홀로 남으면 체포됩니다.");
@@ -321,7 +332,8 @@ function renderMenu(){
 function render(){
   $("field-info").hidden=panel!=="info";$("field-panel").hidden=panel!=="menu";$("field-menu").setAttribute("aria-expanded",panel==="menu");
   $("field-location").textContent=countries[regions[state.mage].country].name+" · "+title(state.mage);
-  $("turn-number").textContent=String(state.ending?state.turn-1:state.turn).padStart(2,"0");
+  const shown=seasonOf(state.ending?state.turn-1:state.turn);
+  $("turn-year").textContent=shown.year+"년";$("turn-number").textContent=shown.season;
   const total=Object.keys(ours).length,issued=issuedCount();
   $("horde-count").textContent=total;$("issued-count").textContent=issued;
   const forceLabel="무리 명령 "+issued+"/"+total+" · 내 무리 열기";
@@ -340,7 +352,7 @@ function endTurn(){
   const before=state,result=resolveTurn(world,before,draft,mageTo);
   state=result.state;draft={};mageTo=null;selection=null;panel=null;locked=true;
   plan();save();
-  const ranking=["caught","won","converted","muster","liberated","conquered","alert","bridge-lost","stranded","awake","grave-made","cross","bridge","advance","blocked","seat-restored","retreat","spread","mage","space","quiet"];
+  const ranking=["caught","won","converted","muster","liberated","conquered","alert","bridge-lost","stranded","awake","grave-made","cross","bridge","invade","advance","blocked","seat-restored","repelled","retreat","spread","mage","space","quiet"];
   const primary=ranking.map(t=>result.events.find(e=>e.type===t)).find(Boolean)||result.events[0];
 
   let report=eventText(primary);

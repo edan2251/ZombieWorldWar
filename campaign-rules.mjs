@@ -22,6 +22,20 @@ export function sourceStyle(id) {
   if (id === "ESP2") return "north";
   return hash(id) % 2 ? "north" : "west";
 }
+// 1939 camps. Colonies take their power's camp. Wars list camps or single polities fighting from the start.
+export const campOf = (world, country) => world.countries[country]?.camp || "neutral";
+// Each war is listed attacker first: the attacker opens offensives, the defender only retakes its own land.
+const side = (world, tag, c) => tag === c || tag === campOf(world, c);
+export const attacks = (world, a, b) => a !== b && (world.wars || []).some(([x, y]) => side(world, x, a) && side(world, y, b));
+export const atWar = (world, a, b) => attacks(world, a, b) || attacks(world, b, a);
+// Same polity, or the same fighting camp. Neutrals stand only with themselves.
+export const allied = (world, a, b) => a === b || (campOf(world, a) === campOf(world, b) && campOf(world, a) !== "neutral");
+// Zombies fight every human; humans fight humans only when their polities are at war.
+export const hostile = (world, u, v) => isZombie(u) !== isZombie(v) || (!isZombie(u) && atWar(world, u.home, v.home));
+// Turns are seasons from the autumn of 1939.
+export const SEASONS = ["가을", "겨울", "봄", "여름"];
+export const seasonOf = turn => ({year: 1939 + Math.floor((turn + 1) / 4), season: SEASONS[(turn - 1) % 4]});
+export const seasonName = turn => { const {year, season} = seasonOf(turn); return year + "년 " + season; };
 // Direct contact: a district touches its land neighbours and the sea zones on its coast;
 // a sea zone touches the zones next to it and the districts on its coast.
 export function adjacent(world, id) {
@@ -56,10 +70,18 @@ export function neighbours(world, state, id, who = "horde") {
 // A crossing is a move that is not into a district's own land neighbour or coastal zone.
 export const crossing = (world, from, to) => !adjacent(world, from).includes(to);
 const reachOf = u => isZombie(u) ? "horde" : u.kind === "navy" ? "navy" : "human";
-// Sea powers keep a navy in their home waters.
-export const NAVIES = {USA: ["북대서양 서부", "동태평양"], GBR: ["북해"], FRA: ["지중해 서부"], JPN: ["북태평양 서부"], CHN: ["동중국해"], RUS: ["발트해"]};
+// Fleets of 1939: Britain largest, then the United States and Japan, France and Italy; Germany sends a U-boat.
+export const NAVIES = {GBR: ["북해", "지중해 동부", "켈트해"], USA: ["북대서양 서부", "하와이 앞바다"], JPN: ["북태평양 서부", "동중국해"],
+  FRA: ["지중해 서부"], ITA: ["지중해 중부"], DEU: ["발트해"]};
+// Great powers and fronts of September 1939 stand in force, by district number; other polities follow the default.
+export const GARRISONS = {
+  DEU: {army: [0, 6, 7, 9, 2], militia: [1]}, POL: {army: [0, 2, 1], militia: [4]}, FRA: {army: [0, 5, 4], militia: [3]},
+  GBR: {army: [0], militia: [2]}, SUN: {army: [0, 1, 10, 13, 8], search: [12]}, ITA: {army: [0, 1], militia: [3]},
+  LBY: {army: [0, 1]}, JPN: {army: [0], militia: [1]}, MAN: {army: [0, 1]}, JOC: {army: [0, 3]}, COR: {army: [0]},
+  CHN: {army: [0, 4, 2]}, USA: {army: [0, 5], militia: [8]}, EGY: {army: [0, 1]}, RAJ: {army: [0], militia: [1]}
+};
 export function createCampaign(world) {
-  const s = {version: 5, turn: 1, mage: "PRT1", owners: {}, units: {}, graves: {}, ports: {},
+  const s = {version: 6, turn: 1, mage: "PRT1", owners: {}, units: {}, graves: {}, ports: {},
     intel: {}, alerted: {}, conquered: {}, fallen: {}, nextUnit: 1, history: [], ending: null};
   const districts = {};
   for (const [id, r] of Object.entries(world.regions)) {
@@ -74,9 +96,13 @@ export function createCampaign(world) {
   for (const [country, c] of Object.entries(world.countries)) {
     const ids = districts[country], seat = c.seat, degree = world.regions[seat].land.length, seed = hash(country);
     s.owners[seat] = HUMAN;
-    if (ids.length > 1 || (degree >= 4 && seed % 3 !== 0)) place("army", country, seat);
-    if (ids.length >= 6) place("search", country, country === "ESP" ? "ESP6" : ids.at(-2));
-    else if (ids.length >= 4) place("militia", country, ids.at(-1));
+    const garrison = GARRISONS[country];
+    if (garrison) { for (const [kind, list] of Object.entries(garrison)) for (const i of list) place(kind, country, ids[i]); }
+    else {
+      if (ids.length > 1 || (degree >= 4 && seed % 3 !== 0)) place("army", country, seat);
+      if (ids.length >= 6) place("search", country, country === "ESP" ? "ESP6" : ids.at(-2));
+      else if (ids.length >= 4) place("militia", country, ids.at(-1));
+    }
     if (ids.length > 1 || seed % 3 === 0 || degree < 2) {
       const grave = country === "PRT" ? "PRT1" : country === "ESP" ? "ESP2" : ids[ids.length > 1 ? 1 : 0];
       s.graves[grave] = {};
@@ -103,7 +129,7 @@ export function validOrder(world, s, u, order) {
   if (order.type === "move") return u.kind !== "militia" && neighbours(world, s, u.at, reachOf(u)).includes(order.to);
   const ally = s.units[order.unit];
   return order.type === "support" && adjacent(world, u.at).includes(order.to) && Boolean(ally) && ally.id !== u.id
-    && isZombie(ally) === isZombie(u)
+    && isZombie(ally) === isZombie(u) && !hostile(world, u, ally)
     && (ally.at === order.to || (ally.kind !== "militia" && neighbours(world, s, ally.at, reachOf(ally)).includes(order.to)));
 }
 // The mage supports one zombie unit's hold or move into its own district or a place it touches.
@@ -164,8 +190,10 @@ export function humanFronts(world, state) {
 export function humanOrders(world, s, fronts = humanFronts(world,s)) {
   const occupied = occupantMap(s), humans = Object.values(s.units).filter(u => !isZombie(u));
   const orders = {}, reserved = new Set(), teams = {};
-  const hostile = id => s.owners[id] && s.owners[id] !== HUMAN;
-  const danger = id => world.regions[id].land.some(hostile);
+  const held = id => s.owners[id] && s.owners[id] !== HUMAN;
+  const zombieNear = id => world.regions[id].land.some(held);
+  const enemyNear = u => world.regions[u.at].land.some(n => occupied[n] && !isZombie(occupied[n]) && atWar(world, u.home, occupied[n].home));
+  const danger = id => zombieNear(id) || Boolean(occupied[id] && !isZombie(occupied[id]) && enemyNear(occupied[id]));
   cutBridges(world, s, fronts, humans, occupied, orders, reserved);
   for (const u of humans) if (u.kind !== "navy") (teams[u.home] ??= []).push(u);
   for (const [country, team] of Object.entries(teams)) {
@@ -173,7 +201,7 @@ export function humanOrders(world, s, fronts = humanFronts(world,s)) {
     if (!response?.active) continue;
     const seat = world.countries[country].seat, sight = s.intel[country], proposals = [];
     const ownLand = response.tiles.filter(at => world.regions[at].country === country);
-    const goals = hostile(seat) ? [seat] : ownLand.length ? ownLand : response.tiles;
+    const goals = held(seat) ? [seat] : ownLand.length ? ownLand : response.tiles;
     const front = distances(world, s, goals, 4);
     for (const u of team) {
       if (u.kind === "militia") continue;
@@ -196,7 +224,7 @@ export function humanOrders(world, s, fronts = humanFronts(world,s)) {
       }
       if (u.kind === "army" && front.get(u.at) > 1 && (u.at !== seat || !danger(seat))) {
         const next = toward(front);
-        if (next) proposals.push({u, to: next, score: hostile(seat) ? 65 : 29, help: [], intent: "march"});
+        if (next) proposals.push({u, to: next, score: held(seat) ? 65 : 29, help: [], intent: "march"});
       }
     }
     proposals.sort((a,b) => b.score-a.score || a.to.localeCompare(b.to) || a.u.id.localeCompare(b.u.id));
@@ -209,14 +237,47 @@ export function humanOrders(world, s, fronts = humanFronts(world,s)) {
       for (const v of available.slice(0,2)) orders[v.id] = support(u.id, to);
     }
   }
-  // Idle units back a threatened neighbour that is standing still, strongholds first.
+  humanWar(world, s, fronts, teams, humans, occupied, orders, reserved);
+  // Idle units back a threatened neighbour that is standing still, strongholds first. Against zombies any
+  // polity not at war with it helps; against an enemy army only its own camp does.
   for (const u of humans) if (!orders[u.id]) {
     const possible = (u.kind === "navy" ? [] : world.regions[u.at].land).map(n => occupied[n]).filter(v =>
-      v && !isZombie(v) && orders[v.id]?.type !== "move" && danger(v.at));
+      v && !isZombie(v) && orders[v.id]?.type !== "move" && !atWar(world, u.home, v.home)
+      && (zombieNear(v.at) || (allied(world, u.home, v.home) && enemyNear(v))));
     possible.sort((a,b) => Number(world.countries[b.home].seat === b.at) - Number(world.countries[a.home].seat === a.at) || a.id.localeCompare(b.id));
     orders[u.id] = possible.length ? support(possible[0].id, possible[0].at) : hold();
   }
   return orders;
+}
+
+// War between humans. A polity not busy with zombies sends its armies against enemy units next door, but only
+// when its own camp brings more strength than the enemy's neighbours could give the defender. The attacking side of a
+// war opens offensives anywhere; the defending side only strikes enemy units standing on its own land. A capital with an
+// enemy or zombie beside it keeps its garrison.
+function humanWar(world, s, fronts, teams, humans, occupied, orders, reserved) {
+  const held = id => s.owners[id] && s.owners[id] !== HUMAN;
+  for (const [country, team] of Object.entries(teams)) {
+    if (fronts[country]?.active) continue;
+    const seat = world.countries[country].seat;
+    for (const u of team) {
+      if (orders[u.id] || u.kind !== "army") continue;
+      const near = world.regions[u.at].land;
+      if (u.at === seat && near.some(n => held(n) || (occupied[n] && !isZombie(occupied[n]) && atWar(world, country, occupied[n].home)))) continue;
+      const targets = near.map(n => occupied[n]).filter(v => v && !isZombie(v) && atWar(world, country, v.home) && !reserved.has(v.at)
+          && (attacks(world, country, v.home) || world.regions[v.at].country === country))
+        .sort((a, b) => Number(world.countries[b.home].seat === b.at) - Number(world.countries[a.home].seat === a.at) || a.at.localeCompare(b.at));
+      for (const v of targets) {
+        const helpers = humans.filter(w => w.id !== u.id && !orders[w.id] && w.kind !== "navy" && allied(world, country, w.home)
+          && adjacent(world, w.at).includes(v.at)).slice(0, 2);
+        const guards = humans.filter(w => w.id !== v.id && w.kind !== "navy" && allied(world, v.home, w.home)
+          && adjacent(world, w.at).includes(v.at)).length;
+        if (1 + helpers.length <= 1 + guards) continue;
+        orders[u.id] = {...move(v.at), intent: "war"}; reserved.add(v.at);
+        for (const w of helpers) orders[w.id] = support(u.id, v.at);
+        break;
+      }
+    }
+  }
 }
 
 // Bridges come first. Navies always hunt them; land units strike a bridge once their country is mobilized or
@@ -282,7 +343,7 @@ function judge(world, s, submitted) {
   for (const u of units) {
     const o = orders[u.id];
     if (o.type !== "support") continue;
-    if ((incoming[u.at] || []).some(v => isZombie(v) !== isZombie(u) && v.at !== o.to)) { cuts.push(u.id); continue; }
+    if ((incoming[u.at] || []).some(v => hostile(world, v, u) && v.at !== o.to)) { cuts.push(u.id); continue; }
     const ally = s.units[o.unit], aim = orders[ally.id];
     if ((aim.type === "move" ? aim.to : ally.at) === o.to) strength[ally.id]++;
   }
@@ -309,7 +370,7 @@ function judge(world, s, submitted) {
       const d = orders[defender.id], opposed = d.type === "move" && d.to === u.at;
       if (!opposed && winners.has(defender.id)) continue;
       const defense = d.type === "move" && !opposed ? 1 : strength[defender.id];
-      if (isZombie(u) === isZombie(defender) || strength[id] <= defense) { winners.delete(id); revised = true; }
+      if (!hostile(world, u, defender) || strength[id] <= defense) { winners.delete(id); revised = true; }
     }
   }
   const moves = [], dislodged = new Set(), routed = [];
@@ -443,8 +504,10 @@ export function resolveTurn(world,before,draft={},mageTo=null) {
   }
   if (!s.ending && Object.keys(s.conquered).length===Object.keys(world.countries).length) {s.ending="won";events.push({type:"won",at:s.mage});}
   const prior=occupantMap(before);
-  for (const battle of combat.battles) if (isZombie(before.units[battle.attacker])||isZombie(prior[battle.at])) {
-    events.push({type:battle.winner?"advance":"blocked",at:battle.at,attack:battle.attack,defense:battle.defense});
+  for (const battle of combat.battles) {
+    const attacker=before.units[battle.attacker],defender=prior[battle.at];
+    if (isZombie(attacker)||isZombie(defender)) events.push({type:battle.winner?"advance":"blocked",at:battle.at,attack:battle.attack,defense:battle.defense});
+    else if (defender && atWar(world,attacker.home,defender.home)) events.push({type:battle.winner?"invade":"repelled",at:battle.at,attacker:attacker.home,defender:defender.home,attack:battle.attack,defense:battle.defense});
   }
   const changes=Object.keys(s.owners).filter(id=>s.owners[id]!==before.owners[id]);
   for (const m of combat.moves) if (m.type==="move" && isHorde(before.units[m.id]) && changes.includes(m.to) && !events.some(e=>e.at===m.to)) events.push({type:"spread",at:m.to});

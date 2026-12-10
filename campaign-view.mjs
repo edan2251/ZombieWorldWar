@@ -1,4 +1,4 @@
-import {HUMAN,isHorde,isZombie,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,spot} from "./campaign-rules.mjs?v=9";
+import {HUMAN,isHorde,isZombie,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,spot} from "./campaign-rules.mjs?v=10";
 
 const ns="http://www.w3.org/2000/svg";
 function svg(parent,tag,attributes={},text="") {
@@ -16,9 +16,13 @@ function curve(a,b,t) {
 const tones={zombie:"#bfd498",human:"#acc9d4",retreat:"#d2b8c0",mage:"#dbb5d2"};
 const ground={west:"#555e43",north:"#465b49",fallen:"#555748"};
 const soil=owner=>owner===HUMAN?"#414e56":owner?ground[sourceStyle(owner)]:"#39352e";
-export const pawnName=u=>({army:"정규군",militia:"자경단",search:"수색대",navy:"해군",horde:"좀비 무리",bridge:"시체 다리"})[u.kind];
-export const pawnMark=u=>isHorde(u)?sourceStyle(u.home):u.kind==="army"?"human":u.kind;
+// Germany's fleet is a U-boat.
+const submarine=u=>u.kind==="navy"&&u.home==="DEU";
+export const pawnName=u=>submarine(u)?"잠수함":({army:"정규군",militia:"자경단",search:"수색대",navy:"해군",horde:"좀비 무리",bridge:"시체 다리"})[u.kind];
+export const pawnMark=u=>isHorde(u)?sourceStyle(u.home):u.kind==="army"?"human":submarine(u)?"sub":u.kind;
 
+// A five-pointed star for a capital.
+const star=r=>"M"+Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,d=i%2?r*.45:r;return (d*Math.cos(a)).toFixed(2)+" "+(d*Math.sin(a)).toFixed(2);}).join("L")+"Z";
 export class CampaignView {
   constructor(world,onPick,command=null) {
     this.world=world;this.onPick=onPick;this.command=command;this.root=document.getElementById("war-map");this.paths={};
@@ -47,7 +51,11 @@ export class CampaignView {
       svg(p,"title",{},r.name+" · "+world.countries[r.country].name);this.paths[id]=p;
     }
     svg(this.rivers,"path",{d:world.rivers.join("")});
-    svg(this.borders,"path",{d:Object.values(world.countries).map(c=>c.outline).join("")});
+    svg(this.borders,"path",{d:world.borders});
+    // Polity names sit at the middle of their districts, larger for larger polities.
+    this.middles={};
+    for(const r of Object.values(world.regions)){const m=this.middles[r.country]??={x:0,y:0,n:0};m.x+=r.at[0];m.y+=r.at[1];m.n++;}
+    for(const m of Object.values(this.middles)){m.x/=m.n;m.y/=m.n;}
     this.preview=svg(this.root,"g",{id:"war-drag","aria-hidden":"true"});
     this.bindInput();
     new ResizeObserver(()=>this.resize()).observe(this.root);
@@ -158,10 +166,12 @@ export class CampaignView {
         if(seat||active){
           if(k>=2.2||size>=3||active){
             const held=zombieHeld(s,id),radius=active?3.4:(k<4?1.9:2.7);
-            svg(this.sites,"path",{d:"M0 "+(-radius)+" "+radius+" 0 0 "+radius+" "+(-radius)+" 0Z",
-              transform:"translate("+p.join(" ")+")",class:"field-capital "+(held?"undead":"human")});
+            svg(this.sites,"path",{d:star(radius*1.35),transform:"translate("+p.join(" ")+")",class:"field-capital "+(held?"undead":"human")});
           }
-          if(seat&&(k>=5||size>=3||active))labels.push({p:[p[0],p[1]+13],name:this.world.countries[r.country].name,country:true,rank:size+(active?10:0)});
+          if(seat&&(k>=5||size>=3||active)){
+            const m=this.middles[r.country],q=size>1?this.point([m.x,m.y]):[p[0],p[1]+13];
+            labels.push({p:q,name:this.world.countries[r.country].name,country:true,big:size>=5,rank:size+(active?10:0)});
+          }
         }
         continue;
       }
@@ -173,13 +183,13 @@ export class CampaignView {
         const town=svg(group,"g",{class:"field-town",transform:"translate("+(busy?21:grave?15:0)+" -5) scale("+scale+")"});
         svg(town,"use",{href:seat?"#site-tower":"#hamlet",class:seat?"garrison-site":""});this.towns[id]=town;this.town(town,s.owners[id]);
       }
-      labels.push({p:[p[0],p[1]+(busy?36:21)],name:r.name,rank:s.mage===id?10:isHorde(occupied[id])?8:grave?6:seat?4:2});
+      labels.push({p:[p[0],p[1]+(busy?36:21)],name:(seat?"★ ":"")+r.name,rank:s.mage===id?10:isHorde(occupied[id])?8:grave?6:seat?4:2});
     }
     const used=[];
     for(const row of labels.sort((a,b)=>b.rank-a.rank)){
       const [x,y]=row.p,pad=Math.max(24,row.name.length*5.5);
       if(used.some(q=>Math.abs(q.x-x)<q.pad+pad&&Math.abs(q.y-y)<17))continue;
-      used.push({x,y,pad});svg(this.names,"text",{x,y,class:row.country?"field-country":"field-name"},row.name);
+      used.push({x,y,pad});svg(this.names,"text",{x,y,class:row.country?"field-country"+(row.big?" big":""):"field-name"},row.name);
     }
     if(k>=5)for(const [id,z] of Object.entries(this.world.seas||{})){
       const p=this.point(z.at);if(!this.visible(p))continue;
