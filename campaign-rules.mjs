@@ -1,4 +1,4 @@
-import {HUMAN, zombieHeld, raiseFromCemeteries} from "./campaign-ritual.mjs?v=4";
+import {HUMAN, zombieHeld, raiseFromCemeteries} from "./campaign-ritual.mjs?v=5";
 export {HUMAN, zombieHeld};
 export const isHorde = unit => unit?.kind === "horde";
 // Bridges are hordes laid across a sea zone: zombie units that only hold.
@@ -10,9 +10,6 @@ export const occupantMap = state => Object.fromEntries(Object.values(state.units
 const hold = () => ({type: "hold"});
 const move = to => ({type: "move", to});
 const support = (unit, to) => ({type: "support", unit, to});
-// Every third turn each empty zombie-held stronghold breeds a horde.
-export const BREED_EVERY = 3;
-export const breedsAfter = turn => turn % BREED_EVERY === 0;
 
 function hash(text) {
   let n = 2166136261;
@@ -108,6 +105,14 @@ export function validOrder(world, s, u, order) {
   return order.type === "support" && adjacent(world, u.at).includes(order.to) && Boolean(ally) && ally.id !== u.id
     && isZombie(ally) === isZombie(u)
     && (ally.at === order.to || (ally.kind !== "militia" && neighbours(world, s, ally.at, reachOf(ally)).includes(order.to)));
+}
+// The mage supports one zombie unit's hold or move into its own district or a place it touches.
+// It never attacks; while it supports it neither moves nor performs a rite.
+export function validMageSupport(world, s, order) {
+  if (order?.type !== "support") return false;
+  const ally = s.units[order.unit];
+  if (!isZombie(ally) || (order.to !== s.mage && !adjacent(world, s.mage).includes(order.to))) return false;
+  return ally.at === order.to || (isHorde(ally) && neighbours(world, s, ally.at).includes(order.to));
 }
 // Hordes without a valid order defend their own district.
 export function zombieOrders(world, s, draft = {}) {
@@ -281,6 +286,14 @@ function judge(world, s, submitted) {
     const ally = s.units[o.unit], aim = orders[ally.id];
     if ((aim.type === "move" ? aim.to : ally.at) === o.to) strength[ally.id]++;
   }
+  const mage = submitted.mage;
+  if (validMageSupport(world, s, mage)) {
+    if ((incoming[s.mage] || []).some(v => !isZombie(v) && v.at !== mage.to)) cuts.push("mage");
+    else {
+      const ally = s.units[mage.unit], aim = orders[ally.id];
+      if ((aim.type === "move" ? aim.to : ally.at) === mage.to) strength[ally.id]++;
+    }
+  }
   const winners = new Set();
   for (const [to, attackers] of Object.entries(incoming)) {
     attackers.sort((a,b) => strength[b.id] - strength[a.id] || a.id.localeCompare(b.id, "en", {numeric: true}));
@@ -381,22 +394,23 @@ function convertDefeated(world, before, s, combat, events) {
     events.push({type:"muster",country,at,id});
   }
 }
-// Infection: each zombie-held stronghold standing empty raises one horde on a breeding turn.
-export const infectedSeats = (world,s) => Object.values(world.countries).map(c=>c.seat).filter(at=>zombieHeld(s,at));
-function breed(world,s,events) {
-  const occupied=occupantMap(s);
-  for (const at of infectedSeats(world,s)) {
-    if (occupied[at]) {events.push({type:"breed-blocked",at});continue;}
-    const id="u"+s.nextUnit++;
-    s.units[id]=occupied[at]={id,kind:"horde",home:at,at};
-    events.push({type:"breed",at,id});
+// A stronghold zombies take becomes a sleeping grave; humans retaking it make it a stronghold again.
+function turnSeats(world,before,s,events,awakened) {
+  for (const c of Object.values(world.countries)) {
+    const at=c.seat;
+    if (at===awakened) continue;
+    if (zombieHeld(s,at) && !zombieHeld(before,at) && !s.graves[at]) {s.graves[at]={};events.push({type:"grave-made",at});}
+    else if (s.owners[at]===HUMAN && before.owners[at]!==HUMAN && s.graves[at]) {delete s.graves[at];events.push({type:"seat-restored",at});}
   }
 }
 export function resolveTurn(world,before,draft={},mageTo=null) {
   if (before.ending) return {state:before,events:[],combat:{moves:[],battles:[],cuts:[],bounced:[],stranded:[],orders:{}},changes:[]};
   const s=structuredClone(before), events=[];
   const priorFronts=humanFronts(world,before);
-  const combat=adjudicate(world,before,{...humanOrders(world,before,priorFronts),...zombieOrders(world,before,draft)});
+  // One mage action a turn: a valid support keeps the mage in place and forgoes the rite.
+  const mageSupport=validMageSupport(world,before,draft.mage)?draft.mage:null;
+  if (mageSupport) mageTo=null;
+  const combat=adjudicate(world,before,{...humanOrders(world,before,priorFronts),...zombieOrders(world,before,draft),...(mageSupport?{mage:mageSupport}:{})});
   for (const m of combat.moves) {
     const u=s.units[m.id];
     if (m.type==="disband") {events.push({type:u.kind==="bridge"?"bridge-lost":"disband",at:m.from,id:m.id,kind:u.kind});delete s.units[m.id];continue;}
@@ -415,9 +429,9 @@ export function resolveTurn(world,before,draft={},mageTo=null) {
   const occupied=occupantMap(s),guard=occupied[s.mage];
   let awakened=null;
   if (guard && !isZombie(guard)) {s.ending="caught";events.push({type:"caught",at:s.mage});}
-  else awakened=raiseFromCemeteries(before,s,occupied,events);
+  else if (!mageSupport) awakened=raiseFromCemeteries(before,s,occupied,events);
   recordIntel(world,s,awakened);convertDefeated(world,before,s,combat,events);updateCountries(world,s,events);
-  if (!s.ending && breedsAfter(before.turn)) breed(world,s,events);
+  turnSeats(world,before,s,events,awakened);
   // Once mobilized, a country stands down only when its own land and land borders are clear.
   const nextFronts = humanFronts(world,s);
   const survivingCountries = new Set(Object.values(s.units).filter(u => !isZombie(u)).map(u => u.home));

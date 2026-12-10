@@ -1,4 +1,4 @@
-import {HUMAN,isHorde,isZombie,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,spot} from "./campaign-rules.mjs?v=8";
+import {HUMAN,isHorde,isZombie,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,spot} from "./campaign-rules.mjs?v=9";
 
 const ns="http://www.w3.org/2000/svg";
 function svg(parent,tag,attributes={},text="") {
@@ -146,6 +146,7 @@ export class CampaignView {
       this.route(u.at,o.to,isZombie(u)?"zombie":"human",cuts.has(id)?"blocked":o.type==="support"?"help":"move",o.auto);
     }
     if(this.mageTo)this.route(s.mage,this.mageTo,"mage","move");
+    else if(this.draft?.mage&&this.draft.mage.to!==s.mage)this.route(s.mage,this.draft.mage.to,"mage",cuts.has("mage")?"blocked":"help");
   }
   drawPlaces(){
     const s=this.state,k=this.camera.k,occupied=occupantMap(s),labels=[];
@@ -219,7 +220,7 @@ export class CampaignView {
         const stack=svg(g,"g",{class:"field-stack "+side,transform:"translate(-17 -17)","aria-hidden":"true"});
         svg(stack,"rect",{x:-8,y:-8,width:16,height:16,rx:1});svg(stack,"text",{x:0,y:4.5},String(count));
       }
-      if(!this.anim&&(mage?this.mageTo:this.draft[id])){
+      if(!this.anim&&(mage?this.mageTo||this.draft?.mage:this.draft[id])){
         const badge=svg(g,"g",{class:"field-order-check",transform:"translate(14 -15)","aria-hidden":"true"});
         svg(badge,"rect",{x:-5.5,y:-5.5,width:11,height:11,rx:1});
         svg(badge,"path",{d:"m-3 0 2 2 4-4"});

@@ -1,4 +1,5 @@
 // A sleeping grave wakes once: the mage spends a whole turn there, one horde rises and the grave is gone.
+// Strongholds taken by zombies become graves too (see turnSeats in campaign-rules.mjs).
 // One unit stands in a district, so the grave must be empty when the rite completes.
 export const HUMAN = "human";
 

@@ -142,15 +142,31 @@ test("the mage walks across bridges but never stands at sea or crosses open wate
   assert.ok(reach.has("S")&&reach.has("E"));assert.ok(!reach.has("SA")&&!reach.has("SC"));
   delete s.units.b;assert.ok(!mageReach(w,s).has("S"));
 });
-test("every third turn each empty zombie stronghold breeds one horde",()=>{
-  const w=fixture(),s=board(w,[["z","horde","W","W"]]);s.owners.C="W";s.mage="N";
-  for(const turn of [1,2])assert.ok(!resolveTurn(w,{...structuredClone(s),turn}).events.some(e=>e.type==="breed"));
-  const third=resolveTurn(w,{...structuredClone(s),turn:3});
-  const bred=third.events.find(e=>e.type==="breed");
-  assert.equal(bred.at,"C");assert.equal(third.state.units[bred.id].at,"C");assert.ok(!third.combat.orders[bred.id]);
-  const blocked=structuredClone(s);blocked.turn=6;blocked.units.z.at="C";
-  const full=resolveTurn(w,blocked,{z:hold});
-  assert.ok(!full.events.some(e=>e.type==="breed"));assert.ok(full.events.some(e=>e.type==="breed-blocked"&&e.at==="C"));
+test("a stronghold taken by zombies becomes a grave, and turns back into a stronghold when humans retake it",()=>{
+  const w=fixture(),s=board(w,[["z","horde","W","W"]]);s.mage="N";s.owners.N="W";
+  const taken=resolveTurn(w,s,{z:move("C")});
+  assert.ok(taken.state.graves.C);assert.ok(taken.events.some(e=>e.type==="grave-made"&&e.at==="C"));
+  const blocked=resolveTurn(w,{...taken.state,mage:"C"},{z:hold});
+  assert.ok(blocked.events.some(e=>e.type==="space"&&e.at==="C"),"a horde standing on the grave keeps it asleep");
+  const rite=structuredClone(taken.state);rite.mage="C";
+  const woke=resolveTurn(w,rite,{z:move("N")});
+  assert.ok(woke.events.some(e=>e.type==="awake"&&e.at==="C"));assert.ok(!woke.state.graves.C);
+  assert.ok(!resolveTurn(w,woke.state,{}).state.graves.C,"a used grave stays gone while zombies hold the stronghold");
+  const back=board(w,[["army","army","B","E"],["mil","militia","B","R"]]);back.owners.C="W";back.graves.C={};back.alerted={B:true};back.mage="X";
+  const retaken=resolveTurn(w,back);
+  assert.equal(retaken.state.owners.C,"human");assert.ok(!retaken.state.graves.C);assert.ok(retaken.events.some(e=>e.type==="seat-restored"));
+});
+test("the mage supports an attack or a hold like any supporter, never moving or performing a rite that turn",()=>{
+  const w=fixture(),s=board(w,[["z","horde","W","W"],["d","army","A","C"]]);s.mage="N";s.owners.N="W";s.graves.N={};
+  const backed=resolveTurn(w,s,{z:move("C"),mage:help("z","C")},"X");
+  assert.ok(backed.events.some(e=>e.type==="advance"&&e.at==="C"&&e.attack===2));
+  assert.equal(backed.state.mage,"N","a supporting mage stays");assert.ok(backed.state.graves.N,"and performs no rite");
+  assert.equal(adjudicate(w,s,{z:move("C"),mage:{type:"move",to:"C"}}).battles[0].attack,1,"the mage never attacks");
+  const far=structuredClone(s);far.mage="X";far.owners.X="W";
+  assert.equal(adjudicate(w,far,{z:move("C"),mage:help("z","C")}).battles[0].attack,1,"only into places the mage touches");
+  const cut=board(w,[["z","horde","W","W"],["d","army","A","C"],["x","army","B","X"]]);cut.mage="N";cut.owners.N="W";
+  const r=adjudicate(w,cut,{z:move("C"),mage:help("z","C"),x:move("N")});
+  assert.ok(r.cuts.includes("mage"));assert.equal(r.battles.find(b=>b.at==="C").attack,1);
 });
 test("Porto has no grave left; Évora wakes once, then a supported attack takes Lisbon and Portugal converts once",()=>{
   const fresh=createCampaign(world);assert.ok(!fresh.graves.PRT1);assert.ok(fresh.graves.PRT2);
@@ -161,7 +177,7 @@ test("Porto has no grave left; Évora wakes once, then a supported attack takes 
   const s=assault.state;
   assert.ok(s.conquered.PRT);assert.equal(assault.events.filter(e=>e.type==="converted").length,1);
   assert.ok(s.fallen.PRT.deployed);assert.equal(Object.values(s.units).filter(u=>u.home==="fallen:PRT").length,1);
-  assert.ok(assault.events.some(e=>e.type==="breed-blocked"&&e.at==="PRT0"),"turn 3 breeds, but Lisbon is occupied");
+  assert.ok(s.graves.PRT0,"Lisbon, taken by zombies, becomes a grave");
   assert.equal(new Set(Object.values(s.units).map(u=>u.at)).size,Object.keys(s.units).length);
   const saved=restoreSave(world,JSON.stringify({state:s,draft:{},mageTo:null}));
   assert.deepEqual(saved.state,s);
