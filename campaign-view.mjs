@@ -1,4 +1,4 @@
-import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,laneOpen} from "./campaign-rules.mjs?v=7";
+import {HUMAN,isHorde,isZombie,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,spot} from "./campaign-rules.mjs?v=8";
 
 const ns="http://www.w3.org/2000/svg";
 function svg(parent,tag,attributes={},text="") {
@@ -16,14 +16,13 @@ function curve(a,b,t) {
 const tones={zombie:"#bfd498",human:"#acc9d4",retreat:"#d2b8c0",mage:"#dbb5d2"};
 const ground={west:"#555e43",north:"#465b49",fallen:"#555748"};
 const soil=owner=>owner===HUMAN?"#414e56":owner?ground[sourceStyle(owner)]:"#39352e";
-export const pawnName=u=>({army:"정규군",militia:"자경단",search:"수색대",horde:"좀비 무리"})[u.kind];
+export const pawnName=u=>({army:"정규군",militia:"자경단",search:"수색대",navy:"해군",horde:"좀비 무리",bridge:"시체 다리"})[u.kind];
 export const pawnMark=u=>isHorde(u)?sourceStyle(u.home):u.kind==="army"?"human":u.kind;
-const oceans=[[-12,38,"Atlântico"],[4,38,"Mediterrâneo"],[-36,32,"Atlantic Ocean"],[75,-24,"Indian Ocean"],[-135,-12,"Pacific Ocean"],[148,30,"Pacific Ocean"]];
 
 export class CampaignView {
   constructor(world,onPick,command=null) {
     this.world=world;this.onPick=onPick;this.command=command;this.root=document.getElementById("war-map");this.paths={};
-    for(const k of ["defs","ground","rivers","waves","borders","fronts","passages","names","orders","sites","pawns"])this[k]=document.getElementById("war-"+k);
+    for(const k of ["defs","seas","ground","rivers","waves","borders","fronts","passages","names","orders","sites","pawns"])this[k]=document.getElementById("war-"+k);
     this.land=document.getElementById("war-world");
     this.camera={x:-5.6,y:-51.9,k:1};this.width=0;this.height=0;
     this.motion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -35,7 +34,13 @@ export class CampaignView {
       }
     }
     this.inks=svg(this.defs,"g");
-    this.districtCounts={};
+    this.districtCounts={};this.seaPaths={};
+    // Sea zones lie under the land; only their water shows.
+    for(const [id,z] of Object.entries(world.seas||{})){
+      const p=svg(this.seas,"path",{d:z.d,class:"field-sea","data-tile":id});
+      svg(p,"title",{},z.name);this.seaPaths[id]=p;
+    }
+    if(world.seaBorders)svg(this.seas,"path",{d:world.seaBorders,class:"field-sea-border"});
     for(const [id,r] of Object.entries(world.regions)){
       this.districtCounts[r.country]=(this.districtCounts[r.country]||0)+1;
       const p=svg(this.ground,"path",{d:r.d,"fill-rule":"evenodd",class:"field-land","data-tile":id});
@@ -65,7 +70,7 @@ export class CampaignView {
   point([x,y]){return [(x-this.camera.x)*this.camera.k+this.width*.5,(y-this.camera.y)*this.camera.k+this.height*.47];}
   visible([x,y],pad=55){return x>-pad&&x<this.width+pad&&y>-pad&&y<this.height+pad;}
   focus(id){
-    const region=this.world.regions[id];if(!region)return;
+    const region=spot(this.world,id);if(!region)return;
     [this.camera.x,this.camera.y]=region.at;this.camera.k=this.localZoom();this.draw();
   }
   all(){Object.assign(this.camera,{x:0,y:-19,k:this.minZoom()});this.draw();}
@@ -91,6 +96,7 @@ export class CampaignView {
       const owner=overview?(s.conquered[r.country]?s.owners[this.world.countries[r.country].seat]:HUMAN):s.owners[id];
       p.style.setProperty("--soil",soil(owner));p.classList.toggle("available",valid.includes(id));p.classList.toggle("chosen",id===selected);
     }
+    for(const [id,p] of Object.entries(this.seaPaths)){p.classList.toggle("available",valid.includes(id));p.classList.toggle("chosen",id===selected);}
   }
   draw(){
     if(!this.state||!this.width)return;
@@ -115,7 +121,7 @@ export class CampaignView {
     }else line.setAttribute("marker-end","url(#"+(kind==="help"?"gem-":"tip-")+side+")");
   }
   route(from,to,side,kind,auto=false){
-    const a=this.world.regions[from].at,b=this.world.regions[to].at;
+    const a=spot(this.world,from).at,b=spot(this.world,to).at;
     const end=[Math.abs(b[0]-a[0])>180?b[0]+Math.sign(a[0]-b[0])*360:b[0],b[1]];
     for(const dx of (end[0]!==b[0]?[0,b[0]-end[0]]:[0])){
       const p=this.point([a[0]+dx,a[1]]),q=this.point([end[0]+dx,end[1]]);
@@ -125,7 +131,7 @@ export class CampaignView {
   drawOrders(){
     const s=this.state;
     if(this.anim){
-      const team=id=>isHorde(this.anim.before.units[id])?"zombie":"human";
+      const team=id=>isZombie(this.anim.before.units[id])?"zombie":"human";
       for(const m of this.anim.combat.moves)if(m.to)this.route(m.from,m.to,m.type==="retreat"?"retreat":team(m.id),m.type);
       for(const b of this.anim.combat.bounced||[])this.route(b.from,b.to,team(b.id),"blocked");
       return;
@@ -136,21 +142,10 @@ export class CampaignView {
     for(const [id,o] of Object.entries(all)){
       const u=s.units[id];if(!u||o.type==="hold"||this.camera.k<7)continue;
       const inspected=this.selection?.type==="tile"&&[u.at,o.to].includes(this.selection.id);
-      if(!isHorde(u)&&!inspected&&!zombieHeld(s,o.to)&&!fights.has(o.to))continue;
-      this.route(u.at,o.to,isHorde(u)?"zombie":"human",cuts.has(id)?"blocked":o.type==="support"?"help":"move",o.auto);
-    }
-    if(this.camera.k>=7)for(const [at,r] of Object.entries(this.world.regions))for(const n of r.sea)if(at<n&&laneOpen(s,at,n)){
-      const a=r.at,b=this.world.regions[n].at;if(Math.abs(a[0]-b[0])>180)continue;
-      svg(this.passages,"path",{d:"M"+this.point(a).join(" ")+"L"+this.point(b).join(" "),class:"field-passage lane"});
+      if(!isZombie(u)&&!inspected&&!zombieHeld(s,o.to)&&!fights.has(o.to)&&!this.seaPaths[o.to])continue;
+      this.route(u.at,o.to,isZombie(u)?"zombie":"human",cuts.has(id)?"blocked":o.type==="support"?"help":"move",o.auto);
     }
     if(this.mageTo)this.route(s.mage,this.mageTo,"mage","move");
-    const sel=this.selection,at=sel?.type==="mage"?s.mage:sel?.type==="unit"?s.units[sel.id]?.at:sel?.id;
-    if(!at)return;
-    for(const n of this.world.regions[at].sea){
-      const a=this.world.regions[at].at,b=this.world.regions[n].at;
-      if(Math.abs(a[0]-b[0])>180)continue;
-      svg(this.passages,"path",{d:"M"+this.point(a).join(" ")+"L"+this.point(b).join(" "),class:"field-passage"+(s.mage===at||laneOpen(s,at,n)?" open":"")});
-    }
   }
   drawPlaces(){
     const s=this.state,k=this.camera.k,occupied=occupantMap(s),labels=[];
@@ -177,11 +172,7 @@ export class CampaignView {
         const town=svg(group,"g",{class:"field-town",transform:"translate("+(busy?21:grave?15:0)+" -5) scale("+scale+")"});
         svg(town,"use",{href:seat?"#site-tower":"#hamlet",class:seat?"garrison-site":""});this.towns[id]=town;this.town(town,s.owners[id]);
       }
-      if(r.sea.length && (k>=32||this.selection?.type==="mage")){
-        const anchor=svg(group,"svg",{x:-7,y:busy?20:8,width:12,height:12,viewBox:"0 0 24 24",class:"icon"});
-        svg(anchor,"use",{href:"#w-port",color:s.mage===id?"#cecfb0":"#a0a7aa"});
-      }
-      labels.push({p:[p[0],p[1]+(busy?36:r.sea.length?28:21)],name:r.name,rank:s.mage===id?10:isHorde(occupied[id])?8:grave?6:seat?4:2});
+      labels.push({p:[p[0],p[1]+(busy?36:21)],name:r.name,rank:s.mage===id?10:isHorde(occupied[id])?8:grave?6:seat?4:2});
     }
     const used=[];
     for(const row of labels.sort((a,b)=>b.rank-a.rank)){
@@ -189,16 +180,19 @@ export class CampaignView {
       if(used.some(q=>Math.abs(q.x-x)<q.pad+pad&&Math.abs(q.y-y)<17))continue;
       used.push({x,y,pad});svg(this.names,"text",{x,y,class:row.country?"field-country":"field-name"},row.name);
     }
-    for(const [x,y,name] of oceans){const p=this.point([x,-y*1.28]);if(this.visible(p)&&k>=5&&(k<24?name.includes("Ocean"):!name.includes("Ocean")))svg(this.names,"text",{x:p[0],y:p[1],class:"field-ocean"},name);}
+    if(k>=5)for(const [id,z] of Object.entries(this.world.seas||{})){
+      const p=this.point(z.at);if(!this.visible(p))continue;
+      svg(this.names,"text",{x:p[0],y:p[1]+(occupied[id]&&k>=17?32:4),class:"field-sea-name"},z.name);
+    }
   }
   // Forecast: every fight a horde is in, with both strengths and whether the district changes hands.
   drawTotals(){
     if(this.anim||this.camera.k<7||!this.forecast)return;
     const s=this.state,occupied=occupantMap(s);
     for(const b of this.forecast.battles){
-      const attacker=s.units[b.attacker],holder=occupied[b.at],zombieAttack=isHorde(attacker);
-      if(!zombieAttack&&!isHorde(holder))continue;
-      const [x,y]=this.point(this.world.regions[b.at].at);if(!this.visible([x,y]))continue;
+      const attacker=s.units[b.attacker],holder=occupied[b.at],zombieAttack=isZombie(attacker);
+      if(!zombieAttack&&!isZombie(holder))continue;
+      const [x,y]=this.point(spot(this.world,b.at).at);if(!this.visible([x,y]))continue;
       const good=zombieAttack?Boolean(b.winner):!b.winner;
       const text=zombieAttack?b.attack+" : "+b.defense+(b.winner?" 점령":" 막힘"):"수비 "+b.defense+" : "+b.attack+(b.winner?" 함락":" 버팀");
       const g=svg(this.pawns,"g",{class:"field-total "+(good?"win":"lose"),transform:"translate("+x+" "+(y-(this.camera.k<17?24:38))+")","aria-hidden":"true"});
@@ -211,9 +205,9 @@ export class CampaignView {
   drawPieces(){
     const s=this.state,units={...this.anim?.before.units,...s.units},occupied=occupantMap(s);
     const make=(id,at,mark,side,label,offset,count=1)=>{
-      const pos=this.point(this.world.regions[at].at),entry=this.anim?.routes[id];
+      const pos=this.point(spot(this.world,at).at),entry=this.anim?.routes[id];
       if(!this.visible(pos,70)&&(!entry||!this.visible(this.point(entry.a),70)))return;
-      const small=this.camera.k<17;if(small&&side==="human")return;
+      const small=this.camera.k<17;if(small&&side==="human"&&mark!=="navy")return;
       const scale=small?.60:this.small?.85:1.06, mage=id==="mage";
       const g=svg(this.pawns,"g",{class:"field-piece asset-"+(side==="human"?"human":mark),role:"button",tabindex:0,"aria-label":label,
         [mage?"data-mage":"data-pawn"]:id,transform:"translate("+(pos[0]+offset[0])+" "+(pos[1]+offset[1])+") scale("+scale+")"});
@@ -260,7 +254,7 @@ export class CampaignView {
         const n=list.length;
         list.sort((a,b)=>Number(Boolean(this.draft?.[b.id]))-Number(Boolean(this.draft?.[a.id]))||b.id.localeCompare(a.id,"en",{numeric:true}));
         list.forEach((u,i)=>{const d=Math.min(n-1-i,4);
-          make(u.id,u.at,pawnMark(u),isHorde(u)?"zombie":"human",this.world.regions[u.at].name+" "+pawnName(u),[-d*5,-d*4]);});
+          make(u.id,u.at,pawnMark(u),isZombie(u)?"zombie":"human",spot(this.world,u.at).name+" "+pawnName(u),[-d*5,-d*4]);});
       }
     }
     make("mage",s.mage,"mage","mage","주술사 · "+this.world.regions[s.mage].name,this.camera.k<7?[8,-13]:occupied[s.mage]?[this.small?22:27,-18]:[0,0]);
@@ -270,7 +264,7 @@ export class CampaignView {
     if(this.motion.matches||document.hidden){finish();return;}
     const routes={},entering={},overlays=[];
     const trip=(from,to,kind)=>{
-      const a=this.world.regions[from].at.slice(),b=this.world.regions[to].at;
+      const a=spot(this.world,from).at.slice(),b=spot(this.world,to).at;
       if(Math.abs(a[0]-b[0])>180)a[0]+=Math.sign(b[0]-a[0])*360;
       return {a,b,kind};
     };
@@ -333,9 +327,9 @@ export class CampaignView {
     this.preview.replaceChildren();
     for(const node of this.root.querySelectorAll(".drag-target"))node.classList.remove("drag-target");
     const from=drag.kind==="mage"?this.state.mage:this.state.units[drag.id]?.at;if(!from)return;
-    const a=this.point(this.world.regions[from].at),label=target&&this.command.target(drag.kind,drag.id,target);
+    const a=this.point(spot(this.world,from).at),label=target&&this.command.target(drag.kind,drag.id,target);
     let b=p;
-    if(label&&target!==from){b=this.point(this.world.regions[target].at);this.paths[target]?.classList.add("drag-target");}
+    if(label&&target!==from){b=this.point(spot(this.world,target).at);(this.paths[target]||this.seaPaths[target])?.classList.add("drag-target");}
     const side=drag.kind==="mage"?"mage":"zombie",kind=label?.startsWith("지원")?"help":"move";
     if(Math.hypot(b[0]-a[0],b[1]-a[1])>=7)this.arrow(a,b,side,kind,!label,this.preview);
     const tag=svg(this.preview,"g",{class:"drag-label"+(label?"":" invalid"),transform:"translate("+p[0]+" "+(p[1]-30)+")"});

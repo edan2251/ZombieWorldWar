@@ -2,15 +2,17 @@
 export function restoreSave(world, text) {
   try {
     const saved=JSON.parse(text||"null"),s=saved?.state;
-    if (!s || ![1,2,3,4].includes(s.version) || !world.regions[s.mage] || !Number.isInteger(s.turn) || s.turn<1) return null;
+    if (!s || ![1,2,3,4,5].includes(s.version) || !world.regions[s.mage] || !Number.isInteger(s.turn) || s.turn<1) return null;
     if (!s.units || !s.owners || !s.graves || !s.intel || !s.conquered || !Array.isArray(s.history)) return null;
     if (Object.keys(s.owners).length!==Object.keys(world.regions).length || Object.keys(s.owners).some(id=>!world.regions[id])) return null;
     // Version 3 let units of one side stack; the two sides never shared a district.
     const sides=new Map();
     for (const [id,u] of Object.entries(s.units)) {
-      const origin=u.kind==="horde" ? world.regions[u.home] || (u.home.startsWith("fallen:") && world.countries[u.home.slice(7)]) : world.countries[u.home];
-      const team=u.kind==="horde"?"zombie":"human";
-      if (id!==u.id || !world.regions[u.at] || !origin || (sides.has(u.at)&&sides.get(u.at)!==team)) return null;
+      const zombie=u.kind==="horde"||u.kind==="bridge",afloat=u.kind==="bridge"||u.kind==="navy";
+      const origin=zombie ? world.regions[u.home] || (u.home.startsWith("fallen:") && world.countries[u.home.slice(7)]) : world.countries[u.home];
+      const team=zombie?"zombie":"human";
+      // Bridges and navies stand in sea zones; every other unit stands on land.
+      if (id!==u.id || !(afloat?world.seas?.[u.at]:world.regions[u.at]) || !origin || (sides.has(u.at)&&sides.get(u.at)!==team)) return null;
       sides.set(u.at,team);
     }
     if (s.version===1) {
@@ -36,8 +38,12 @@ export function restoreSave(world, text) {
       }
       s.version=4;
     }
+    if (s.version===4) {
+      // Sea lanes gave way to bridges laid by hordes.
+      delete s.lanes;
+      s.version=5;
+    }
     if (new Set(Object.values(s.units).map(u=>u.at)).size!==Object.keys(s.units).length) return null;
-    s.lanes??={};
     s.ports??={};
     s.fallen??={};
     s.alerted??={};

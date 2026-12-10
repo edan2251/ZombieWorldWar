@@ -8,7 +8,7 @@
   <title>세계 전선 · 좀비세계정복</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23191c26' d='M0 0h32v32H0z'/%3E%3Cpath d='m16 3 10 6v16l-10 4-10-4V9zM16 9v13m-5-9 5 5 5-5' fill='none' stroke='%23ebd8b8' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./atlas.css?v=8fa74a53">
-  <link rel="stylesheet" href="./campaign.css?v=7">
+  <link rel="stylesheet" href="./campaign.css?v=8">
   <script>document.documentElement.dataset.mode = new URLSearchParams(location.search).get("mode")==="examples" ? "examples" : "campaign";</script>
   <script type="module">
     if (document.documentElement.dataset.mode === "examples") {
@@ -24,7 +24,7 @@
       example.inert = false;
       example.setAttribute("aria-busy","false");
     } else {
-      try { await import("./campaign-ui.mjs?v=8"); }
+      try { await import("./campaign-ui.mjs?v=10"); }
       catch (error) { document.getElementById("field-note").textContent="지도를 불러오지 못했습니다. 새로 고침해 주세요."; console.error(error); }
     }
   </script>
@@ -127,6 +127,22 @@
         <path class="lantern-frame" d="M11 6V4.6l1.9-1.5 1.8 1.5V6m-4.1.2h5l-.4 5.3h-4.1z"/><path class="lantern" d="M11.8 7.2h2.6l-.2 3h-2.2z"/>
       </g>
       <g id="mark-mage" class="board-piece"><use href="#pawn-stand" transform="scale(.65 .84)"/><path fill="currentColor" d="m-2-14 5 1 5 9-2 5 6 9-6 3-7-2-9 1 5-11-1.5-5z"/><path class="figure-notch" d="m.1-9 3.7 1 1.7 4.8-2.6 3-3.6-2L-3-5Zm-2.6 12 2.4-3-2.7 10-3.6.8z"/></g>
+      <g id="mark-bridge" class="board-piece" fill="currentColor">
+        <path class="bridge-water" d="M-22 15q3.5-2.6 7 0t7 0 7 0 7 0 7 0 7 0" fill="none" stroke-width="1.6"/>
+        <path d="M-21 6q21-15 42 0l-1 4q-20-12-40 0z"/>
+        <path d="M-16 4v8m7-13v12m7-14v13m7-13v13m7-10v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M-18 13h36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="m-4.5-17 4.5-2.5 4.5 2.5.5 4.5-2 2v2h-6v-2l-2-2z"/>
+        <path class="bridge-eyes" d="M-3-15h2v2h-2zm4 0h2v2H1z"/>
+      </g>
+      <g id="mark-navy" class="board-piece" fill="currentColor">
+        <path class="bridge-water" d="M-22 15q3.5-2.6 7 0t7 0 7 0 7 0 7 0 7 0" fill="none" stroke-width="1.6"/>
+        <path d="M-20 3h40l-6.5 9h-27z"/>
+        <path d="M-11-4h15v7h-15zM-6-9h7v5h-7z"/>
+        <path d="M1-4h11v2H1z"/>
+        <path d="M8-20h1.8v16H8z"/>
+        <path d="m10-19 9 3-9 3z"/>
+      </g>
       <g id="mark-outpost"><path class="empty-roof" d="m-7 1 6-5 7 5M-5 .8v5h9v-5"/><path class="figure-notch" d="M-1 2h2v4h-2z"/></g>
       <g id="hud-zombie"><path fill="currentColor" fill-rule="evenodd" d="m-12-7 4-5 12-2 8 6-.5 10-4 3-1.5 7-3-1-1-4-2 5-3-.6-.8-5-4-1.6-4-4ZM-8-2l1 5 5-1 1-4Zm12-1L2.6 2l5 .4 1-5zm-4 6-2 3 3 1z"/></g>
       <g id="hud-human" fill="currentColor"><circle cy="-7" r="6.2"/><path d="m-13 12 .8-5.6 4-4.1L-3 .7 0 4l3-3.3 5.2 1.6 4 4.1.8 5.6z"/></g>
@@ -234,7 +250,7 @@
   <main id="campaign" aria-label="세계 전선">
     <svg id="war-map" role="group" aria-label="플레이 가능한 세계지도" tabindex="0">
       <defs id="war-defs"></defs>
-      <g id="war-world"><g id="war-ground"></g><g id="war-waves"></g><g id="war-rivers"></g><g id="war-borders"></g><g id="war-fronts"></g></g>
+      <g id="war-world"><g id="war-seas"></g><g id="war-ground"></g><g id="war-waves"></g><g id="war-rivers"></g><g id="war-borders"></g><g id="war-fronts"></g></g>
       <g id="war-passages"></g><g id="war-names"></g><g id="war-orders"></g><g id="war-sites"></g><g id="war-pawns"></g>
     </svg>
     <button id="field-menu" class="front-button surface" aria-label="전선 메뉴" aria-controls="field-panel" aria-expanded="false">

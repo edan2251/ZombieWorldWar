@@ -1,24 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {createCampaign,humanOrders,humanFronts,COUNTERATTACK_AT,zombieOrders,adjudicate,resolveTurn,isHorde,neighbours,validOrder,mageReach,laneKey} from "../campaign-rules.mjs";
+import {createCampaign,humanOrders,humanFronts,COUNTERATTACK_AT,zombieOrders,adjudicate,resolveTurn,isHorde,neighbours,validOrder,mageReach,NAVIES} from "../campaign-rules.mjs";
 import {restoreSave} from "../campaign-save.mjs";
 const world=JSON.parse(readFileSync(new URL("../campaign-map.json",import.meta.url),"utf8"));
 
 function fixture() {
   const countries={A:{name:"서국",seat:"C"},B:{name:"동국",seat:"E"}};
   const regions={};
-  for(const id of ["W","N","C","E","S","R","X"]) regions[id]={name:id,country:["E","S","X"].includes(id)?"B":"A",land:[],sea:[]};
+  for(const id of ["W","N","C","E","S","R","X"]) regions[id]={name:id,country:["E","S","X"].includes(id)?"B":"A",land:[],sea:[],coast:[]};
   for(const [a,b] of [["W","C"],["W","N"],["N","C"],["E","C"],["S","C"],["R","C"],["E","R"],["N","X"]]){
     regions[a].land.push(b);regions[b].land.push(a);
   }
-  regions.X.sea.push("S");regions.S.sea.push("X");
-  return {regions,countries};
+  // Sea: X faces SA; S and E face SB; SC is open water beside SA.
+  const seas={SA:{name:"서해",coast:["X"],sea:["SB","SC"]},SB:{name:"남해",coast:["S","E"],sea:["SA"]},SC:{name:"외해",coast:[],sea:["SA"]}};
+  regions.X.coast=["SA"];regions.S.coast=["SB"];regions.E.coast=["SB"];
+  return {regions,countries,seas};
 }
 function board(w,rows) {
-  const s={version:4,turn:1,mage:"W",owners:Object.fromEntries(Object.keys(w.regions).map(id=>[id,null])),
-    units:{},graves:{},ports:{},lanes:{},intel:{},conquered:{},fallen:{},history:[],nextUnit:100,ending:null};
-  for(const [id,kind,home,at] of rows){s.units[id]={id,kind,home,at};s.owners[at]=kind==="horde"?home:"human";}
+  const s={version:5,turn:1,mage:"W",owners:Object.fromEntries(Object.keys(w.regions).map(id=>[id,null])),
+    units:{},graves:{},ports:{},intel:{},conquered:{},fallen:{},history:[],nextUnit:100,ending:null};
+  for(const [id,kind,home,at] of rows){s.units[id]={id,kind,home,at};if(w.regions[at])s.owners[at]=kind==="horde"||kind==="bridge"?home:"human";}
   return s;
 }
 const hold={type:"hold"},move=to=>({type:"move",to}),help=(unit,to)=>({type:"support",unit,to});
@@ -32,14 +34,17 @@ function playLisbon(s=createCampaign(world)){
   return history;
 }
 
-test("the world graph reaches every district and every border has a reverse edge",()=>{
+test("the world graph reaches every district by land and sea zones, and every link has a reverse edge",()=>{
   assert.equal(Object.keys(world.regions).length,296);assert.equal(Object.keys(world.countries).length,175);
-  const all=new Set(["PRT1"]);
-  for(const id of all)for(const type of ["land","sea"])for(const n of world.regions[id][type]){
-    assert.ok(world.regions[n][type].includes(id));assert.ok(n!==id);all.add(n);
+  assert.equal(Object.keys(world.seas).length,65);
+  const all=new Set(["PRT1"]),at=id=>world.regions[id]||world.seas[id];
+  for(const id of all)for(const n of [...(at(id).land||[]),...at(id).coast,...at(id).sea]){
+    const back=at(n);assert.ok([...(back.land||[]),...back.coast,...back.sea].includes(id),id+"→"+n);assert.ok(n!==id);all.add(n);
   }
-  assert.equal(all.size,Object.keys(world.regions).length);
-  for(const r of Object.values(world.regions))assert.ok(!r.land.some(n=>r.sea.includes(n)));
+  assert.equal(all.size,Object.keys(world.regions).length+Object.keys(world.seas).length);
+  assert.ok(Object.values(world.regions).every(r=>!r.sea.length),"no district-to-district sea lanes remain");
+  assert.ok(world.regions.ITA2.land.includes("ITA3"),"straits are walked");
+  assert.deepEqual(world.regions.ESP0.coast,[]);
 });
 for(const defenders of [0,1,2])test("supported advance 2 vs "+(1+defenders),()=>{
   const w=fixture(),rows=[["z","horde","W","W"],["a","horde","N","N"],["d","army","A","C"]];
@@ -94,19 +99,48 @@ test("the mage crosses connected zombie land and may stop one district beyond it
   assert.equal(resolveTurn(w,s,{},"E").state.mage,"E");
   s.owners.C="human";assert.ok(!mageReach(w,s).has("E"));
 });
-test("hordes sail from the mage's district and the landing keeps the lane open while held",()=>{
-  const w=fixture(),s=board(w,[["z","horde","X","X"],["y","horde","N","N"]]);s.mage="X";
-  assert.ok(validOrder(w,s,s.units.z,move("S")));
-  const landing=resolveTurn(w,s,{z:move("S")},"N");
-  assert.equal(landing.state.units.z.at,"S");assert.equal(landing.state.lanes[laneKey("X","S")],"S");
-  assert.ok(landing.events.some(e=>e.type==="beachhead"&&e.at==="S"));
-  const later=landing.state;later.units.y.at="X";later.owners.X="X";
-  assert.notEqual(later.mage,"X");assert.ok(neighbours(w,later,"X").includes("S"),"lane stays open without the mage");
-  assert.ok(!neighbours(w,later,"X","human").includes("S"),"humans never sail");
-  later.owners.S="human";delete later.units.z;
-  assert.ok(!neighbours(w,later,"X").includes("S"),"losing the landing closes the lane");
-  const away=board(w,[["z","horde","X","X"]]);away.mage="N";
-  assert.ok(!validOrder(w,away,away.units.z,move("S")));
+test("a horde laid in a coastal sea zone becomes a bridge, and bridges extend into open water",()=>{
+  const w=fixture(),s=board(w,[["z","horde","X","X"],["y","horde","N","N"]]);s.mage="N";
+  assert.ok(validOrder(w,s,s.units.z,move("SA")));assert.ok(!validOrder(w,s,s.units.y,move("SA")));
+  const laid=resolveTurn(w,s,{z:move("SA")});
+  assert.equal(laid.state.units.z.kind,"bridge");assert.equal(laid.state.units.z.at,"SA");
+  assert.ok(laid.events.some(e=>e.type==="bridge"&&e.at==="SA"));
+  const next=laid.state;next.units.y.at="X";next.owners.X="X";
+  assert.ok(!validOrder(w,next,next.units.z,move("SC")),"a bridge never moves");
+  assert.ok(validOrder(w,next,next.units.y,move("SB")),"cross the bridge and extend it");
+  assert.ok(validOrder(w,next,next.units.y,move("SC")));
+  assert.ok(!validOrder(w,next,next.units.y,move("S")),"no chain reaches S yet");
+});
+test("a horde crosses a bridge chain to the far coast in one move",()=>{
+  const w=fixture(),s=board(w,[["y","horde","X","X"],["a","bridge","X","SA"],["b","bridge","X","SB"]]);s.mage="N";
+  assert.ok(validOrder(w,s,s.units.y,move("S")));
+  const r=resolveTurn(w,s,{y:move("S")});
+  assert.equal(r.state.units.y.at,"S");assert.equal(r.state.owners.S,"X");assert.ok(r.events.some(e=>e.type==="cross"&&e.at==="S"));
+  assert.ok(neighbours(w,s,"X","human").every(n=>!["SA","SB","SC"].includes(n)||s.units.a.at===n),"humans only strike bridges");
+});
+test("supported coastal units break a bridge without going to sea, stranding a crossing that turn",()=>{
+  const w=fixture(),s=board(w,[["y","horde","X","X"],["a","bridge","X","SA"],["b","bridge","X","SB"],["army","army","B","S"],["mil","militia","B","E"]]);
+  s.mage="N";
+  assert.equal(humanOrders(w,s).army.type,"hold","a quiet country leaves a bridge off its untouched shore alone");
+  s.alerted={B:true};
+  const orders=humanOrders(w,s);
+  assert.deepEqual(orders.army,{type:"move",to:"SB",intent:"cut"});assert.deepEqual(orders.mil,help("army","SB"));
+  const r=resolveTurn(w,s,{y:move("S")});
+  assert.ok(!r.state.units.b);assert.equal(r.state.units.army.at,"S");assert.ok(r.events.some(e=>e.type==="bridge-lost"&&e.at==="SB"));
+  assert.equal(r.state.units.y.at,"X");assert.ok(r.events.some(e=>e.type==="stranded"&&e.at==="S"));
+  assert.ok(r.combat.stranded.some(m=>m.id==="y"));
+});
+test("a lone attacker cannot break a bridge, and a navy hunts the nearest bridge",()=>{
+  const w=fixture(),s=board(w,[["b","bridge","X","SB"],["army","army","B","S"],["navy","navy","B","SC"]]);s.mage="N";
+  const orders=humanOrders(w,s);
+  assert.equal(orders.army.type,"hold");assert.deepEqual(orders.navy,{type:"move",to:"SA",intent:"hunt"});
+  const r=adjudicate(w,s,{army:move("SB")});assert.equal(r.battles[0].winner,null);
+});
+test("the mage walks across bridges but never stands at sea or crosses open water",()=>{
+  const w=fixture(),s=board(w,[["a","bridge","X","SA"],["b","bridge","X","SB"]]);s.mage="X";s.owners.X="X";
+  const reach=mageReach(w,s);
+  assert.ok(reach.has("S")&&reach.has("E"));assert.ok(!reach.has("SA")&&!reach.has("SC"));
+  delete s.units.b;assert.ok(!mageReach(w,s).has("S"));
 });
 test("every third turn each empty zombie stronghold breeds one horde",()=>{
   const w=fixture(),s=board(w,[["z","horde","W","W"]]);s.owners.C="W";s.mage="N";
@@ -190,7 +224,7 @@ test("older saves migrate: spent graves go, stacked units spread out, orders sta
   const w=fixture(),s=board(w,[["z","horde","W","C"],["n","horde","N","N"]]);
   s.version=1;s.graves={W:{active:true,lost:true},N:{active:true},X:{}};s.ritual={at:"W",nights:1};s.owners.W="W";
   const draft={z:hold,n:hold},saved=restoreSave(w,JSON.stringify({state:s,draft,mageTo:"C"}));
-  assert.equal(saved.state.version,4);assert.ok(!("ritual" in saved.state));
+  assert.equal(saved.state.version,5);assert.ok(!("ritual" in saved.state));
   assert.deepEqual(saved.state.graves,{X:{}});assert.deepEqual(saved.draft,draft);assert.equal(saved.mageTo,"C");
   const stacked=board(w,[["z","horde","W","C"],["n","horde","N","C"]]);stacked.version=3;
   const spread=restoreSave(w,JSON.stringify({state:stacked})).state;
@@ -198,10 +232,12 @@ test("older saves migrate: spent graves go, stacked units spread out, orders sta
   const now=board(w,[["z","horde","W","C"],["n","horde","N","C"]]);
   assert.equal(restoreSave(w,JSON.stringify({state:now})),null);
 });
-test("the lighter world roster keeps all three human roles and only three units in Iberia",()=>{
+test("the lighter world roster keeps all three human roles, navies for sea powers and only three units in Iberia",()=>{
   const state=createCampaign(world);
   const humans=Object.values(state.units).filter(u=>!isHorde(u));
-  assert.deepEqual(["army","militia","search"].map(kind=>humans.filter(u=>u.kind===kind).length),[101,9,6]);
+  assert.deepEqual(["army","militia","search","navy"].map(kind=>humans.filter(u=>u.kind===kind).length),[101,9,6,7]);
+  assert.deepEqual([...new Set(humans.filter(u=>u.kind==="navy").map(u=>u.home))].sort(),Object.keys(NAVIES).sort());
+  assert.ok(humans.filter(u=>u.kind==="navy").every(u=>world.seas[u.at]));
   assert.deepEqual(humans.filter(u=>u.home==="PRT"||u.home==="ESP").map(u=>u.at).sort(),["ESP0","ESP6","PRT0"]);
 });
 test("an idle opening stays quiet, and a five-district push wakes only the neighbouring country",()=>{
@@ -242,10 +278,10 @@ test("a mobilized country continues retaking land below five and stands down onc
   assert.ok(Object.values(humanOrders(w,result.state)).every(o=>o.type!=="move"));
 });
 test("an older campaign keeps its unit placements and pending orders on load",()=>{
-  const s=createCampaign(world);delete s.alerted;delete s.lanes;
+  const s=createCampaign(world);delete s.alerted;s.version=4;s.lanes={};
   s.units.extra={id:"extra",kind:"militia",home:"ESP",at:"ESP7"};s.owners.ESP7="human";
   const z=Object.values(s.units).find(isHorde),draft={[z.id]:move("PRT2")};
   const saved=restoreSave(world,JSON.stringify({state:s,draft,mageTo:"ESP1"}));
-  assert.deepEqual(saved.state.units,s.units);assert.deepEqual(saved.state.alerted,{});assert.deepEqual(saved.state.lanes,{});
+  assert.deepEqual(saved.state.units,s.units);assert.deepEqual(saved.state.alerted,{});assert.ok(!("lanes" in saved.state));assert.equal(saved.state.version,5);
   assert.deepEqual(saved.draft,draft);assert.equal(saved.mageTo,"ESP1");
 });

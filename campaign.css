@@ -157,3 +157,14 @@ html[data-mode="examples"] #campaign, html:not([data-mode="examples"]) #game { d
 .field-stack text {fill:#e8f2cf;font:800 11px/1 system-ui,sans-serif;text-anchor:middle}
 .field-stack.human rect {fill:#26303a;stroke:#acc9d4}
 .field-stack.human text {fill:#dbe8ee}
+.field-sea {fill:#1c2230;stroke:none;cursor:pointer}
+.field-sea:hover {fill:#222a3a}
+#war-map .field-sea.available {fill:#26324a}
+#war-map .field-sea.chosen,#war-map .field-sea.drag-target {fill:#2e3c58}
+.field-sea-border {fill:none;stroke:#3c4a60;stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke;pointer-events:none}
+#war-map.overview .field-sea-border {display:none}
+.field-sea-name {font:italic 12px Georgia,serif;letter-spacing:.05em;fill:#7f8ea1;text-anchor:middle;pointer-events:none}
+.asset-bridge {color:var(--zombie)}
+.asset-navy {color:var(--human)}
+.bridge-water {stroke:#7f9bb0}
+.bridge-eyes {fill:#1e2129}
