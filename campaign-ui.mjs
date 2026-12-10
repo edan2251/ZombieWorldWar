@@ -2,7 +2,7 @@ import {HUMAN,createCampaign,isHorde,isZombie,isSea,spot,crossing,occupantMap,ne
 import {restoreSave} from "./campaign-save.mjs?v=7";
 import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=8";
 
-const response=await fetch(new URL("./campaign-map.json?v=4",import.meta.url));
+const response=await fetch(new URL("./campaign-map.json?v=5",import.meta.url));
 if(!response.ok)throw Error("Map HTTP "+response.status);
 const world=await response.json(),{regions,countries,seas}=world;
 const $=id=>document.getElementById(id), key="zww.campaign.1";

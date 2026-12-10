@@ -83,46 +83,84 @@ grow(zone,j=>water[j],seeds.map((z,k)=>{
 const paint=Int16Array.from(zone);
 grow(paint,()=>true,[...zone.keys()].filter(i=>zone[i]>=0).map(i=>[i,zone[i],0]));
 
-// Zone outlines: trace cell edges into loops and drop collinear points.
+// Smooth outlines. Diagonal pinches are removed so each zone meets a grid corner in one arc; the boundary
+// between zones is split into chains at junctions, and each chain is smoothed once (edge midpoints,
+// Douglas-Peucker, Chaikin) so neighbouring zones still share exactly the same curve.
+for(let changed=true;changed;){
+  changed=false;
+  for(let r=0;r+1<H;r++)for(let c=0;c+1<W;c++){
+    const i=r*W+c,a=paint[i],b=paint[i+1],d=paint[i+W],e=paint[i+W+1];
+    if(a===e&&b!==a&&d!==a){paint[i+1]=a;changed=true;}
+    else if(b===d&&a!==b&&e!==b){paint[i]=b;changed=true;}
+  }
+}
+const vid=(c,r)=>r*(W+1)+c,vxy=v=>[v%(W+1),Math.floor(v/(W+1))];
+const zoneAt=(c,r)=>c<0||c>=W||r<0||r>=H?-2:paint[r*W+c];
+// owner.get(u+">"+v) is the zone whose outline runs u→v (cell kept on the same side throughout).
+const owner=new Map(),links=new Map();
+function boundary(u,v,z){
+  owner.set(u+">"+v,z);
+  for(const [a,b] of [[u,v],[v,u]]){const l=links.get(a)||links.set(a,new Set()).get(a);l.add(b);}
+}
+for(let r=-1;r<=H;r++)for(let c=-1;c<=W;c++){
+  const z=zoneAt(c,r);if(z===-2)continue;
+  if(zoneAt(c,r-1)!==z)boundary(vid(c,r),vid(c+1,r),z);
+  if(zoneAt(c+1,r)!==z)boundary(vid(c+1,r),vid(c+1,r+1),z);
+  if(zoneAt(c,r+1)!==z)boundary(vid(c+1,r+1),vid(c,r+1),z);
+  if(zoneAt(c-1,r)!==z)boundary(vid(c,r+1),vid(c,r),z);
+}
+const used=new Set(),chains=[],ekey=(u,v)=>u<v?u+"-"+v:v+"-"+u;
+function walk(start,first){
+  const path=[start,first];used.add(ekey(start,first));
+  while(links.get(path.at(-1)).size===2&&path.at(-1)!==start){
+    const at=path.at(-1),next=[...links.get(at)].find(n=>!used.has(ekey(at,n)));
+    if(next===undefined)break;
+    used.add(ekey(at,next));path.push(next);
+  }
+  chains.push(path);
+}
+for(const [v,l] of links)if(l.size!==2)for(const n of l)if(!used.has(ekey(v,n)))walk(v,n);
+for(const [v,l] of links)for(const n of l)if(!used.has(ekey(v,n)))walk(v,n);
+function simplify(pts,eps){
+  if(pts.length<3)return pts;
+  const [a,b]=[pts[0],pts.at(-1)],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+  let far=0,at=0;
+  for(let i=1;i<pts.length-1;i++){
+    const p=pts[i],d=len?Math.abs(dy*p[0]-dx*p[1]+b[0]*a[1]-b[1]*a[0])/len:Math.hypot(p[0]-a[0],p[1]-a[1]);
+    if(d>far){far=d;at=i;}
+  }
+  return far>eps?simplify(pts.slice(0,at+1),eps).slice(0,-1).concat(simplify(pts.slice(at),eps)):[a,b];
+}
+function smooth(vertices){
+  const xy=vertices.map(v=>{const [c,r]=vxy(v);return [X0+c*DX,Y0+r*DY];});
+  let pts=[xy[0]];
+  for(let i=1;i<xy.length;i++)pts.push([(xy[i-1][0]+xy[i][0])/2,(xy[i-1][1]+xy[i][1])/2]);
+  pts.push(xy.at(-1));
+  pts=simplify(pts,.3);
+  for(let k=0;k<2;k++){
+    const out=[pts[0]];
+    for(let i=0;i+1<pts.length;i++){const [a,b]=[pts[i],pts[i+1]];out.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}
+    out.push(pts.at(-1));pts=out;
+  }
+  return pts.map(p=>p.map(n=>+n.toFixed(2)));
+}
+const pieces=chains.map(v=>({v,pts:smooth(v),fwd:owner.get(v[0]+">"+v[1])??-2,rev:owner.get(v[1]+">"+v[0])??-2}));
+const pathOf=pts=>pts.map(p=>p.join(",")).join("L");
 function outline(k){
-  const inZ=(c,r)=>c>=0&&c<W&&r>=0&&r<H&&paint[r*W+c]===k;
-  // Each corner keeps every edge leaving it: two diagonal cells of one zone share a corner.
-  const next=new Map(),key=(x,y)=>x+","+y,edge=(c,r,to)=>{const k=key(c,r);(next.get(k)||next.set(k,[]).get(k)).push(to);};
-  for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(inZ(c,r)){
-    if(!inZ(c,r-1))edge(c,r,[c+1,r]);
-    if(!inZ(c+1,r))edge(c+1,r,[c+1,r+1]);
-    if(!inZ(c,r+1))edge(c+1,r+1,[c,r+1]);
-    if(!inZ(c-1,r))edge(c,r+1,[c,r]);
+  const starts=new Map();
+  for(const p of pieces){
+    if(p.fwd===k)starts.set(p.v[0],{from:p.v[0],to:p.v.at(-1),pts:p.pts});
+    if(p.rev===k)starts.set(p.v.at(-1),{from:p.v.at(-1),to:p.v[0],pts:[...p.pts].reverse()});
   }
   let d="";
-  while(next.size){
-    const [start]=next.keys(),loop=[];let at=start;
-    while(next.has(at)){
-      const list=next.get(at),p=list.pop();if(!list.length)next.delete(at);
-      loop.push(at.split(",").map(Number));at=key(...p);
-    }
-    const pts=loop.filter((p,i)=>{const a=loop[(i-1+loop.length)%loop.length],b=loop[(i+1)%loop.length];return (p[0]-a[0])*(b[1]-p[1])!==(p[1]-a[1])*(b[0]-p[0]);});
-    if(pts.length>=3)d+="M"+pts.map(([c,r])=>snap(X0+c*DX)+","+snap(Y0+r*DY)).join("L")+"Z";
+  while(starts.size){
+    const [first]=starts.keys();let at=first,ring=[];
+    do{const piece=starts.get(at);starts.delete(at);ring=ring.concat(ring.length?piece.pts.slice(1):piece.pts);at=piece.to;}while(at!==first&&starts.has(at));
+    d+="M"+pathOf(ring)+"Z";
   }
   return d;
 }
-// Boundaries between two zones where at least one side is open water, merged into straight runs.
-function borders(){
-  const segs=[];
-  for(let r=0;r<H;r++)for(let c=0;c<W;c++){
-    const i=r*W+c;
-    if(c+1<W){const j=i+1;if(paint[i]!==paint[j]&&(water[i]||water[j])&&zone[i]>=0&&zone[j]>=0)segs.push(["v",c+1,r]);}
-    if(r+1<H){const j=i+W;if(paint[i]!==paint[j]&&(water[i]||water[j])&&zone[i]>=0&&zone[j]>=0)segs.push(["h",c,r+1]);}
-  }
-  const runs=[],seen=new Set(segs.map(s=>s.join()));
-  for(const [t,c,r] of segs){
-    if(t==="v"&&seen.has(["v",c,r-1].join()))continue;
-    if(t==="h"&&seen.has(["h",c-1,r].join()))continue;
-    let n=1;while(seen.has((t==="v"?["v",c,r+n]:["h",c+n,r]).join()))n++;
-    runs.push(t==="v"?"M"+snap(X0+c*DX)+","+snap(Y0+r*DY)+"V"+snap(Y0+(r+n)*DY):"M"+snap(X0+c*DX)+","+snap(Y0+r*DY)+"H"+snap(X0+(c+n)*DX));
-  }
-  return runs.join("");
-}
+const borders=()=>pieces.filter(p=>p.fwd>=0&&p.rev>=0).map(p=>"M"+pathOf(p.pts)).join("");
 
 // Sea-to-sea adjacency from touching water cells, plus the hand-listed straits.
 const touch=new Map();

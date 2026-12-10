@@ -24,7 +24,7 @@
       example.inert = false;
       example.setAttribute("aria-busy","false");
     } else {
-      try { await import("./campaign-ui.mjs?v=10"); }
+      try { await import("./campaign-ui.mjs?v=11"); }
       catch (error) { document.getElementById("field-note").textContent="지도를 불러오지 못했습니다. 새로 고침해 주세요."; console.error(error); }
     }
   </script>
