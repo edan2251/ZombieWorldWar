@@ -2,10 +2,10 @@
 export function restoreSave(world, text) {
   try {
     const saved=JSON.parse(text||"null"),s=saved?.state;
-    if (!s || ![1,2,3].includes(s.version) || !world.regions[s.mage] || !Number.isInteger(s.turn) || s.turn<1) return null;
+    if (!s || ![1,2,3,4].includes(s.version) || !world.regions[s.mage] || !Number.isInteger(s.turn) || s.turn<1) return null;
     if (!s.units || !s.owners || !s.graves || !s.intel || !s.conquered || !Array.isArray(s.history)) return null;
     if (Object.keys(s.owners).length!==Object.keys(world.regions).length || Object.keys(s.owners).some(id=>!world.regions[id])) return null;
-    // Units of one side may stack; the two sides never share a district.
+    // Version 3 let units of one side stack; the two sides never shared a district.
     const sides=new Map();
     for (const [id,u] of Object.entries(s.units)) {
       const origin=u.kind==="horde" ? world.regions[u.home] || (u.home.startsWith("fallen:") && world.countries[u.home.slice(7)]) : world.countries[u.home];
@@ -24,6 +24,20 @@ export function restoreSave(world, text) {
       s.graves=Object.fromEntries(Object.entries(s.graves).filter(([,grave])=>!grave?.awakened).map(([at])=>[at,{}]));
       s.version=3;
     }
+    if (s.version===3) {
+      // One unit per district again: spread extra stacked units to empty friendly neighbours, else drop them.
+      const taken=new Set();
+      for (const u of Object.values(s.units)) {
+        if (!taken.has(u.at)) {taken.add(u.at);continue;}
+        const horde=u.kind==="horde",friendly=n=>horde?s.owners[n]!=="human":s.owners[n]!==null&&s.owners[n]==="human"||!s.owners[n];
+        const to=world.regions[u.at].land.find(n=>!taken.has(n)&&friendly(n));
+        if (to) {u.at=to;taken.add(to);if(horde&&(!s.owners[to]||s.owners[to]==="human"))s.owners[to]=u.home;}
+        else delete s.units[u.id];
+      }
+      s.version=4;
+    }
+    if (new Set(Object.values(s.units).map(u=>u.at)).size!==Object.keys(s.units).length) return null;
+    s.lanes??={};
     s.ports??={};
     s.fallen??={};
     s.alerted??={};

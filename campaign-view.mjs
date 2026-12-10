@@ -1,4 +1,4 @@
-import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach} from "./campaign-rules.mjs?v=6";
+import {HUMAN,isHorde,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,laneOpen} from "./campaign-rules.mjs?v=7";
 
 const ns="http://www.w3.org/2000/svg";
 function svg(parent,tag,attributes={},text="") {
@@ -75,8 +75,8 @@ export class CampaignView {
     c.y=clamp(c.y+(from[1]-this.height*.47)/old-(to[1]-this.height*.47)/next,-106,72);c.k=next;
     if(!this.pending)this.pending=requestAnimationFrame(()=>{this.pending=0;this.draw();});
   }
-  setBoard(s,ours,humans,selection,mageTo,draft){
-    this.draft=draft;this.state=s;this.ours=ours;this.humans=humans;this.selection=selection;this.mageTo=mageTo;
+  setBoard(s,ours,humans,selection,mageTo,draft,forecast=null){
+    this.draft=draft;this.forecast=forecast;this.state=s;this.ours=ours;this.humans=humans;this.selection=selection;this.mageTo=mageTo;
     if(!this.width)this.resize();else this.draw();
   }
   terrain(){
@@ -127,16 +127,21 @@ export class CampaignView {
     if(this.anim){
       const team=id=>isHorde(this.anim.before.units[id])?"zombie":"human";
       for(const m of this.anim.combat.moves)if(m.to)this.route(m.from,m.to,m.type==="retreat"?"retreat":team(m.id),m.type);
-      for(const m of this.anim.combat.moves)if(m.toward)this.route(m.from,m.toward,team(m.id),"blocked");
+      for(const b of this.anim.combat.bounced||[])this.route(b.from,b.to,team(b.id),"blocked");
       return;
     }
-    const all={...this.humans,...this.ours};
+    const all={...this.humans,...this.ours},cuts=new Set(this.forecast?.cuts||[]);
+    // Human arrows are shown wherever they touch zombie land or a fight the forecast expects.
+    const fights=new Set((this.forecast?.battles||[]).map(b=>b.at));
     for(const [id,o] of Object.entries(all)){
-      const u=s.units[id];if(!u||o.type==="hold"||(!isHorde(u)&&this.camera.k<12))continue;
+      const u=s.units[id];if(!u||o.type==="hold"||this.camera.k<7)continue;
       const inspected=this.selection?.type==="tile"&&[u.at,o.to].includes(this.selection.id);
-      if(this.camera.k<7)continue;
-      if(!isHorde(u)&&!inspected&&!zombieHeld(s,o.to))continue;
-      this.route(u.at,o.to,isHorde(u)?"zombie":"human",o.type==="support"?"help":"move",o.auto);
+      if(!isHorde(u)&&!inspected&&!zombieHeld(s,o.to)&&!fights.has(o.to))continue;
+      this.route(u.at,o.to,isHorde(u)?"zombie":"human",cuts.has(id)?"blocked":o.type==="support"?"help":"move",o.auto);
+    }
+    if(this.camera.k>=7)for(const [at,r] of Object.entries(this.world.regions))for(const n of r.sea)if(at<n&&laneOpen(s,at,n)){
+      const a=r.at,b=this.world.regions[n].at;if(Math.abs(a[0]-b[0])>180)continue;
+      svg(this.passages,"path",{d:"M"+this.point(a).join(" ")+"L"+this.point(b).join(" "),class:"field-passage lane"});
     }
     if(this.mageTo)this.route(s.mage,this.mageTo,"mage","move");
     const sel=this.selection,at=sel?.type==="mage"?s.mage:sel?.type==="unit"?s.units[sel.id]?.at:sel?.id;
@@ -144,7 +149,7 @@ export class CampaignView {
     for(const n of this.world.regions[at].sea){
       const a=this.world.regions[at].at,b=this.world.regions[n].at;
       if(Math.abs(a[0]-b[0])>180)continue;
-      svg(this.passages,"path",{d:"M"+this.point(a).join(" ")+"L"+this.point(b).join(" "),class:"field-passage"+(s.mage===at?" open":"")});
+      svg(this.passages,"path",{d:"M"+this.point(a).join(" ")+"L"+this.point(b).join(" "),class:"field-passage"+(s.mage===at||laneOpen(s,at,n)?" open":"")});
     }
   }
   drawPlaces(){
@@ -186,21 +191,20 @@ export class CampaignView {
     }
     for(const [x,y,name] of oceans){const p=this.point([x,-y*1.28]);if(this.visible(p)&&k>=5&&(k<24?name.includes("Ocean"):!name.includes("Ocean")))svg(this.names,"text",{x:p[0],y:p[1],class:"field-ocean"},name);}
   }
-  // Zombie strength each order adds up to, shown wherever arrows converge or meet a human district.
+  // Forecast: every fight a horde is in, with both strengths and whether the district changes hands.
   drawTotals(){
-    if(this.anim||this.camera.k<7)return;
-    const s=this.state,occupied=occupantMap(s),total={},aimed=new Set();
-    for(const [id,o] of Object.entries(this.ours||{})){
-      const u=s.units[id];if(!u)continue;
-      const at=o.type==="hold"?u.at:o.to;total[at]=(total[at]||0)+1;if(o.type!=="hold")aimed.add(at);
-    }
-    for(const at of aimed){
-      const enemy=s.owners[at]===HUMAN||(occupied[at]&&!isHorde(occupied[at]));
-      if(total[at]<2&&!enemy)continue;
-      const [x,y]=this.point(this.world.regions[at].at);if(!this.visible([x,y]))continue;
-      const g=svg(this.pawns,"g",{class:"field-total"+(enemy?" attack":""),transform:"translate("+x+" "+(y-(this.camera.k<17?24:38))+")","aria-hidden":"true"});
-      svg(g,"rect",{x:-13,y:-10,width:26,height:20,rx:2});
-      svg(g,"text",{x:0,y:5},String(total[at]));
+    if(this.anim||this.camera.k<7||!this.forecast)return;
+    const s=this.state,occupied=occupantMap(s);
+    for(const b of this.forecast.battles){
+      const attacker=s.units[b.attacker],holder=occupied[b.at],zombieAttack=isHorde(attacker);
+      if(!zombieAttack&&!isHorde(holder))continue;
+      const [x,y]=this.point(this.world.regions[b.at].at);if(!this.visible([x,y]))continue;
+      const good=zombieAttack?Boolean(b.winner):!b.winner;
+      const text=zombieAttack?b.attack+" : "+b.defense+(b.winner?" 점령":" 막힘"):"수비 "+b.defense+" : "+b.attack+(b.winner?" 함락":" 버팀");
+      const g=svg(this.pawns,"g",{class:"field-total "+(good?"win":"lose"),transform:"translate("+x+" "+(y-(this.camera.k<17?24:38))+")","aria-hidden":"true"});
+      const w=text.length*7.4+14;
+      svg(g,"rect",{x:-w/2,y:-10,width:w,height:20,rx:2});
+      svg(g,"text",{x:0,y:5},text);
     }
   }
   town(node,owner){node.classList.toggle("human",owner===HUMAN);node.classList.toggle("undead",Boolean(owner)&&owner!==HUMAN);}
@@ -256,7 +260,7 @@ export class CampaignView {
         const n=list.length;
         list.sort((a,b)=>Number(Boolean(this.draft?.[b.id]))-Number(Boolean(this.draft?.[a.id]))||b.id.localeCompare(a.id,"en",{numeric:true}));
         list.forEach((u,i)=>{const d=Math.min(n-1-i,4);
-          make(u.id,u.at,pawnMark(u),isHorde(u)?"zombie":"human",this.world.regions[u.at].name+" "+pawnName(u)+(n>1?" "+n+"개 중":""),[-d*5,-d*4],i===n-1?n:1);});
+          make(u.id,u.at,pawnMark(u),isHorde(u)?"zombie":"human",this.world.regions[u.at].name+" "+pawnName(u),[-d*5,-d*4]);});
       }
     }
     make("mage",s.mage,"mage","mage","주술사 · "+this.world.regions[s.mage].name,this.camera.k<7?[8,-13]:occupied[s.mage]?[this.small?22:27,-18]:[0,0]);
@@ -332,7 +336,7 @@ export class CampaignView {
     const a=this.point(this.world.regions[from].at),label=target&&this.command.target(drag.kind,drag.id,target);
     let b=p;
     if(label&&target!==from){b=this.point(this.world.regions[target].at);this.paths[target]?.classList.add("drag-target");}
-    const side=drag.kind==="mage"?"mage":"zombie",kind="move";
+    const side=drag.kind==="mage"?"mage":"zombie",kind=label?.startsWith("지원")?"help":"move";
     if(Math.hypot(b[0]-a[0],b[1]-a[1])>=7)this.arrow(a,b,side,kind,!label,this.preview);
     const tag=svg(this.preview,"g",{class:"drag-label"+(label?"":" invalid"),transform:"translate("+p[0]+" "+(p[1]-30)+")"});
     const text=label||(target?"갈 수 없음":"취소");

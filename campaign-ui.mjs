@@ -1,6 +1,6 @@
-import {HUMAN,createCampaign,isHorde,occupantMap,stackMap,neighbours,sourceStyle,zombieHeld,validOrder,zombieOrders,humanOrders,humanFronts,COUNTERATTACK_AT,resolveTurn,mageReach} from "./campaign-rules.mjs?v=6";
-import {restoreSave} from "./campaign-save.mjs?v=5";
-import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=5";
+import {HUMAN,createCampaign,isHorde,occupantMap,neighbours,sourceStyle,zombieHeld,validOrder,zombieOrders,humanOrders,humanFronts,COUNTERATTACK_AT,resolveTurn,mageReach,adjudicate,BREED_EVERY,infectedSeats} from "./campaign-rules.mjs?v=7";
+import {restoreSave} from "./campaign-save.mjs?v=6";
+import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=7";
 
 const response=await fetch(new URL("./campaign-map.json?v=2",import.meta.url));
 if(!response.ok)throw Error("Map HTTP "+response.status);
@@ -14,26 +14,35 @@ const loaded=load();
 let state=loaded?.state||createCampaign(world),draft=loaded?.draft||{},mageTo=loaded?.mageTo||null;
 let selection=null,panel=null,tab="forces",locked=false,saveFailed=false;
 const restartDialog=$("restart-dialog");
-let ours={},humans={},occupied={},stacks={},fronts={},reach=new Set(),dragged=null;
+let ours={},humans={},occupied={},fronts={},forecast=null,reach=new Set();
+// Human orders read only the turn-start board, so adjudicating them against our draft forecasts the turn exactly.
+function refresh(){ours=zombieOrders(world,state,draft);forecast=state.ending?null:adjudicate(world,state,{...humans,...ours});}
 function plan(){
-  occupied=occupantMap(state);stacks=stackMap(state);fronts=humanFronts(world,state);humans=humanOrders(world,state,fronts);
+  occupied=occupantMap(state);fronts=humanFronts(world,state);humans=humanOrders(world,state,fronts);
   for(const [id,order] of Object.entries(draft))if(!isHorde(state.units[id])||!validOrder(world,state,state.units[id],order))delete draft[id];
   reach=mageReach(world,state);
   if(mageTo&&!reach.has(mageTo))mageTo=null;
-  ours=zombieOrders(world,state,draft);
+  refresh();
 }
 plan();
-// Dropping a piece on its own district holds; on a neighbouring one it moves (joining any hordes there).
+const aim=u=>{const o=ours[u.id];return o?.type==="move"?o.to:u.at;};
+// Drop on its own district: hold. On a district another horde is attacking: support that attack.
+// On a neighbouring horde that stays: support its defence. Anywhere else next door: move or attack.
 function commandFor(u,at){
-  const order=at===u.at?{type:"hold"}:{type:"move",to:at};
-  return validOrder(world,state,u,order)?order:null;
+  if(at===u.at)return {type:"hold"};
+  const leader=Object.keys(draft).map(id=>state.units[id]).find(v=>v&&v.id!==u.id&&draft[v.id].type==="move"&&draft[v.id].to===at);
+  const ally=occupied[at],options=[];
+  if(leader)options.push({type:"support",unit:leader.id,to:at});
+  if(isHorde(ally)&&ally.id!==u.id&&aim(ally)===at)options.push({type:"support",unit:ally.id,to:at});
+  options.push({type:"move",to:at});
+  return options.find(o=>validOrder(world,state,u,o))||null;
 }
-const commandName=order=>order.type==="hold"?"수비":isHorde(occupied[order.to])?"합류":zombieHeld(state,order.to)?"이동":"공격";
-const hordesAt=at=>(stacks[at]||[]).filter(isHorde);
-// A stack sends one horde per drag: an unordered one first, otherwise the one ordered longest ago.
-function nextFromStack(at){
-  const list=hordesAt(at),order=Object.keys(draft);
-  return list.find(u=>!draft[u.id])||list.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))[0];
+const commandName=order=>order.type==="hold"?"수비":order.type==="support"?(state.units[order.unit]?.at===order.to?"지원 수비":"지원 공격")
+  :isHorde(occupied[order.to])?"교대 이동":zombieHeld(state,order.to)?"이동":"공격";
+const turnsToBreed=()=>BREED_EVERY-((state.turn-1)%BREED_EVERY);
+function breedLine(){
+  const seats=infectedSeats(world,state),n=turnsToBreed();
+  return "감염 거점 "+seats.length+"곳 · "+(n===1?"이번 턴 끝에 번식":n+"턴 뒤 번식");
 }
 function moveMage(at){
   if(at!==state.mage&&!reach.has(at)){note("주술사는 이어진 좀비 땅을 지나 그 너머 한 구역까지 이동합니다.");return;}
@@ -44,27 +53,19 @@ const command={
   can:(kind,id)=>!locked&&!state.ending&&(kind==="mage"||isHorde(state.units[id])),
   target(kind,id,at){
     if(kind==="mage")return at===state.mage?"대기":reach.has(at)?(occupied[at]&&!isHorde(occupied[at])?"이동 · 체포 위험":"이동"):null;
-    const u=dragged||state.units[id];
-    if(at===u.at)return hordesAt(at).some(v=>draft[v.id]&&draft[v.id].type!=="hold")?"명령 하나 취소":"수비";
-    const order=commandFor(u,at);if(!order)return null;
-    const n=hordesAt(u.at).length;return commandName(order)+(n>1?" · "+n+"무리 중 1":"");
+    const u=state.units[id];
+    if(at===u.at)return "수비";
+    const order=commandFor(u,at);return order?commandName(order):null;
   },
   start(kind,id){
-    dragged=kind==="mage"?null:nextFromStack(state.units[id].at);
-    selection=kind==="mage"?{type:"mage",id:state.mage}:{type:"unit",id:dragged.id};panel=null;render();
+    selection=kind==="mage"?{type:"mage",id:state.mage}:{type:"unit",id};panel=null;render();
   },
   finish(kind,id,at){
     if(kind==="mage"){moveMage(at);return;}
-    const u=dragged||state.units[id];dragged=null;
-    if(at===u.at){
-      // Dropping back on the stack withdraws its most recent outgoing order.
-      const order=Object.keys(draft),last=hordesAt(at).filter(v=>draft[v.id]&&draft[v.id].type!=="hold").sort((a,b)=>order.indexOf(b.id)-order.indexOf(a.id))[0];
-      assign(last||u,last?null:{type:"hold"});return;
-    }
-    const order=commandFor(u,at);
-    if(order)assign(u,order);else{note("이웃한 구역으로만 화살표를 그릴 수 있습니다. 바다는 주술사가 있는 구역에서만 건넙니다.");selection=null;render();}
+    const u=state.units[id],order=commandFor(u,at);
+    if(order)assign(u,order);else{note("이웃한 구역으로만 화살표를 그릴 수 있습니다. 바다는 주술사가 있는 구역이나 교두보 항로로만 건넙니다.");selection=null;render();}
   },
-  cancel(){dragged=null;selection=null;render();}
+  cancel(){selection=null;render();}
 };
 const view=new CampaignView(world,pick,command);
 function save(){
@@ -96,19 +97,29 @@ function menu(which=tab){selection=null;panel="menu";tab=which;render();}
 function orderText(unit,order) {
   if(!order||order.type==="hold")return order?.auto?"수비 (기본)":"수비";
   if(order.type==="move"){
-    const verb=({pursue:"단서 수색",retake:"탈환",march:"전선 이동",assist:"협공",reinforce:"거점 증원"})[order.intent]
+    const verb=({pursue:"단서 수색",retake:"탈환",march:"전선 이동",advance:"공격"})[order.intent]
       ||(isHorde(unit)?commandName(order):"공격");
     return verb+" → "+title(order.to);
+  }
+  if(order.type==="support"){
+    const ally=state.units[order.unit],kind=isHorde(unit)?commandName(order):ally?.at===order.to?"지원 수비":"지원 공격";
+    return kind+" → "+title(order.to)+(forecast?.cuts.includes(unit.id)?" · 끊김":"");
   }
   return "대기";
 }
 function assign(u,order){
   if(locked||state.ending)return;
   if(order&&!validOrder(world,state,u,order)){note("이 구역에는 그 명령을 내릴 수 없습니다.");return;}
-  // Re-issuing moves the order to the end, so the earliest arrow into a district is the one that enters it.
   delete draft[u.id];if(order)draft[u.id]=order;
-  ours=zombieOrders(world,state,draft);save();
-  note(title(u.at)+" · "+orderText(u,ours[u.id])+"  |  무리 명령 "+Object.keys(draft).length+"/"+Object.keys(ours).length);
+  // Supports follow the order they back: once that order points elsewhere they are withdrawn.
+  let dropped=0;
+  for(const [id,o] of Object.entries(draft))if(o.type==="support"&&o.unit===u.id){
+    const now=order?.type==="move"?order.to:u.at;if(now!==o.to){delete draft[id];dropped++;}
+  }
+  refresh();save();
+  const fight=forecast.battles.find(b=>b.at===(order?.type==="move"||order?.type==="support"?order.to:u.at));
+  const odds=fight&&(isHorde(state.units[fight.attacker])?" · 예상 "+fight.attack+" : "+fight.defense+(fight.winner?" 점령":" 막힘"):" · 예상 수비 "+fight.defense+" : "+fight.attack+(fight.winner?" 함락":" 버팀"));
+  note(title(u.at)+" · "+orderText(u,ours[u.id])+(odds||"")+(dropped?" · 지원 "+dropped+"개 해제":"")+"  |  무리 명령 "+Object.keys(draft).length+"/"+Object.keys(ours).length);
   selection=null;panel=null;render();
 }
 function pick(type,id){
@@ -147,10 +158,13 @@ function eventText(e){
     case "conquered":return countries[e.country].name+" 정복";
     case "liberated":return countries[e.country].name+" · 인간이 대표 거점을 탈환";
     case "disband":return place+" · "+pawnName({kind:e.kind})+" 해산";
-    case "advance":return place+" 점령 · "+e.attack+" 대 "+e.defense+(e.survivors!=null?" · "+e.survivors+" 생존":"");
-    case "blocked":return place+" 공격 실패 · "+e.attack+" 대 "+e.defense+(e.survivors===0?" · 양측 전멸":e.survivors!=null?" · 수비 "+e.survivors+" 생존":"");
-    case "clash":return place+" 경계 충돌 · "+e.attack+" 대 "+e.defense;
-    case "casualties":return "전사 · 좀비 "+e.hordes+" · 인간 "+e.humans;
+    case "advance":return place+" 함락 · "+e.attack+" 대 "+e.defense;
+    case "blocked":return place+" 공격 막힘 · "+e.attack+" 대 "+e.defense;
+    case "breed":return place+" 감염 거점에서 무리 번식";
+    case "breed-blocked":return place+" · 거점이 차 있어 번식하지 못했습니다.";
+    case "space":return place+" · 묘지 위에 무리가 서 있어 깨어나지 못했습니다.";
+    case "beachhead":return title(e.from)+" → "+place+" 교두보 · 항로 개방";
+    case "lane-lost":return place+" 교두보 상실 · 항로 폐쇄";
     case "retreat":return title(e.from)+" → "+place+" 퇴각";
     case "spread":return place+" 점령";
     case "alert":return countries[e.country].name+" · 반격 개시";
@@ -173,19 +187,17 @@ function renderInfo(){
     if(!state.ending)button(actions,mageTo?"이동 취소":"이곳에 대기",()=>pick("tile",at));
   }else if(u){
     line(r.name+" · "+orderText(u,ours[u.id]),"field-order-name");
-    const mates=hordesAt(at);
-    if(mates.length>1){
-      const list=el(p,"details","field-options");el(list,"summary","","이 구역 무리 "+mates.length);
-      for(const v of mates){const b=button(list,title(v.home)+" 무리"+(v.id===u.id?" · 선택됨":""),()=>select("unit",v.id),"field-row");el(b,"small","",(draft[v.id]?"✓ ":"")+orderText(v,ours[v.id]));}
-    }
     actions=el(p,"div","field-actions");
     if(!state.ending){
       button(actions,"수비",()=>assign(u,{type:"hold"}));
       if(draft[u.id])button(actions,"명령 취소",()=>assign(u,null));
     }
   }else{
-    const owner=state.owners[at],here=stacks[at]||[];
-    line((owner===HUMAN?"인간 점령":owner?title(owner)+" 세력":"미점령지")+(v?" · "+(isHorde(v)?"좀비 무리 "+here.length:countries[v.home].name+" "+pawnName(v)+(here.length>1?" 외 "+(here.length-1):"")):" · 주둔 없음"));
+    const owner=state.owners[at];
+    line((owner===HUMAN?"인간 점령":owner?title(owner)+" 세력":"미점령지")+(v?" · "+(isHorde(v)?"좀비 무리":countries[v.home].name+" "+pawnName(v)):" · 주둔 없음"));
+    const fight=forecast?.battles.find(b=>b.at===at);
+    if(fight)line("이번 턴 예상 · 공격 "+fight.attack+" : 수비 "+fight.defense+" · "+(fight.winner?"함락":"막힘"),"field-order-name");
+    if(countries[r.country].seat===at&&zombieHeld(state,at))line("감염 거점 · "+BREED_EVERY+"턴마다 비어 있으면 무리 하나가 번식합니다.");
     if(v&&!isHorde(v)){
       const front=fronts[v.home];
       line(front?.active?"인간 대응 · 반격 중":"인간 대응 · 거점 방어 ("+(front?.tiles.length||0)+"/"+COUNTERATTACK_AT+"구역)");
@@ -205,7 +217,7 @@ function renderInfo(){
     for(const id of neighbours(world,state,at)){
       const order=commandFor(u,id);if(!order)continue;
       const b=button(opts,title(id),()=>assign(u,order),"field-row");
-      el(b,"small","",commandName(order)+(r.sea.includes(id)?" · 항로":occupied[id]&&!isHorde(occupied[id])?" · 인간 "+(stacks[id]||[]).length:state.graves[id]?" · 묘지":""));
+      el(b,"small","",commandName(order)+(r.sea.includes(id)?" · 항로":occupied[id]&&!isHorde(occupied[id])?" · 인간 "+pawnName(occupied[id]):state.graves[id]?" · 묘지":""));
     }
   }else{
     // Dormant graves first: they are where the mage is usually headed.
@@ -221,6 +233,7 @@ function renderMenu(){
   for(const b of $("field-panel").querySelectorAll("[data-pane]"))b.setAttribute("aria-pressed",b.dataset.pane===tab);
   const p=$("field-content");p.replaceChildren();
   if(tab==="forces"){
+    el(p,"p","field-order-name",breedLine());
     const mage=button(p,"주술사",()=>select("mage",state.mage,true),"field-row");glyph(mage,"mark-mage","asset-mage");el(mage,"small","",title(state.mage));
     for(const u of Object.values(state.units).filter(isHorde)){
       const b=button(p,title(u.home)+" 무리",()=>select("unit",u.id,true),"field-row");glyph(b,"mark-"+pawnMark(u),"asset-"+sourceStyle(u.home));
@@ -236,13 +249,14 @@ function renderMenu(){
       for(const e of h.events)button(p,eventText(e),()=>{if(e.at)select("tile",e.at,true);},"field-log-line");
     }
   }else{
-    details(p,"한 턴의 행동","주술사는 이어진 좀비 땅을 거쳐 그 너머 한 구역까지 어디든 이동하거나 머무릅니다. 같은 턴에 모든 좀비 무리에 각각 명령 한 개를 내릴 수 있습니다. 말을 끌어 화살표를 그리거나, 말을 누른 뒤 땅을 누릅니다. 체크 표시는 직접 지정한 명령이며 명령하지 않은 무리는 자기 땅을 수비합니다.");
-    details(p,"묘지","주술사가 잠든 묘지에서 이동하지 않고 한 턴을 보내면 무리 하나가 깨어나고 그 묘지는 사라집니다. 묘지는 한 번만 쓰며 증원은 없습니다. 포르투 묘지는 첫 무리를 이미 냈습니다.");
-    details(p,"바다","턴을 시작할 때 주술사와 같은 구역에 있는 무리만 그 구역의 항로를 건너 공격·이동할 수 있습니다. 주술사가 배를 이끕니다. 주술사가 서 있는 구역의 항로는 밝게 표시됩니다.");
-    details(p,"인간 세력 전환","한 나라의 정규군·자경단·수색대가 모두 죽으면 그 나라 이름의 좀비 무리 한 개가 편입됩니다. 마지막 전투와 이어진 좀비 땅에 바로 합류하고, 이어진 땅이 없으면 생길 때까지 기다립니다. 한 나라는 한 번만 전환됩니다.");
-    details(p,"공격·수비·겹치기","말을 적 땅이나 빈 땅으로 끌면 공격, 우리 땅으로 끌면 이동해 그곳 무리와 겹칩니다. 자기 땅에 놓거나 명령하지 않은 무리는 수비합니다. 겹친 더미는 한 번 끌 때 한 무리씩 나가며, 더미 위로 다시 끌어 놓으면 마지막 명령 하나를 취소합니다.");
-    details(p,"판정","무리 하나는 화살표가 가리키는 곳(수비면 자기 땅)에서 1로 싸웁니다. 구역마다 양측 수를 빼서 적은 쪽은 모두 죽고 많은 쪽은 진 쪽 수만큼 잃습니다. 2 대 1이면 하나가 남습니다. 동점이면 수비가 하나 남아 땅을 지킵니다. 퇴각은 없습니다. 같은 경계를 서로 마주 넘는 부대는 경계에서 먼저 싸웁니다. 이긴 쪽 손실은 나중에 명령한 무리부터 나옵니다.");
-    details(p,"인간 세력","처음에는 거점을 지키고 거점 옆 부대가 거점으로 들어가 함께 지킵니다. 자국과 바로 육로로 접한 땅까지 합쳐 좀비 점령지가 "+COUNTERATTACK_AT+"곳에 이르거나 자국 대표 거점이 함락되면 다음 턴부터 반격합니다. 주변 점령지를 모두 되찾으면 경계를 풉니다. 정규군은 탈환에 나서고, 자경단은 움직이지 않고 자리를 지키며, 수색대는 최근 3턴의 단서를 좇습니다.");
+    details(p,"한 턴의 행동","주술사는 이어진 좀비 땅을 거쳐 그 너머 한 구역까지 어디든 이동하거나 머무릅니다. 같은 턴에 모든 좀비 무리에 각각 명령 한 개를 내립니다. 말을 끌어 화살표를 그리거나, 말을 누른 뒤 땅을 누릅니다. 명령하지 않은 무리는 자기 땅을 수비합니다. 숫자 표시는 이번 턴의 예상 결과입니다.");
+    details(p,"공격·수비·지원","한 구역에는 무리 하나만 섭니다. 말을 이웃 땅으로 끌면 이동·공격입니다. 다른 무리가 공격하는 땅으로 끌면 그 공격을 지원하고, 제자리를 지키는 이웃 무리 위로 끌면 그 수비를 지원합니다. 지원하는 무리는 움직이지 않습니다.");
+    details(p,"판정","모든 명령은 동시에 처리됩니다. 무리 하나의 힘은 1이고 지원 하나마다 1이 더해집니다. 공격이 수비보다 크면 땅을 빼앗고, 같거나 작으면 막힙니다. 같은 곳에 들어가려는 힘이 같으면 모두 멈춥니다. 지원하는 부대가 다른 곳에서 공격받으면 지원이 끊깁니다. 지원받는 공격의 목표에서 오는 공격은 지원을 끊지 못합니다. 밀려난 부대는 빈 이웃 땅으로 퇴각하고, 갈 곳이 없으면 해산합니다.");
+    details(p,"감염 거점과 번식","좀비가 차지한 나라의 대표 거점은 감염 거점입니다. "+BREED_EVERY+"턴마다 턴이 끝날 때, 비어 있는 감염 거점마다 무리 하나가 새로 일어납니다. 거점을 지키는 무리가 서 있으면 그 거점은 번식하지 못합니다. 땅을 넓힐수록 무리가 늘어납니다.");
+    details(p,"묘지","주술사가 잠든 묘지에서 이동하지 않고 한 턴을 보내면 무리 하나가 깨어나고 그 묘지는 사라집니다. 묘지 위에 무리가 서 있으면 깨어나지 못합니다. 포르투 묘지는 첫 무리를 이미 냈습니다.");
+    details(p,"바다와 교두보","턴을 시작할 때 주술사와 같은 구역에 있는 무리는 그 구역의 항로를 건널 수 있습니다. 무리가 바다 건너 땅에 상륙하면 그 항로는 교두보가 되어, 상륙한 땅을 좀비가 지키는 동안 주술사 없이도 열려 있습니다. 인간은 바다를 건너지 않습니다.");
+    details(p,"인간 세력 전환","한 나라의 정규군·자경단·수색대가 모두 해산하면 그 나라 이름의 좀비 무리 한 개가 편입됩니다. 마지막 전투와 이어진 빈 좀비 땅에 합류하고, 자리가 없으면 생길 때까지 기다립니다. 한 나라는 한 번만 전환됩니다.");
+    details(p,"인간 세력","처음에는 거점을 지키고, 위협받는 거점을 이웃 부대가 지원합니다. 자국과 바로 육로로 접한 땅까지 합쳐 좀비 점령지가 "+COUNTERATTACK_AT+"곳에 이르거나 자국 대표 거점이 함락되면 다음 턴부터 지원을 모아 반격합니다. 인간의 다음 명령은 지도에 화살표로 미리 보입니다. 정규군은 탈환에 나서고, 자경단은 움직이지 않고 지원하며, 수색대는 최근 3턴의 단서를 좇습니다.");
     details(p,"승리와 패배","대표 거점을 확보하고 그 나라 정규군이 모두 해산하면 국가를 정복합니다. 인간이 거점을 되찾으면 다시 탈환됩니다. 지도에 있는 국가·지역을 동시에 정복하면 승리합니다. 턴 판정 뒤 주술사가 인간과 같은 구역에 홀로 남으면 체포됩니다.");
     const a=el(p,"a","field-link","이베리아 판정 예시 ↗");a.href="?mode=examples";
   }
@@ -261,7 +275,7 @@ function render(){
   $("end-turn").querySelector("span").textContent=state.ending?"다시하기":"턴 종료";
   $("end-turn").querySelector("use").setAttribute("href",state.ending?"#i-restart":"#i-next");
   if(panel==="info"&&selection)renderInfo();if(panel==="menu")renderMenu();
-  view.setBoard(state,ours,humans,selection,mageTo,draft);
+  view.setBoard(state,ours,humans,selection,mageTo,draft,forecast);
 }
 function endTurn(){
   if(locked)return;
@@ -269,15 +283,16 @@ function endTurn(){
   const before=state,result=resolveTurn(world,before,draft,mageTo);
   state=result.state;draft={};mageTo=null;selection=null;panel=null;locked=true;
   plan();save();
-  const ranking=["caught","won","converted","muster","liberated","conquered","alert","awake","advance","blocked","clash","spread","mage","quiet"];
+  const ranking=["caught","won","converted","muster","liberated","conquered","alert","breed","awake","beachhead","advance","blocked","lane-lost","retreat","spread","mage","breed-blocked","quiet"];
   const primary=ranking.map(t=>result.events.find(e=>e.type===t)).find(Boolean)||result.events[0];
-  const losses=result.events.find(e=>e.type==="casualties");
+  const bred=result.events.filter(e=>e.type==="breed").length;
   let report=eventText(primary);
   if(primary.type==="alert"){
     const names=result.events.filter(e=>e.type==="alert").map(e=>countries[e.country].name);
     report=names.slice(0,2).join("·")+(names.length>2?" 외 "+(names.length-2)+"개국":"")+" 반격 개시";
   }
-  note(report+(losses?" · 전사 좀비 "+losses.hordes+" · 인간 "+losses.humans:"")+(saveFailed?" · 이 브라우저에서 저장할 수 없습니다.":""));
+  if(primary.type==="breed")report="감염 거점 "+bred+"곳에서 무리 번식";
+  note(report+" · "+breedLine()+(saveFailed?" · 이 브라우저에서 저장할 수 없습니다.":""));
   render();view.animate(before,result,()=>{locked=false;if(state.ending){panel="menu";tab="log";}render();});
 }
 function restart(){
@@ -312,4 +327,4 @@ window.addEventListener("storage",e=>{
   locked=false;plan();render();note("다른 창에서 저장한 전역을 이어갑니다.");
 });
 render();if(loaded)view.focus(state.mage);
-note(state.ending?(state.ending==="won"?"세계 정복":"주술사 체포"):loaded?"전역을 이어갑니다.":"무리를 끌어 이웃 땅에 화살표를 그리세요. 주술사도 끌어서 옮깁니다.");
+note(state.ending?(state.ending==="won"?"세계 정복":"주술사 체포"):loaded?"전역을 이어갑니다.":"무리를 끌어 이웃 땅에 화살표를 그리세요. 공격하는 땅으로 다른 무리를 끌면 지원합니다.");
