@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#191c26">
   <meta name="description" content="세계지도를 여행하며 묘지를 깨우고 인간 세력과 맞서는 턴제 전략 게임">
-  <title>세계 전선 · 좀비세계정복</title>
+  <title>좀비세계정복 - 1939</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23191c26' d='M0 0h32v32H0z'/%3E%3Cpath d='m16 3 10 6v16l-10 4-10-4V9zM16 9v13m-5-9 5 5 5-5' fill='none' stroke='%23ebd8b8' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./atlas.css?v=8fa74a53">
-  <link rel="stylesheet" href="./campaign.css?v=9">
+  <link rel="stylesheet" href="./campaign.css?v=46">
   <script>document.documentElement.dataset.mode = new URLSearchParams(location.search).get("mode")==="examples" ? "examples" : "campaign";</script>
   <script type="module">
     if (document.documentElement.dataset.mode === "examples") {
-      document.title = "이베리아 판정 예시 · 좀비세계정복";
-      for (const src of ["./geography.js?v=21d2373f", "./atlas.js?v=cbdba504"]) {
+      document.title = "이베리아 판정 예시 - 좀비세계정복";
+      for (const src of ["./geography.js?v=21d2373f", "./atlas.js?v=33"]) {
         await new Promise((ready, fail) => {
           const tag = document.createElement("script");
           tag.onload = ready; tag.onerror = fail; tag.src = src; document.head.append(tag);
@@ -24,8 +24,8 @@
       example.inert = false;
       example.setAttribute("aria-busy","false");
     } else {
-      try { await import("./campaign-ui.mjs?v=13"); }
-      catch (error) { document.getElementById("field-note").textContent="지도를 불러오지 못했습니다. 새로 고침해 주세요."; console.error(error); }
+      try { await import("./campaign-ui.mjs?v=46"); }
+      catch (error) { document.getElementById("field-note").className="map-error"; document.getElementById("field-note").textContent="지도를 불러오지 못했습니다. 새로 고침해 주세요."; console.error(error); }
     }
   </script>
 </head>
@@ -220,8 +220,8 @@
         <details><summary>전투 판정</summary><p>각 무리의 전력은 1입니다. 진입하는 무리에 지원을 더해 수비 전력과 비교합니다. 공격이 더 크면 점령하고, 동점이면 수비 측이 남습니다.</p><p>두 무리가 같은 땅에 각각 진입하면 지원이 성립하지 않습니다. 밀려난 무리는 빈 이웃 구역으로 퇴각합니다. 갈 곳이 없으면 해산합니다.</p></details>
         <details><summary>술사와 묘지</summary><p>술사는 점령 여부와 관계없이 한 턴에 한 구역을 걷습니다. 빈 묘지에 도착한 턴부터 두 턴 머물면 새로운 무리가 깨어납니다. 의식 중에도 다른 무리를 지휘할 수 있습니다.</p><p>술사가 있는 구역에 인간이 있고 지켜 줄 좀비가 없으면 체포됩니다.</p></details>
         <details><summary>확산과 탈환</summary><p>묘지별 무리는 고유 문양을 유지하며 서로 지원할 수 있습니다. 명령이 없는 무리는 비어 있는 미점령 이웃으로 한 칸 전진합니다.</p><p>자경단은 지역을 지키고 군대는 이동합니다. 대표 거점을 확보하고 그 나라 군대가 해산하면 점령합니다. 인간이 대표 거점을 되찾으면 국가도 탈환됩니다.</p></details>
-        <details><summary>지도 조작</summary><p>구역을 누르면 주둔 세력과 명령이 열립니다. 지도를 끌어 이동하고 휠이나 두 손가락으로 확대합니다. 나침반에서 지도를 처음 위치로 맞출 수 있습니다.</p><p>지도에서 방향키로 이동, + 또는 −로 확대·축소, Home으로 지도 맞춤. Esc로 패널 닫기.</p></details>
-        <details><summary>지도 자료</summary><p>이베리아반도의 실제 해안선·국경 위에 여섯 가상 구역을 표시했습니다. 네 예시는 각각 독립된 기획 시안입니다.</p><a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/" target="_blank" rel="noopener noreferrer">Natural Earth ↗</a><a href="https://renegadegamestudios.com/content/File%20Storage%20for%20site/Rulebooks/Diplomacy/DiplomacyRGS_QuickStartRules_lo.pdf" target="_blank" rel="noopener noreferrer">Diplomacy 공식 규칙 ↗</a></details>
+        <details><summary>지도 조작</summary><p>구역을 누르면 주둔 세력과 명령이 열립니다. 지도를 끌어 이동하고 휠이나 두 손가락으로 확대합니다. 나침반에서 지도를 처음 위치로 맞출 수 있습니다.</p><p>지도에서 방향키로 이동, + 또는 −로 확대와 축소, Home으로 지도 맞춤. Esc로 패널 닫기.</p></details>
+        <details><summary>지도 자료</summary><p>이베리아반도의 실제 해안선과 국경 위에 여섯 가상 구역을 표시했습니다. 네 예시는 각각 독립된 기획 시안입니다.</p><a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/" target="_blank" rel="noopener noreferrer">Natural Earth ↗</a><a href="https://renegadegamestudios.com/content/File%20Storage%20for%20site/Rulebooks/Diplomacy/DiplomacyRGS_QuickStartRules_lo.pdf" target="_blank" rel="noopener noreferrer">Diplomacy 공식 규칙 ↗</a></details>
       </div>
     </aside>
 
@@ -256,20 +256,41 @@
   <main id="campaign" aria-label="세계 전선">
     <svg id="war-map" role="group" aria-label="플레이 가능한 세계지도" tabindex="0">
       <defs id="war-defs"></defs>
-      <g id="war-world"><g id="war-seas"></g><g id="war-ground"></g><g id="war-waves"></g><g id="war-rivers"></g><g id="war-borders"></g><g id="war-fronts"></g></g>
-      <g id="war-passages"></g><g id="war-names"></g><g id="war-orders"></g><g id="war-sites"></g><g id="war-pawns"></g>
+      <g id="war-stage">
+      <g id="war-world"><g id="war-seas"></g><g id="war-ground"></g><g id="war-waves"></g><g id="war-borders"></g><g id="war-fronts"></g></g>
+      <g id="war-passages"></g><g id="war-orders"></g><g id="war-sites"></g><g id="war-names"></g><g id="war-pawns"></g><g id="war-signals" pointer-events="none"></g>
+      </g>
     </svg>
-    <button id="field-menu" class="front-button surface" aria-label="전선 메뉴" aria-controls="field-panel" aria-expanded="false">
-      <span class="front-icon"><svg class="icon"><use href="#i-atlas"/></svg></span>
-      <span class="front-type"><strong>세계 전선</strong><span id="field-location">포르투</span></span><svg class="icon chevron"><use href="#i-down"/></svg>
+    <section id="drill-head" hidden aria-label="포르투 튜토리얼">
+      <div id="drill-banner" role="status"><small id="drill-step"></small><strong id="drill-task"></strong><span id="drill-hint" hidden></span></div>
+      <button type="button" id="drill-exit" aria-label="튜토리얼 나가기">나가기</button>
+    </section>
+    <section id="drill-complete" hidden aria-label="협공 결과">
+      <article class="drill-gain">
+        <svg viewBox="0 0 95 48" aria-hidden="true"><use href="#ink-tower" transform="translate(19 23) scale(.78)"/><path d="M39 24H55L50 19M55 24L50 29" stroke="#e5ce9a" fill="none" stroke-width="2"/><use href="#ink-grave" transform="translate(76 24) scale(.86)"/></svg>
+        <p><b>리스본 거점 → 묘지</b><small>2턴 뒤 빈칸에 소환 / 주술사는 즉시</small></p>
+      </article>
+      <article class="drill-gain">
+        <svg viewBox="0 0 95 48" aria-hidden="true"><use href="#ink-human" transform="translate(19 24) scale(.86)"/><path d="M9 33L30 13M9 13L30 33" stroke="#dc8568" stroke-width="3"/><path d="M39 24H55L50 19M55 24L50 29" stroke="#e5ce9a" fill="none" stroke-width="2"/><use href="#ink-west" transform="translate(75 24) scale(.82)"/></svg>
+        <p><b>에보라에 무리 +1</b><small>마지막 인간 부대 해산 / 나라당 한 번</small></p>
+      </article>
+      <div><button id="drill-retry">다시 연습</button><button id="drill-return" aria-describedby="drill-complete">내 판으로</button></div>
+    </section>
+    <button id="field-menu" class="front-button" aria-label="전선 메뉴" aria-controls="field-panel" aria-expanded="false" title="전선 메뉴">
+      <strong id="turn-year">1939</strong>
+      <svg class="icon chevron" aria-hidden="true"><use href="#i-down"/></svg>
+      <span class="sr" id="field-location"></span>
     </button>
+    <div id="guide-shade" hidden aria-hidden="true"></div>
+    <dialog id="guide-focus" aria-labelledby="plate-name"></dialog>
     <aside id="field-panel" class="field-panel surface" aria-label="전선 메뉴" hidden>
       <div class="field-tabs"><button data-pane="forces">내 무리</button><button data-pane="log">전황</button><button data-pane="guide">규칙</button><button class="icon-button" data-close aria-label="전선 메뉴 닫기">×</button></div>
       <div id="field-content"></div>
     </aside>
     <div class="field-tools">
       <div class="field-tool-buttons">
-        <button type="button" id="restart-game" class="surface" aria-haspopup="dialog" aria-controls="restart-dialog" disabled><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>다시하기</button>
+        <button type="button" id="restart-game" class="surface" title="다시 시작" aria-haspopup="dialog" aria-controls="restart-dialog" disabled><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>다시 시작</button>
+        <button id="show-report" class="surface" aria-label="전황 기록" title="전황 기록"><svg class="icon"><use href="#w-log"/></svg><span id="human-count" hidden></span></button>
         <button id="field-compass" class="icon-button surface" aria-label="지도 도구" title="지도 도구" aria-expanded="false" aria-controls="field-zoom"><svg viewBox="0 0 44 44"><path d="M19 9V3l6 6V3" class="north-letter"/><path d="m22 13 8 23-8-5-8 5z" class="compass-body"/><path d="m22 13 8 23-8-5z" class="compass-half"/></svg></button>
       </div>
       <div id="field-zoom" class="surface" hidden>
@@ -277,29 +298,92 @@
         <button class="icon-button" data-camera="out" aria-label="축소"><svg class="icon"><use href="#i-minus"/></svg></button>
         <button class="icon-button" data-camera="world" aria-label="세계 전체" title="세계 전체"><svg class="icon"><use href="#w-world"/></svg></button>
         <button class="icon-button" data-camera="mage" aria-label="주술사 위치" title="주술사 위치"><svg class="icon"><use href="#i-focus"/></svg></button>
+        <button id="weather-motion" class="icon-button" aria-label="날씨 움직임" aria-pressed="false" title="날씨 움직임"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h8a3 3 0 1 0-3-3M2 12h16a3 3 0 1 0-3-3M4 17h9a3 3 0 1 1-3 3"/><path class="wind-stop" d="M3 2l18 20"/></svg></button>
       </div>
     </div>
-    <dialog id="restart-dialog" class="surface" aria-labelledby="restart-title" aria-describedby="restart-description">
-      <h2 id="restart-title">다시 시작할까요?</h2>
-      <p id="restart-description">현재 판을 끝내고 포르투 1턴에서 시작합니다.</p>
-      <div class="restart-actions">
-        <button type="button" id="restart-cancel" autofocus>취소</button>
-        <button type="button" id="restart-confirm">다시하기</button>
+    <dialog id="restart-dialog" aria-labelledby="restart-title" aria-describedby="restart-description">
+      <div class="setup-grid">
+        <div class="atlas-side">
+          <header class="atlas-title"><b>1939</b><h2 id="restart-title">좀비세계정복</h2></header>
+          <div id="origin-board" role="group" aria-label="세계지도에서 시작 묘지 선택">
+            <svg id="origin-map" viewBox="0 0 1000 530" aria-hidden="true"></svg>
+          </div>
+          <p id="restart-description">시작할 묘지를 고르세요</p>
+        </div>
+        <div class="settings-side">
+          <section class="site-card" aria-live="polite" aria-atomic="true">
+            <svg id="origin-preview" viewBox="0 0 320 138" role="img" aria-label="시작 지점"></svg>
+            <div><strong id="origin-name"></strong><small id="origin-theme"></small><p id="origin-path"></p></div>
+          </section>
+          <fieldset class="level-options">
+            <legend>인간 대응</legend>
+            <label><input id="level-normal" type="radio" name="difficulty" value="normal" checked><span>기본</span></label>
+            <label><input id="level-hard" type="radio" name="difficulty" value="hard"><span>강한 대응</span></label>
+          </fieldset>
+          <fieldset class="intel-options">
+            <legend>명령 공개</legend>
+            <label><input id="mode-shown" type="radio" name="visibility" value="shown" checked>
+              <span><strong>인간 명령 항상 표시</strong><small>이동, 지원, 대기와 전투 예고</small></span>
+            </label>
+            <label><input id="mode-hidden" type="radio" name="visibility" value="hidden">
+              <span><strong>인간 명령 숨김</strong><small>턴을 마친 뒤 결과 공개</small></span>
+            </label>
+          </fieldset>
+          <div class="restart-actions">
+            <button type="button" id="learn-start" hidden>튜토리얼</button>
+            <button type="button" id="restart-cancel">취소</button>
+            <button type="button" id="restart-confirm">시작</button>
+          </div>
+        </div>
       </div>
     </dialog>
     <aside id="field-info" class="field-panel surface" aria-label="선택과 명령" hidden></aside>
-    <div class="field-bottom">
-      <div id="field-note" role="status" aria-live="polite">세계지도 불러오는 중…</div>
-      <section id="field-dock" class="surface" aria-label="턴 명령">
-        <div class="field-turn"><small id="turn-year">1939년</small><b id="turn-number">가을</b></div>
-        <div class="field-shortcuts">
-          <button id="find-mage" aria-label="주술사 선택" title="주술사 선택"><svg class="asset-mage" viewBox="-21 -22 42 44"><use href="#mark-mage"/></svg></button>
-          <button id="find-hordes" aria-label="내 무리" title="내 무리"><svg class="asset-west" viewBox="-24 -24 48 48"><use href="#hud-zombie"/></svg><span class="field-tally"><small>무리 명령</small><span><b id="issued-count">0</b> / <span id="horde-count">1</span></span></span></button>
-          <button id="show-report" aria-label="전황 기록" title="전황 기록"><svg class="icon"><use href="#w-log"/></svg></button>
-        </div>
-        <button id="end-turn" disabled><span>턴 종료</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
-      </section>
+    <div id="field-note" class="sr" role="status" aria-live="polite">세계지도 불러오는 중…</div>
+    <div id="field-flash" hidden></div>
+    <section id="field-ending" hidden aria-live="polite" aria-label="게임 결과">
+      <strong></strong><span></span>
+      <button id="retry" type="button"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>다시하기</button>
+    </section>
+    <div id="turn-passage" hidden aria-hidden="true">
+      <span id="passage-from"></span><svg class="icon" viewBox="0 0 24 24"><path d="M2 12h19m-6-6 6 6-6 6"/></svg>
+      <b id="passage-to"></b><i id="passage-meter"></i>
     </div>
+    <section id="review-bar" hidden tabindex="-1" aria-label="턴 결과 복기">
+      <button id="review-prev" aria-label="이전 결과" title="이전 결과"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="review-current" aria-haspopup="dialog" aria-controls="review-index" title="모든 결과 보기">
+        <span class="review-kicker"><span id="review-count"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+        <strong id="review-head"></strong>
+        <span id="review-detail"></span>
+      </button>
+      <button id="review-next" aria-label="다음 결과" title="다음 결과"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="apply-turn" title="확인하고 다음 턴 명령 입력"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>확인</button>
+    </section>
+    <dialog id="review-index" aria-labelledby="review-title">
+      <header><h2 id="review-title">전투 복기</h2><button id="review-close" aria-label="복기 목록 닫기">×</button></header>
+      <div id="review-views"><button id="show-battles" aria-pressed="true">전투 결과</button><button id="show-humans" aria-pressed="false">인간 명령</button></div>
+      <div id="review-legend"><span>→ 이동</span><span>┄ 지원</span><span>× 실패 / 차단</span><span>↳ 퇴각</span></div>
+      <div id="review-items"></div>
+    </dialog>
+    <div id="field-danger" hidden>
+      <button id="risk-focus"><b>!</b><span></span></button>
+      <button id="risk-undo" aria-label="직전 명령 되돌리기" title="직전 명령 되돌리기"><svg class="icon"><use href="#i-back"/></svg></button>
+    </div>
+    <div class="field-turn"><svg id="season-seal" viewBox="0 0 24 24" aria-hidden="true" data-season="0">
+      <path fill="#d78a4a" d="M3 21l5-7-5-1 1-5 7 2-1-7 6 4 5-5-1 8 2 3-6 1 2 4-9-2-4 5Z"/>
+      <path fill="none" stroke="#bfdee7" stroke-width="2" d="M12 1v22M8 4l4 4 4-4M8 20l4-4 4 4M2 6l20 12M2 18L22 6M3 11l5-2-1-5m10 16-1-5 5-2M3 13l5 2-1 5m10-16-1 5 5 2"/>
+      <path fill="#9ac695" d="M11 22l-1-8C5 14 3 11 2 5c6 0 10 4 10 8C12 6 16 3 23 2c-1 8-4 12-10 12v8Z"/>
+      <path fill="#e2b462" d="M12 0l3 5 6-2-2 6 5 3-5 2 2 7-6-2-3 5-3-5-6 2 2-6-5-3 5-3-2-6 6 2Z"/>
+    </svg><b id="turn-number">가을</b><i></i><span id="turn-count">1턴</span></div>
+    <button id="find-mage" aria-label="주술사 선택" title="주술사 선택 (M)"><svg viewBox="-26 -26 52 52" aria-hidden="true"><use href="#ink-mage"/></svg></button>
+    <button id="next-free" hidden aria-keyshortcuts="N">
+      <svg viewBox="0 0 32 24" aria-hidden="true"><circle stroke-width="2" cx="11.5" cy="12" r="9" fill="none"/><path d="m24 6 6 6-6 6M6 15l2-6 3 3 4-5 2 8Z" stroke-width="2.2" fill="none"/></svg>
+      <span>다음 무리</span>
+    </button>
+    <section id="field-dock" aria-label="턴 명령">
+      <button id="undo-order" aria-label="명령 되돌리기" title="명령 되돌리기 (Z)" hidden><svg class="icon"><use href="#i-back"/></svg></button>
+      <button id="find-hordes" aria-label="내 무리" title="내 무리"><svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#ink-west"/></svg><span class="field-tally"><b id="issued-count">0</b> / <span id="horde-count">1</span></span></button>
+      <button id="end-turn" disabled title="턴 진행"><span>턴 진행</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </section>
     <noscript>게임을 진행하려면 JavaScript를 켜 주세요.</noscript>
   </main>
 </body>

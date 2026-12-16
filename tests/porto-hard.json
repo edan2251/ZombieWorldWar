@@ -1,0 +1,7677 @@
+[
+ {
+  "turn": 1,
+  "draft": {
+   "u119": {
+    "type": "move",
+    "to": "PRT0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u119",
+    "to": "PRT0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 0,
+   "h": 1,
+   "issued": 2,
+   "bridges": 0,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "d18553315cfb81e8d4e87323e16e14a0a1e78f65eca9f4c9c1e4e4b5150f5a56"
+ },
+ {
+  "turn": 2,
+  "draft": {
+   "u119": {
+    "type": "move",
+    "to": "PRT2"
+   }
+  },
+  "mageTo": "PRT0",
+  "group": 0,
+  "stats": {
+   "c": 0,
+   "h": 2,
+   "issued": 2,
+   "bridges": 0,
+   "auto": 0,
+   "mage": 1
+  },
+  "hash": "ad81c25c0d23b9403167012e4cdc1d9b01d9b5e2ded9ea362d041972050d753f"
+ },
+ {
+  "turn": 3,
+  "draft": {
+   "u130": {
+    "type": "move",
+    "to": "PRT1"
+   },
+   "u119": {
+    "type": "support",
+    "unit": "u130",
+    "to": "PRT1"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 1,
+   "h": 3,
+   "issued": 2,
+   "bridges": 0,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "4b7162c9d574fc834cf6463b732a25283141870b7660f4d347d0f85abc5fbd13"
+ },
+ {
+  "turn": 4,
+  "draft": {
+   "u130": {
+    "type": "move",
+    "to": "ESP2"
+   },
+   "u119": {
+    "type": "move",
+    "to": "ESP3"
+   },
+   "u131": {
+    "type": "move",
+    "to": "PRT2"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 1,
+   "h": 3,
+   "issued": 3,
+   "bridges": 0,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "5eff35abfc3668d485af8390b98da44f716893cac35706e8c871a4704317f635"
+ },
+ {
+  "turn": 5,
+  "draft": {
+   "u130": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u131": {
+    "type": "move",
+    "to": "ESP4"
+   }
+  },
+  "mageTo": "ESP5",
+  "group": 0,
+  "stats": {
+   "c": 1,
+   "h": 4,
+   "issued": 3,
+   "bridges": 0,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "68da88ba7cb1027853cf5ce3dd2695e0927c4b3b00649b63aba7848b2fd3abbb"
+ },
+ {
+  "turn": 6,
+  "draft": {
+   "u119": {
+    "type": "support",
+    "unit": "u131",
+    "to": "ESP4"
+   },
+   "u130": {
+    "type": "move",
+    "to": "ESP0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u130",
+    "to": "ESP0"
+   },
+   "u132": {
+    "type": "move",
+    "to": "PRT1"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 6,
+   "issued": 4,
+   "bridges": 0,
+   "auto": 2,
+   "mage": 0
+  },
+  "hash": "513b054d81dcb24a98ceeb7eb3c0a7980b2cdf631e63c9edce83935079376c48"
+ },
+ {
+  "turn": 7,
+  "draft": {
+   "u130": {
+    "type": "move",
+    "to": "ESP6"
+   },
+   "u131": {
+    "type": "support",
+    "unit": "u130",
+    "to": "ESP6"
+   },
+   "u134": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u133": {
+    "type": "move",
+    "to": "SEA03"
+   },
+   "u119": {
+    "type": "move",
+    "to": "ESP0"
+   },
+   "u132": {
+    "type": "move",
+    "to": "ESP2"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 6,
+   "issued": 6,
+   "bridges": 1,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "64511c27d18d27807526c4380aa638ade5420289d7eda32adb8a0c5a791599c9"
+ },
+ {
+  "turn": 8,
+  "draft": {
+   "u132": {
+    "type": "move",
+    "to": "FRA2"
+   },
+   "u130": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u119": {
+    "type": "move",
+    "to": "ESP6"
+   }
+  },
+  "mageTo": "FRA1",
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 7,
+   "issued": 4,
+   "bridges": 1,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "2e1e736c8ab5b1cb3bbac45a74ac791c8cfa5f02b02776bb1837c88d1d6169fe"
+ },
+ {
+  "turn": 9,
+  "draft": {
+   "u132": {
+    "type": "support",
+    "unit": "u133",
+    "to": "SEA03"
+   },
+   "u130": {
+    "type": "support",
+    "unit": "u134",
+    "to": "FRA1"
+   },
+   "u135": {
+    "type": "support",
+    "unit": "u134",
+    "to": "FRA1"
+   }
+  },
+  "mageTo": "ESP7",
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 7,
+   "issued": 4,
+   "bridges": 1,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "936162fb2fc1399251c0ba506765bb2e2eee4f4a02269643da268c2d9011553c"
+ },
+ {
+  "turn": 10,
+  "draft": {
+   "u132": {
+    "type": "support",
+    "unit": "u133",
+    "to": "SEA03"
+   },
+   "u130": {
+    "type": "support",
+    "unit": "u134",
+    "to": "FRA1"
+   },
+   "u135": {
+    "type": "support",
+    "unit": "u134",
+    "to": "FRA1"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 7,
+   "issued": 3,
+   "bridges": 1,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "feae7d8bea3c2e789db01970755c5016364e956810d7f628057f575606010f3d"
+ },
+ {
+  "turn": 11,
+  "draft": {
+   "u130": {
+    "type": "move",
+    "to": "FRA4"
+   },
+   "u134": {
+    "type": "support",
+    "unit": "u130",
+    "to": "FRA4"
+   },
+   "u119": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u131": {
+    "type": "move",
+    "to": "ESP6"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 7,
+   "issued": 4,
+   "bridges": 1,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "140ad126b374cd87cff24e1a52600dfeeb755cfaaa7dacb755b2edefe5969154"
+ },
+ {
+  "turn": 12,
+  "draft": {
+   "u132": {
+    "type": "support",
+    "unit": "u133",
+    "to": "SEA03"
+   },
+   "u119": {
+    "type": "support",
+    "unit": "u134",
+    "to": "FRA1"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 7,
+   "issued": 2,
+   "bridges": 1,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "274f2027f8434593486ac84583247252fe0d22ab4df89fdb7a9e90060b7249a7"
+ },
+ {
+  "turn": 13,
+  "draft": {
+   "u132": {
+    "type": "support",
+    "unit": "u133",
+    "to": "SEA03"
+   },
+   "u119": {
+    "type": "support",
+    "unit": "u134",
+    "to": "FRA1"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 7,
+   "issued": 2,
+   "bridges": 1,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "50e6f62b04f8b539645398b795e50ae71a0c0ec75a86dd2cae9969e53615a1fe"
+ },
+ {
+  "turn": 14,
+  "draft": {
+   "u134": {
+    "type": "move",
+    "to": "SEA04"
+   },
+   "u132": {
+    "type": "support",
+    "unit": "u134",
+    "to": "SEA04"
+   },
+   "u119": {
+    "type": "move",
+    "to": "SEA23"
+   },
+   "u131": {
+    "type": "move",
+    "to": "ESP4"
+   }
+  },
+  "mageTo": "ESP2",
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 6,
+   "issued": 5,
+   "bridges": 3,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "3376aea4d38495f271e1d8ddb75935ee360bf0e121c6523acf52340242d7fced"
+ },
+ {
+  "turn": 15,
+  "draft": {
+   "u130": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u131": {
+    "type": "support",
+    "unit": "u130",
+    "to": "SEA02"
+   },
+   "u135": {
+    "type": "move",
+    "to": "SEA09"
+   },
+   "u132": {
+    "type": "move",
+    "to": "GBR1"
+   },
+   "u137": {
+    "type": "move",
+    "to": "IRL1"
+   },
+   "u136": {
+    "type": "move",
+    "to": "ESP5"
+   }
+  },
+  "mageTo": "ALG1",
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 6,
+   "issued": 7,
+   "bridges": 3,
+   "auto": 0,
+   "mage": 1
+  },
+  "hash": "b83cb0f81e400211afecc7385a668ee6d17324dad240849f783c652ca6cd4671"
+ },
+ {
+  "turn": 16,
+  "draft": {
+   "u132": {
+    "type": "support",
+    "unit": "u137",
+    "to": "FRA1"
+   },
+   "u131": {
+    "type": "move",
+    "to": "MOR0"
+   },
+   "u138": {
+    "type": "support",
+    "unit": "u131",
+    "to": "MOR0"
+   },
+   "u135": {
+    "type": "move",
+    "to": "ALG0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u135",
+    "to": "ALG0"
+   },
+   "u136": {
+    "type": "move",
+    "to": "ESP5"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 6,
+   "issued": 6,
+   "bridges": 2,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "7ff79be5c0727676be49f9cf46ea3265157aecd66bc3dbfeacef3c778fa74a58"
+ },
+ {
+  "turn": 17,
+  "draft": {
+   "u131": {
+    "type": "support",
+    "unit": "u119",
+    "to": "SEA23"
+   },
+   "u132": {
+    "type": "support",
+    "unit": "u137",
+    "to": "FRA1"
+   },
+   "u138": {
+    "type": "move",
+    "to": "MOR0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u138",
+    "to": "MOR0"
+   },
+   "u135": {
+    "type": "move",
+    "to": "SEA04"
+   },
+   "u136": {
+    "type": "move",
+    "to": "ESP2"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 5,
+   "issued": 6,
+   "bridges": 3,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "43df53fe3aa9c9b7d86f461eefb33a9089f0d044c41da83e4fe37c5e270808f9"
+ },
+ {
+  "turn": 18,
+  "draft": {
+   "u138": {
+    "type": "move",
+    "to": "MOR1"
+   },
+   "u132": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u131": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u136": {
+    "type": "move",
+    "to": "SEA09"
+   },
+   "u137": {
+    "type": "move",
+    "to": "GBR1"
+   }
+  },
+  "mageTo": "MOR0",
+  "group": 0,
+  "stats": {
+   "c": 2,
+   "h": 5,
+   "issued": 6,
+   "bridges": 3,
+   "auto": 0,
+   "mage": 1
+  },
+  "hash": "678e360fc9ac208ab0a76fff518819b893b0d2f54616d79a5a6c103584a38312"
+ },
+ {
+  "turn": 19,
+  "draft": {
+   "u131": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u137": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u138": {
+    "type": "support",
+    "unit": "u137",
+    "to": "ALG1"
+   },
+   "u139": {
+    "type": "support",
+    "unit": "u137",
+    "to": "ALG1"
+   }
+  },
+  "mageTo": "TUN0",
+  "group": 0,
+  "stats": {
+   "c": 3,
+   "h": 5,
+   "issued": 6,
+   "bridges": 3,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "8b393d0beeefc329c204a9e7a068ace1fb76871283da70c9e00d92f6b2f6ab1a"
+ },
+ {
+  "turn": 20,
+  "draft": {
+   "u131": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u138": {
+    "type": "move",
+    "to": "ALG0"
+   },
+   "u137": {
+    "type": "support",
+    "unit": "u138",
+    "to": "ALG0"
+   },
+   "u139": {
+    "type": "move",
+    "to": "SEA24"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 3,
+   "h": 6,
+   "issued": 6,
+   "bridges": 4,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "1082ff1b5569838f2051774aa4280e50b6e85caf3b328a794a8983eab02e80cb"
+ },
+ {
+  "turn": 21,
+  "draft": {
+   "u136": {
+    "type": "support",
+    "unit": "u133",
+    "to": "SEA03"
+   },
+   "u137": {
+    "type": "move",
+    "to": "ALG2"
+   },
+   "u138": {
+    "type": "support",
+    "unit": "u137",
+    "to": "ALG2"
+   },
+   "u131": {
+    "type": "move",
+    "to": "TUN0"
+   },
+   "u140": {
+    "type": "move",
+    "to": "SAH0"
+   },
+   "u141": {
+    "type": "move",
+    "to": "SMO0"
+   }
+  },
+  "mageTo": "GRC1",
+  "group": 0,
+  "stats": {
+   "c": 7,
+   "h": 8,
+   "issued": 7,
+   "bridges": 4,
+   "auto": 0,
+   "mage": 1
+  },
+  "hash": "0381f38237ba379ad35727acfc4ae4dcd71e21ad6230eb6c4b02e067f56d825a"
+ },
+ {
+  "turn": 22,
+  "draft": {
+   "u136": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u141": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u131": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   },
+   "u138": {
+    "type": "move",
+    "to": "GRC0"
+   },
+   "u142": {
+    "type": "support",
+    "unit": "u138",
+    "to": "GRC0"
+   },
+   "u137": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FWA1"
+   },
+   "u143": {
+    "type": "move",
+    "to": "ITA2"
+   }
+  },
+  "mageTo": "TUR1",
+  "group": 0,
+  "stats": {
+   "c": 8,
+   "h": 10,
+   "issued": 9,
+   "bridges": 4,
+   "auto": 1,
+   "mage": 1
+  },
+  "hash": "4870ff16812f0bf684f8e14216a93fdc85d8bab646f8bf2fa91bd6d62ece10f1"
+ },
+ {
+  "turn": 23,
+  "draft": {
+   "u136": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u141": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u131": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   },
+   "u138": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   },
+   "u142": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u137": {
+    "type": "support",
+    "unit": "u142",
+    "to": "LBY0"
+   },
+   "u143": {
+    "type": "move",
+    "to": "SEA27"
+   },
+   "u144": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FWA2"
+   },
+   "u145": {
+    "type": "move",
+    "to": "FRA2"
+   }
+  },
+  "mageTo": "FWA2",
+  "group": 0,
+  "stats": {
+   "c": 8,
+   "h": 11,
+   "issued": 11,
+   "bridges": 5,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "3b980b3b73306401b168c70a701b6d24b89111cc02f728fed8fbe87e5c7c78ff"
+ },
+ {
+  "turn": 24,
+  "draft": {
+   "u131": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   },
+   "u138": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   },
+   "u144": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FWA0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u140",
+    "to": "FWA0"
+   },
+   "u136": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u142": {
+    "type": "support",
+    "unit": "u136",
+    "to": "LBY1"
+   },
+   "u137": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u141": {
+    "type": "move",
+    "to": "SEA04"
+   },
+   "u145": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u147": {
+    "type": "move",
+    "to": "ALB0"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FWA1"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 9,
+   "h": 11,
+   "issued": 12,
+   "bridges": 6,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "5e1fbde0cc31dd7dfb40cc95f04888813ab03da84e434c64440cc8f4a0463346"
+ },
+ {
+  "turn": 25,
+  "draft": {
+   "u148": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u145": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u131": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FWA3"
+   },
+   "u137": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u142": {
+    "type": "support",
+    "unit": "u137",
+    "to": "FEA2"
+   },
+   "u138": {
+    "type": "move",
+    "to": "CYP0"
+   },
+   "u144": {
+    "type": "move",
+    "to": "SEA09"
+   },
+   "u147": {
+    "type": "move",
+    "to": "YUG2"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FWA0"
+   }
+  },
+  "mageTo": "ALG2",
+  "group": 0,
+  "stats": {
+   "c": 11,
+   "h": 13,
+   "issued": 12,
+   "bridges": 7,
+   "auto": 2,
+   "mage": 0
+  },
+  "hash": "71db825d3c2963cb1905c1e21754640d0736823a7bcb4b094d83fecd73970d88"
+ },
+ {
+  "turn": 26,
+  "draft": {
+   "u148": {
+    "type": "support",
+    "unit": "u132",
+    "to": "SEA02"
+   },
+   "u145": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u131": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   },
+   "u146": {
+    "type": "support",
+    "unit": "u140",
+    "to": "FWA3"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u137",
+    "to": "FEA2"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FWA2"
+   },
+   "u151": {
+    "type": "support",
+    "unit": "u149",
+    "to": "FWA2"
+   },
+   "u138": {
+    "type": "move",
+    "to": "GRL0"
+   },
+   "u142": {
+    "type": "move",
+    "to": "SEA10"
+   },
+   "u147": {
+    "type": "move",
+    "to": "YUG1"
+   },
+   "u150": {
+    "type": "move",
+    "to": "GBR1"
+   }
+  },
+  "mageTo": "LEV1",
+  "group": 0,
+  "stats": {
+   "c": 12,
+   "h": 14,
+   "issued": 12,
+   "bridges": 8,
+   "auto": 1,
+   "mage": 1
+  },
+  "hash": "88b64cb51d5c7ddf72a2cf67df42b26666809fcc7896366c14ed916b88a622ac"
+ },
+ {
+  "turn": 27,
+  "draft": {
+   "u138": {
+    "type": "support",
+    "unit": "u144",
+    "to": "SEA09"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u152": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u151": {
+    "type": "support",
+    "unit": "u137",
+    "to": "FEA2"
+   },
+   "u145": {
+    "type": "move",
+    "to": "GBR0"
+   },
+   "u150": {
+    "type": "support",
+    "unit": "u145",
+    "to": "GBR0"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FWA5"
+   },
+   "u149": {
+    "type": "support",
+    "unit": "u140",
+    "to": "FWA5"
+   },
+   "u146": {
+    "type": "move",
+    "to": "GNB0"
+   },
+   "u147": {
+    "type": "move",
+    "to": "YUG3"
+   },
+   "u131": {
+    "type": "move",
+    "to": "ISL1"
+   },
+   "u148": {
+    "type": "move",
+    "to": "IRL1"
+   },
+   "u153": {
+    "type": "move",
+    "to": "FRA4"
+   }
+  },
+  "mageTo": "LBY1",
+  "group": 0,
+  "stats": {
+   "c": 14,
+   "h": 18,
+   "issued": 14,
+   "bridges": 8,
+   "auto": 4,
+   "mage": 0
+  },
+  "hash": "cd3d6c37416fc483783b11e785c1776644cf694e231f5134200087c34c08b1b0"
+ },
+ {
+  "turn": 28,
+  "draft": {
+   "u145": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u148": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u153": {
+    "type": "support",
+    "unit": "u119",
+    "to": "SEA23"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   },
+   "u152": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u154": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u137": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u137",
+    "to": "SUD0"
+   },
+   "u138": {
+    "type": "move",
+    "to": "ISL0"
+   },
+   "u131": {
+    "type": "support",
+    "unit": "u138",
+    "to": "ISL0"
+   },
+   "u150": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u150",
+    "to": "ITA1"
+   },
+   "u155": {
+    "type": "move",
+    "to": "LBR0"
+   },
+   "u151": {
+    "type": "move",
+    "to": "BWF1"
+   },
+   "u140": {
+    "type": "move",
+    "to": "BWF3"
+   },
+   "u156": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u157": {
+    "type": "move",
+    "to": "BWF5"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FWA3"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FWA5"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 16,
+   "h": 19,
+   "issued": 19,
+   "bridges": 7,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "f7d55a1acae7ae8772e3a74aee4dea6cdd8920ab6bc5561cfee244f62d470763"
+ },
+ {
+  "turn": 29,
+  "draft": {
+   "u145": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u148": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u153": {
+    "type": "support",
+    "unit": "u119",
+    "to": "SEA23"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u139",
+    "to": "SEA24"
+   },
+   "u152": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u152",
+    "to": "ITA1"
+   },
+   "u154": {
+    "type": "move",
+    "to": "EGY1"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u154",
+    "to": "EGY1"
+   },
+   "u131": {
+    "type": "move",
+    "to": "SEA05"
+   },
+   "u150": {
+    "type": "support",
+    "unit": "u131",
+    "to": "SEA05"
+   },
+   "u146": {
+    "type": "move",
+    "to": "BWF4"
+   },
+   "u155": {
+    "type": "support",
+    "unit": "u146",
+    "to": "BWF4"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FWA7"
+   },
+   "u149": {
+    "type": "support",
+    "unit": "u140",
+    "to": "FWA7"
+   },
+   "u151": {
+    "type": "support",
+    "unit": "u140",
+    "to": "FWA7"
+   },
+   "u137": {
+    "type": "move",
+    "to": "IEA1"
+   },
+   "u138": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u158": {
+    "type": "move",
+    "to": "CAN3"
+   },
+   "u156": {
+    "type": "move",
+    "to": "ITA4"
+   },
+   "u157": {
+    "type": "move",
+    "to": "FWA0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 16,
+   "h": 21,
+   "issued": 20,
+   "bridges": 7,
+   "auto": 2,
+   "mage": 0
+  },
+  "hash": "4fa8f197fdcaf80d2d30ef17f2de42adce82bc9bbb5708163d58c6a9afe493a9"
+ },
+ {
+  "turn": 30,
+  "draft": {
+   "u145": {
+    "type": "support",
+    "unit": "u131",
+    "to": "SEA05"
+   },
+   "u150": {
+    "type": "support",
+    "unit": "u131",
+    "to": "SEA05"
+   },
+   "u158": {
+    "type": "support",
+    "unit": "u142",
+    "to": "SEA10"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u154": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u153": {
+    "type": "move",
+    "to": "ITA0"
+   },
+   "u152": {
+    "type": "support",
+    "unit": "u153",
+    "to": "ITA0"
+   },
+   "u140": {
+    "type": "move",
+    "to": "BWF0"
+   },
+   "u151": {
+    "type": "support",
+    "unit": "u140",
+    "to": "BWF0"
+   },
+   "u138": {
+    "type": "move",
+    "to": "IRL0"
+   },
+   "u148": {
+    "type": "support",
+    "unit": "u138",
+    "to": "IRL0"
+   },
+   "u160": {
+    "type": "move",
+    "to": "NLD0"
+   },
+   "u137": {
+    "type": "move",
+    "to": "FSL0"
+   },
+   "u156": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u147": {
+    "type": "move",
+    "to": "DEU4"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u155": {
+    "type": "move",
+    "to": "FWA5"
+   },
+   "u157": {
+    "type": "move",
+    "to": "FWA2"
+   },
+   "u161": {
+    "type": "move",
+    "to": "FWA7"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FWA3"
+   },
+   "u159": {
+    "type": "move",
+    "to": "FWA0"
+   }
+  },
+  "mageTo": "SUD1",
+  "group": 0,
+  "stats": {
+   "c": 20,
+   "h": 27,
+   "issued": 22,
+   "bridges": 8,
+   "auto": 4,
+   "mage": 1
+  },
+  "hash": "a566ab21f9ef38b167cd59c4d524ac637c2adec11a08cc112c5023880133b266"
+ },
+ {
+  "turn": 31,
+  "draft": {
+   "u138": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u145": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u150": {
+    "type": "support",
+    "unit": "u131",
+    "to": "SEA05"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u154": {
+    "type": "support",
+    "unit": "u143",
+    "to": "SEA27"
+   },
+   "u152": {
+    "type": "support",
+    "unit": "u147",
+    "to": "DEU4"
+   },
+   "u137": {
+    "type": "move",
+    "to": "IEA0"
+   },
+   "u162": {
+    "type": "support",
+    "unit": "u137",
+    "to": "IEA0"
+   },
+   "u148": {
+    "type": "move",
+    "to": "BEL0"
+   },
+   "u160": {
+    "type": "support",
+    "unit": "u148",
+    "to": "BEL0"
+   },
+   "u158": {
+    "type": "move",
+    "to": "ITA2"
+   },
+   "u153": {
+    "type": "support",
+    "unit": "u158",
+    "to": "ITA2"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FEA4"
+   },
+   "u149": {
+    "type": "support",
+    "unit": "u140",
+    "to": "FEA4"
+   },
+   "u151": {
+    "type": "support",
+    "unit": "u140",
+    "to": "FEA4"
+   },
+   "u165": {
+    "type": "move",
+    "to": "DNK0"
+   },
+   "u167": {
+    "type": "move",
+    "to": "SWE1"
+   },
+   "u168": {
+    "type": "move",
+    "to": "LBY0"
+   }
+  },
+  "mageTo": "BCO1",
+  "group": 0,
+  "stats": {
+   "c": 22,
+   "h": 30,
+   "issued": 19,
+   "bridges": 6,
+   "auto": 2,
+   "mage": 1
+  },
+  "hash": "8d662a6b8c5275cf8949dc9918e610df66ed5ea6bd9fa7fba54b967063730c99"
+ },
+ {
+  "turn": 32,
+  "draft": {
+   "u138": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u145": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u158": {
+    "type": "support",
+    "unit": "u142",
+    "to": "SEA10"
+   },
+   "u152": {
+    "type": "support",
+    "unit": "u119",
+    "to": "SEA23"
+   },
+   "u136": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u137": {
+    "type": "support",
+    "unit": "u136",
+    "to": "SUD0"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FEA0"
+   },
+   "u170": {
+    "type": "support",
+    "unit": "u140",
+    "to": "FEA0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u140",
+    "to": "FEA0"
+   },
+   "u148": {
+    "type": "move",
+    "to": "NOR0"
+   },
+   "u167": {
+    "type": "support",
+    "unit": "u148",
+    "to": "NOR0"
+   },
+   "u153": {
+    "type": "move",
+    "to": "SEA24"
+   },
+   "u168": {
+    "type": "support",
+    "unit": "u153",
+    "to": "SEA24"
+   },
+   "u150": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u160": {
+    "type": "support",
+    "unit": "u150",
+    "to": "DEU1"
+   },
+   "u147": {
+    "type": "move",
+    "to": "CHE0"
+   },
+   "u162": {
+    "type": "move",
+    "to": "BEA1"
+   },
+   "u171": {
+    "type": "move",
+    "to": "SEA03"
+   },
+   "u165": {
+    "type": "move",
+    "to": "FRA2"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u151": {
+    "type": "move",
+    "to": "FEA4"
+   },
+   "u169": {
+    "type": "move",
+    "to": "FSL0"
+   },
+   "u155": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u161": {
+    "type": "move",
+    "to": "BWF0"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FWA5"
+   },
+   "u159": {
+    "type": "move",
+    "to": "FWA1"
+   },
+   "u163": {
+    "type": "move",
+    "to": "FWA7"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 24,
+   "h": 35,
+   "issued": 27,
+   "bridges": 8,
+   "auto": 4,
+   "mage": 0
+  },
+  "hash": "2fd4d546c919135d302e271a2f81dd7f6bf20bc725346fe4bd1f073869c8a8c3"
+ },
+ {
+  "turn": 33,
+  "draft": {
+   "u145": {
+    "type": "support",
+    "unit": "u131",
+    "to": "SEA05"
+   },
+   "u148": {
+    "type": "support",
+    "unit": "u131",
+    "to": "SEA05"
+   },
+   "u158": {
+    "type": "support",
+    "unit": "u142",
+    "to": "SEA10"
+   },
+   "u152": {
+    "type": "support",
+    "unit": "u119",
+    "to": "SEA23"
+   },
+   "u168": {
+    "type": "support",
+    "unit": "u153",
+    "to": "SEA24"
+   },
+   "u172": {
+    "type": "support",
+    "unit": "u153",
+    "to": "SEA24"
+   },
+   "u140": {
+    "type": "support",
+    "unit": "u170",
+    "to": "BCO1"
+   },
+   "u138": {
+    "type": "move",
+    "to": "FRA0"
+   },
+   "u165": {
+    "type": "support",
+    "unit": "u138",
+    "to": "FRA0"
+   },
+   "u177": {
+    "type": "support",
+    "unit": "u138",
+    "to": "FRA0"
+   },
+   "u137": {
+    "type": "move",
+    "to": "BEA0"
+   },
+   "u162": {
+    "type": "support",
+    "unit": "u137",
+    "to": "BEA0"
+   },
+   "u147": {
+    "type": "move",
+    "to": "DEU3"
+   },
+   "u150": {
+    "type": "support",
+    "unit": "u147",
+    "to": "DEU3"
+   },
+   "u154": {
+    "type": "move",
+    "to": "ITA2"
+   },
+   "u175": {
+    "type": "support",
+    "unit": "u154",
+    "to": "ITA2"
+   },
+   "u160": {
+    "type": "move",
+    "to": "GBR2"
+   },
+   "u173": {
+    "type": "support",
+    "unit": "u160",
+    "to": "GBR2"
+   },
+   "u169": {
+    "type": "move",
+    "to": "BSL0"
+   },
+   "u151": {
+    "type": "move",
+    "to": "SGU0"
+   },
+   "u176": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u167": {
+    "type": "move",
+    "to": "SWE2"
+   },
+   "u136": {
+    "type": "move",
+    "to": "EGY2"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FEA4"
+   },
+   "u159": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u178": {
+    "type": "move",
+    "to": "IEA0"
+   }
+  },
+  "mageTo": "USA1",
+  "group": 0,
+  "stats": {
+   "c": 26,
+   "h": 42,
+   "issued": 27,
+   "bridges": 7,
+   "auto": 5,
+   "mage": 1
+  },
+  "hash": "6651acc2c0ace9f977a55e7cf29606e73a6b3a5c113aaea911e49c4611948fce"
+ },
+ {
+  "turn": 34,
+  "draft": {
+   "u145": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u160": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u168": {
+    "type": "support",
+    "unit": "u153",
+    "to": "SEA24"
+   },
+   "u172": {
+    "type": "support",
+    "unit": "u153",
+    "to": "SEA24"
+   },
+   "u165": {
+    "type": "support",
+    "unit": "u138",
+    "to": "FRA0"
+   },
+   "u140": {
+    "type": "support",
+    "unit": "u170",
+    "to": "BCO1"
+   },
+   "u158": {
+    "type": "move",
+    "to": "CAN0"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u158",
+    "to": "CAN0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u158",
+    "to": "CAN0"
+   },
+   "u167": {
+    "type": "move",
+    "to": "SWE0"
+   },
+   "u183": {
+    "type": "support",
+    "unit": "u167",
+    "to": "SWE0"
+   },
+   "u147": {
+    "type": "move",
+    "to": "CHE0"
+   },
+   "u152": {
+    "type": "support",
+    "unit": "u147",
+    "to": "CHE0"
+   },
+   "u150": {
+    "type": "move",
+    "to": "DEU2"
+   },
+   "u177": {
+    "type": "support",
+    "unit": "u150",
+    "to": "DEU2"
+   },
+   "u159": {
+    "type": "move",
+    "to": "ITA2"
+   },
+   "u175": {
+    "type": "support",
+    "unit": "u159",
+    "to": "ITA2"
+   },
+   "u137": {
+    "type": "move",
+    "to": "IEA2"
+   },
+   "u169": {
+    "type": "support",
+    "unit": "u137",
+    "to": "IEA2"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FEA1"
+   },
+   "u151": {
+    "type": "support",
+    "unit": "u149",
+    "to": "FEA1"
+   },
+   "u162": {
+    "type": "move",
+    "to": "RHO1"
+   },
+   "u164": {
+    "type": "move",
+    "to": "DEU4"
+   },
+   "u173": {
+    "type": "move",
+    "to": "GBR3"
+   },
+   "u182": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u178": {
+    "type": "move",
+    "to": "BEA0"
+   },
+   "u181": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u185": {
+    "type": "move",
+    "to": "BEA1"
+   },
+   "u155": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u161": {
+    "type": "move",
+    "to": "FEA4"
+   },
+   "u179": {
+    "type": "move",
+    "to": "IEA0"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u157": {
+    "type": "move",
+    "to": "ALG2"
+   },
+   "u163": {
+    "type": "move",
+    "to": "BWF0"
+   },
+   "u166": {
+    "type": "move",
+    "to": "FWA5"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 30,
+   "h": 46,
+   "issued": 35,
+   "bridges": 7,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "a360322eeec46f2e98ba20d45508563893adcb2b7ef8791f7e12ad5f37adadc3"
+ },
+ {
+  "turn": 35,
+  "draft": {
+   "u145": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u160": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u159": {
+    "type": "support",
+    "unit": "u153",
+    "to": "SEA24"
+   },
+   "u150": {
+    "type": "support",
+    "unit": "u147",
+    "to": "DEU3"
+   },
+   "u165": {
+    "type": "support",
+    "unit": "u138",
+    "to": "FRA0"
+   },
+   "u164": {
+    "type": "move",
+    "to": "DEU0"
+   },
+   "u181": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU0"
+   },
+   "u136": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u154": {
+    "type": "support",
+    "unit": "u136",
+    "to": "EGY0"
+   },
+   "u172": {
+    "type": "support",
+    "unit": "u136",
+    "to": "EGY0"
+   },
+   "u158": {
+    "type": "move",
+    "to": "USA0"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u158",
+    "to": "USA0"
+   },
+   "u168": {
+    "type": "move",
+    "to": "FRA4"
+   },
+   "u152": {
+    "type": "support",
+    "unit": "u168",
+    "to": "FRA4"
+   },
+   "u148": {
+    "type": "move",
+    "to": "NOR1"
+   },
+   "u183": {
+    "type": "support",
+    "unit": "u148",
+    "to": "NOR1"
+   },
+   "u173": {
+    "type": "move",
+    "to": "SEA00"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u173",
+    "to": "SEA00"
+   },
+   "u170": {
+    "type": "move",
+    "to": "BCO3"
+   },
+   "u185": {
+    "type": "support",
+    "unit": "u170",
+    "to": "BCO3"
+   },
+   "u162": {
+    "type": "move",
+    "to": "NAM0"
+   },
+   "u177": {
+    "type": "move",
+    "to": "LUX0"
+   },
+   "u137": {
+    "type": "move",
+    "to": "SEA34"
+   },
+   "u189": {
+    "type": "move",
+    "to": "FIN1"
+   },
+   "u155": {
+    "type": "move",
+    "to": "BCO1"
+   },
+   "u167": {
+    "type": "move",
+    "to": "SWE2"
+   },
+   "u175": {
+    "type": "move",
+    "to": "ESP4"
+   },
+   "u182": {
+    "type": "move",
+    "to": "ESP2"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u157": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u166": {
+    "type": "move",
+    "to": "FWA6"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 34,
+   "h": 48,
+   "issued": 31,
+   "bridges": 9,
+   "auto": 2,
+   "mage": 0
+  },
+  "hash": "f84f4e2f72eaa36734af64b0222d26c1017872d5aa22455410c926a8e276c385"
+ },
+ {
+  "turn": 36,
+  "draft": {
+   "u158": {
+    "type": "support",
+    "unit": "u173",
+    "to": "SEA00"
+   },
+   "u159": {
+    "type": "support",
+    "unit": "u153",
+    "to": "SEA24"
+   },
+   "u181": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU0"
+   },
+   "u138": {
+    "type": "move",
+    "to": "FRA5"
+   },
+   "u150": {
+    "type": "support",
+    "unit": "u138",
+    "to": "FRA5"
+   },
+   "u177": {
+    "type": "support",
+    "unit": "u138",
+    "to": "FRA5"
+   },
+   "u145": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u175": {
+    "type": "support",
+    "unit": "u145",
+    "to": "SEA02"
+   },
+   "u152": {
+    "type": "move",
+    "to": "SEA27"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u152",
+    "to": "SEA27"
+   },
+   "u168": {
+    "type": "move",
+    "to": "FRA3"
+   },
+   "u176": {
+    "type": "support",
+    "unit": "u168",
+    "to": "FRA3"
+   },
+   "u162": {
+    "type": "move",
+    "to": "ZAF1"
+   },
+   "u160": {
+    "type": "move",
+    "to": "SEA15"
+   },
+   "u178": {
+    "type": "move",
+    "to": "MOZ1"
+   },
+   "u185": {
+    "type": "move",
+    "to": "MDG1"
+   },
+   "u155": {
+    "type": "move",
+    "to": "ANG1"
+   },
+   "u148": {
+    "type": "move",
+    "to": "NOR2"
+   },
+   "u146": {
+    "type": "move",
+    "to": "BCO1"
+   },
+   "u172": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u165": {
+    "type": "move",
+    "to": "FRA0"
+   },
+   "u166": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u183": {
+    "type": "move",
+    "to": "NOR1"
+   },
+   "u186": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u191": {
+    "type": "move",
+    "to": "CAN3"
+   },
+   "u182": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u188": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u157": {
+    "type": "move",
+    "to": "ITA1"
+   }
+  },
+  "mageTo": "DEU4",
+  "group": 0,
+  "stats": {
+   "c": 35,
+   "h": 49,
+   "issued": 29,
+   "bridges": 12,
+   "auto": 4,
+   "mage": 0
+  },
+  "hash": "3c447161666398c0e4046b6acd6d10220e8784c17f29750b4c34aea62c61f0b0"
+ },
+ {
+  "turn": 37,
+  "draft": {
+   "u158": {
+    "type": "support",
+    "unit": "u173",
+    "to": "SEA00"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u152",
+    "to": "SEA27"
+   },
+   "u154": {
+    "type": "support",
+    "unit": "u152",
+    "to": "SEA27"
+   },
+   "u162": {
+    "type": "support",
+    "unit": "u137",
+    "to": "SEA34"
+   },
+   "u181": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU0"
+   },
+   "u180": {
+    "type": "move",
+    "to": "CAN0"
+   },
+   "u191": {
+    "type": "support",
+    "unit": "u180",
+    "to": "CAN0"
+   },
+   "u178": {
+    "type": "move",
+    "to": "MDG0"
+   },
+   "u185": {
+    "type": "support",
+    "unit": "u178",
+    "to": "MDG0"
+   },
+   "u140": {
+    "type": "move",
+    "to": "BCO0"
+   },
+   "u146": {
+    "type": "support",
+    "unit": "u140",
+    "to": "BCO0"
+   },
+   "u155": {
+    "type": "move",
+    "to": "ANG0"
+   },
+   "u138": {
+    "type": "move",
+    "to": "CHE0"
+   },
+   "u157": {
+    "type": "support",
+    "unit": "u138",
+    "to": "CHE0"
+   },
+   "u165": {
+    "type": "move",
+    "to": "ITA3"
+   },
+   "u159": {
+    "type": "support",
+    "unit": "u165",
+    "to": "ITA3"
+   },
+   "u175": {
+    "type": "move",
+    "to": "HND0"
+   },
+   "u176": {
+    "type": "move",
+    "to": "NIC0"
+   },
+   "u182": {
+    "type": "move",
+    "to": "CRI0"
+   },
+   "u184": {
+    "type": "move",
+    "to": "PAN0"
+   },
+   "u186": {
+    "type": "move",
+    "to": "HTI0"
+   },
+   "u190": {
+    "type": "move",
+    "to": "DOM0"
+   },
+   "u196": {
+    "type": "move",
+    "to": "BWI0"
+   },
+   "u172": {
+    "type": "move",
+    "to": "PRI0"
+   },
+   "u194": {
+    "type": "move",
+    "to": "MOZ1"
+   },
+   "u166": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u170": {
+    "type": "move",
+    "to": "BEA1"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FEA0"
+   },
+   "u161": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u177": {
+    "type": "move",
+    "to": "FRA5"
+   },
+   "u179": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u188": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u151": {
+    "type": "move",
+    "to": "FEA1"
+   },
+   "u163": {
+    "type": "move",
+    "to": "FEA4"
+   },
+   "u169": {
+    "type": "move",
+    "to": "IEA0"
+   },
+   "u174": {
+    "type": "move",
+    "to": "FWA6"
+   }
+  },
+  "mageTo": "COL1",
+  "group": 0,
+  "stats": {
+   "c": 45,
+   "h": 57,
+   "issued": 37,
+   "bridges": 12,
+   "auto": 6,
+   "mage": 1
+  },
+  "hash": "cd3510967172d0497c14218b36f60c1aaaa8605270f5fde72112088fc2a68ccd"
+ },
+ {
+  "turn": 38,
+  "draft": {
+   "u172": {
+    "type": "support",
+    "unit": "u160",
+    "to": "SEA15"
+   },
+   "u175": {
+    "type": "support",
+    "unit": "u160",
+    "to": "SEA15"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u152",
+    "to": "SEA27"
+   },
+   "u154": {
+    "type": "support",
+    "unit": "u152",
+    "to": "SEA27"
+   },
+   "u162": {
+    "type": "move",
+    "to": "ZAF0"
+   },
+   "u194": {
+    "type": "support",
+    "unit": "u162",
+    "to": "ZAF0"
+   },
+   "u198": {
+    "type": "support",
+    "unit": "u162",
+    "to": "ZAF0"
+   },
+   "u195": {
+    "type": "move",
+    "to": "RHO0"
+   },
+   "u170": {
+    "type": "move",
+    "to": "MOZ0"
+   },
+   "u140": {
+    "type": "move",
+    "to": "ANG0"
+   },
+   "u146": {
+    "type": "support",
+    "unit": "u140",
+    "to": "ANG0"
+   },
+   "u157": {
+    "type": "move",
+    "to": "VEN0"
+   },
+   "u200": {
+    "type": "support",
+    "unit": "u157",
+    "to": "VEN0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u157",
+    "to": "VEN0"
+   },
+   "u158": {
+    "type": "move",
+    "to": "USA2"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u158",
+    "to": "USA2"
+   },
+   "u159": {
+    "type": "move",
+    "to": "CUB1"
+   },
+   "u165": {
+    "type": "move",
+    "to": "BWI2"
+   },
+   "u138": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u155": {
+    "type": "move",
+    "to": "RHO1"
+   },
+   "u166": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u176": {
+    "type": "move",
+    "to": "USA0"
+   },
+   "u181": {
+    "type": "move",
+    "to": "LEV1"
+   },
+   "u184": {
+    "type": "move",
+    "to": "TUR1"
+   },
+   "u150": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u161": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u177": {
+    "type": "move",
+    "to": "CHE0"
+   },
+   "u182": {
+    "type": "move",
+    "to": "NIC0"
+   },
+   "u187": {
+    "type": "move",
+    "to": "BEA1"
+   },
+   "u188": {
+    "type": "move",
+    "to": "GRC0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "ZAF1"
+   },
+   "u202": {
+    "type": "move",
+    "to": "FRA4"
+   },
+   "u163": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u169": {
+    "type": "move",
+    "to": "BEA0"
+   },
+   "u174": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u199": {
+    "type": "move",
+    "to": "DEU2"
+   },
+   "u201": {
+    "type": "move",
+    "to": "FEA4"
+   },
+   "u203": {
+    "type": "move",
+    "to": "IEA0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 47,
+   "h": 59,
+   "issued": 38,
+   "bridges": 11,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "f8506d665de01e0c1d058cd116a9436b7c886e38a837a930d2de5322d881e99e"
+ },
+ {
+  "turn": 39,
+  "draft": {
+   "u176": {
+    "type": "support",
+    "unit": "u173",
+    "to": "SEA00"
+   },
+   "u202": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u172": {
+    "type": "support",
+    "unit": "u160",
+    "to": "SEA15"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU0"
+   },
+   "u154": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u154",
+    "to": "PAL0"
+   },
+   "u162": {
+    "type": "move",
+    "to": "RHO0"
+   },
+   "u194": {
+    "type": "support",
+    "unit": "u162",
+    "to": "RHO0"
+   },
+   "u195": {
+    "type": "support",
+    "unit": "u162",
+    "to": "RHO0"
+   },
+   "u169": {
+    "type": "move",
+    "to": "MOZ0"
+   },
+   "u197": {
+    "type": "support",
+    "unit": "u169",
+    "to": "MOZ0"
+   },
+   "u175": {
+    "type": "move",
+    "to": "VEN0"
+   },
+   "u200": {
+    "type": "support",
+    "unit": "u175",
+    "to": "VEN0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u175",
+    "to": "VEN0"
+   },
+   "u158": {
+    "type": "move",
+    "to": "USA3"
+   },
+   "u181": {
+    "type": "move",
+    "to": "CUB1"
+   },
+   "u166": {
+    "type": "move",
+    "to": "YUG4"
+   },
+   "u182": {
+    "type": "move",
+    "to": "BWI2"
+   },
+   "u184": {
+    "type": "move",
+    "to": "HND0"
+   },
+   "u188": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u191": {
+    "type": "move",
+    "to": "ESP2"
+   },
+   "u159": {
+    "type": "move",
+    "to": "ESP4"
+   },
+   "u161": {
+    "type": "move",
+    "to": "LEV1"
+   },
+   "u165": {
+    "type": "move",
+    "to": "SMO0"
+   },
+   "u174": {
+    "type": "move",
+    "to": "TUR1"
+   },
+   "u179": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u203": {
+    "type": "move",
+    "to": "BEA0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 50,
+   "h": 67,
+   "issued": 27,
+   "bridges": 11,
+   "auto": 6,
+   "mage": 0
+  },
+  "hash": "1b1a5cde5bdd8930e2c44a7513f829de9fb372d4448d75a2d047d336029c2ee8"
+ },
+ {
+  "turn": 40,
+  "draft": {
+   "u176": {
+    "type": "support",
+    "unit": "u173",
+    "to": "SEA00"
+   },
+   "u202": {
+    "type": "support",
+    "unit": "u141",
+    "to": "SEA04"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u152",
+    "to": "SEA27"
+   },
+   "u154": {
+    "type": "support",
+    "unit": "u152",
+    "to": "SEA27"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU0"
+   },
+   "u166": {
+    "type": "move",
+    "to": "ALB0"
+   },
+   "u188": {
+    "type": "support",
+    "unit": "u166",
+    "to": "ALB0"
+   },
+   "u162": {
+    "type": "move",
+    "to": "HCT0"
+   },
+   "u195": {
+    "type": "support",
+    "unit": "u162",
+    "to": "HCT0"
+   },
+   "u157": {
+    "type": "move",
+    "to": "TUR0"
+   },
+   "u174": {
+    "type": "support",
+    "unit": "u157",
+    "to": "TUR0"
+   },
+   "u172": {
+    "type": "move",
+    "to": "CUB0"
+   },
+   "u181": {
+    "type": "support",
+    "unit": "u172",
+    "to": "CUB0"
+   },
+   "u175": {
+    "type": "move",
+    "to": "COL0"
+   },
+   "u200": {
+    "type": "support",
+    "unit": "u175",
+    "to": "COL0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u175",
+    "to": "COL0"
+   },
+   "u161": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u159": {
+    "type": "support",
+    "unit": "u161",
+    "to": "SEA02"
+   },
+   "u184": {
+    "type": "move",
+    "to": "SLV0"
+   },
+   "u158": {
+    "type": "move",
+    "to": "MEX1"
+   },
+   "u197": {
+    "type": "move",
+    "to": "HCT1"
+   },
+   "u169": {
+    "type": "move",
+    "to": "HCT2"
+   },
+   "u168": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u208": {
+    "type": "move",
+    "to": "HND0"
+   },
+   "u212": {
+    "type": "move",
+    "to": "VEN0"
+   },
+   "u179": {
+    "type": "move",
+    "to": "LEV1"
+   },
+   "u209": {
+    "type": "move",
+    "to": "GRC0"
+   },
+   "u210": {
+    "type": "move",
+    "to": "NIC0"
+   },
+   "u213": {
+    "type": "move",
+    "to": "CAN3"
+   },
+   "u163": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u191": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u140": {
+    "type": "move",
+    "to": "BCO1"
+   },
+   "u165": {
+    "type": "move",
+    "to": "FRA4"
+   },
+   "u214": {
+    "type": "move",
+    "to": "RHO0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 55,
+   "h": 74,
+   "issued": 35,
+   "bridges": 12,
+   "auto": 5,
+   "mage": 0
+  },
+  "hash": "067bdff227f3bac967f2af5ec210236fa6601a7803db4626e40cfac18dc219e5"
+ },
+ {
+  "turn": 41,
+  "draft": {
+   "u159": {
+    "type": "support",
+    "unit": "u161",
+    "to": "SEA02"
+   },
+   "u172": {
+    "type": "support",
+    "unit": "u160",
+    "to": "SEA15"
+   },
+   "u181": {
+    "type": "support",
+    "unit": "u160",
+    "to": "SEA15"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u152",
+    "to": "SEA27"
+   },
+   "u163": {
+    "type": "move",
+    "to": "LEV0"
+   },
+   "u154": {
+    "type": "support",
+    "unit": "u163",
+    "to": "LEV0"
+   },
+   "u157": {
+    "type": "support",
+    "unit": "u163",
+    "to": "LEV0"
+   },
+   "u184": {
+    "type": "move",
+    "to": "GTM0"
+   },
+   "u208": {
+    "type": "support",
+    "unit": "u184",
+    "to": "GTM0"
+   },
+   "u176": {
+    "type": "move",
+    "to": "USA2"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u176",
+    "to": "USA2"
+   },
+   "u165": {
+    "type": "move",
+    "to": "SEA57"
+   },
+   "u158": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u175": {
+    "type": "move",
+    "to": "ECU0"
+   },
+   "u212": {
+    "type": "move",
+    "to": "BRA1"
+   },
+   "u182": {
+    "type": "move",
+    "to": "SEA16"
+   },
+   "u164": {
+    "type": "move",
+    "to": "DEU6"
+   },
+   "u179": {
+    "type": "move",
+    "to": "VEN0"
+   },
+   "u191": {
+    "type": "move",
+    "to": "DEU0"
+   },
+   "u200": {
+    "type": "move",
+    "to": "COL0"
+   },
+   "u202": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u210": {
+    "type": "move",
+    "to": "COL1"
+   },
+   "u221": {
+    "type": "move",
+    "to": "USA0"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u215": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u223": {
+    "type": "move",
+    "to": "USA1"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u187": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u155": {
+    "type": "move",
+    "to": "BCO1"
+   },
+   "u170": {
+    "type": "move",
+    "to": "SUD1"
+   },
+   "u198": {
+    "type": "move",
+    "to": "ANG1"
+   },
+   "u194": {
+    "type": "move",
+    "to": "BEA1"
+   },
+   "u217": {
+    "type": "move",
+    "to": "NAM0"
+   },
+   "u222": {
+    "type": "move",
+    "to": "MOZ1"
+   },
+   "u197": {
+    "type": "move",
+    "to": "ZAF1"
+   }
+  },
+  "mageTo": "BRA1",
+  "group": 0,
+  "stats": {
+   "c": 59,
+   "h": 76,
+   "issued": 36,
+   "bridges": 14,
+   "auto": 2,
+   "mage": 0
+  },
+  "hash": "201120e9d963422228eaec86f3d88c6967df8b76f97e3550b9df13f18ed96ced"
+ },
+ {
+  "turn": 42,
+  "draft": {
+   "u213": {
+    "type": "support",
+    "unit": "u173",
+    "to": "SEA00"
+   },
+   "u158": {
+    "type": "support",
+    "unit": "u182",
+    "to": "SEA16"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u191",
+    "to": "DEU0"
+   },
+   "u136": {
+    "type": "move",
+    "to": "SUR0"
+   },
+   "u212": {
+    "type": "support",
+    "unit": "u136",
+    "to": "SUR0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u136",
+    "to": "SUR0"
+   },
+   "u175": {
+    "type": "move",
+    "to": "PER0"
+   },
+   "u200": {
+    "type": "support",
+    "unit": "u175",
+    "to": "PER0"
+   },
+   "u154": {
+    "type": "move",
+    "to": "PAL1"
+   },
+   "u163": {
+    "type": "support",
+    "unit": "u154",
+    "to": "PAL1"
+   },
+   "u157": {
+    "type": "move",
+    "to": "BWI3"
+   },
+   "u184": {
+    "type": "support",
+    "unit": "u157",
+    "to": "BWI3"
+   },
+   "u159": {
+    "type": "move",
+    "to": "BWI4"
+   },
+   "u179": {
+    "type": "support",
+    "unit": "u159",
+    "to": "BWI4"
+   },
+   "u166": {
+    "type": "move",
+    "to": "YUG4"
+   },
+   "u188": {
+    "type": "support",
+    "unit": "u166",
+    "to": "YUG4"
+   },
+   "u174": {
+    "type": "move",
+    "to": "BGR0"
+   },
+   "u172": {
+    "type": "move",
+    "to": "BWI1"
+   },
+   "u224": {
+    "type": "move",
+    "to": "USA4"
+   },
+   "u181": {
+    "type": "move",
+    "to": "MEX2"
+   },
+   "u180": {
+    "type": "move",
+    "to": "CAN2"
+   },
+   "u202": {
+    "type": "move",
+    "to": "TUR0"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FWA2"
+   },
+   "u208": {
+    "type": "move",
+    "to": "USA3"
+   },
+   "u209": {
+    "type": "move",
+    "to": "FRA4"
+   },
+   "u210": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u221": {
+    "type": "move",
+    "to": "CAN0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "ITA0"
+   },
+   "u227": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u192": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u215": {
+    "type": "move",
+    "to": "TUR1"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u187": {
+    "type": "move",
+    "to": "EGY2"
+   },
+   "u206": {
+    "type": "move",
+    "to": "FEA0"
+   },
+   "u211": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u207": {
+    "type": "move",
+    "to": "IEA0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "IEA2"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 62,
+   "h": 87,
+   "issued": 38,
+   "bridges": 14,
+   "auto": 8,
+   "mage": 0
+  },
+  "hash": "67beb23d5d46a34193ef84b5d405c8559eb2e5117ef0ea83dac686f92c265308"
+ },
+ {
+  "turn": 43,
+  "draft": {
+   "u213": {
+    "type": "support",
+    "unit": "u173",
+    "to": "SEA00"
+   },
+   "u158": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u181": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u191",
+    "to": "DEU0"
+   },
+   "u163": {
+    "type": "move",
+    "to": "TUR2"
+   },
+   "u202": {
+    "type": "support",
+    "unit": "u163",
+    "to": "TUR2"
+   },
+   "u175": {
+    "type": "move",
+    "to": "PER1"
+   },
+   "u212": {
+    "type": "support",
+    "unit": "u175",
+    "to": "PER1"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u175",
+    "to": "PER1"
+   },
+   "u136": {
+    "type": "move",
+    "to": "GUF0"
+   },
+   "u180": {
+    "type": "move",
+    "to": "CAN1"
+   },
+   "u154": {
+    "type": "move",
+    "to": "SAU1"
+   },
+   "u224": {
+    "type": "move",
+    "to": "USA6"
+   },
+   "u233": {
+    "type": "move",
+    "to": "YUG2"
+   },
+   "u146": {
+    "type": "move",
+    "to": "FWA0"
+   },
+   "u157": {
+    "type": "move",
+    "to": "SUR0"
+   },
+   "u159": {
+    "type": "move",
+    "to": "LEV0"
+   },
+   "u176": {
+    "type": "move",
+    "to": "CAN2"
+   },
+   "u140": {
+    "type": "move",
+    "to": "FWA2"
+   },
+   "u192": {
+    "type": "move",
+    "to": "GRC0"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u187": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u155": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u195": {
+    "type": "move",
+    "to": "BCO1"
+   },
+   "u162": {
+    "type": "move",
+    "to": "RHO1"
+   },
+   "u169": {
+    "type": "move",
+    "to": "ZAF1"
+   },
+   "u208": {
+    "type": "move",
+    "to": "USA4"
+   },
+   "u227": {
+    "type": "move",
+    "to": "PAL1"
+   },
+   "u230": {
+    "type": "move",
+    "to": "USA2"
+   },
+   "u232": {
+    "type": "move",
+    "to": "BWI4"
+   },
+   "u234": {
+    "type": "move",
+    "to": "BWI3"
+   },
+   "u236": {
+    "type": "move",
+    "to": "USA3"
+   },
+   "u215": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u237": {
+    "type": "move",
+    "to": "ITA2"
+   },
+   "u238": {
+    "type": "move",
+    "to": "HND0"
+   },
+   "u211": {
+    "type": "move",
+    "to": "EGY2"
+   },
+   "u207": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "IEA0"
+   },
+   "u219": {
+    "type": "move",
+    "to": "HCT0"
+   },
+   "u225": {
+    "type": "move",
+    "to": "IEA2"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 65,
+   "h": 90,
+   "issued": 40,
+   "bridges": 14,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "78924bab38be5c4838365ab6091bff684e99586f2929be3564bfd5bbc1060791"
+ },
+ {
+  "turn": 44,
+  "draft": {
+   "u158": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u181": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u191": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU6"
+   },
+   "u166": {
+    "type": "move",
+    "to": "BGR0"
+   },
+   "u174": {
+    "type": "support",
+    "unit": "u166",
+    "to": "BGR0"
+   },
+   "u188": {
+    "type": "support",
+    "unit": "u166",
+    "to": "BGR0"
+   },
+   "u233": {
+    "type": "move",
+    "to": "YUG0"
+   },
+   "u159": {
+    "type": "move",
+    "to": "IRQ0"
+   },
+   "u163": {
+    "type": "support",
+    "unit": "u159",
+    "to": "IRQ0"
+   },
+   "u227": {
+    "type": "support",
+    "unit": "u159",
+    "to": "IRQ0"
+   },
+   "u154": {
+    "type": "move",
+    "to": "SAU0"
+   },
+   "u175": {
+    "type": "move",
+    "to": "BOL0"
+   },
+   "u212": {
+    "type": "support",
+    "unit": "u175",
+    "to": "BOL0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u175",
+    "to": "BOL0"
+   },
+   "u138": {
+    "type": "move",
+    "to": "DEU4"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u138",
+    "to": "DEU4"
+   },
+   "u168": {
+    "type": "support",
+    "unit": "u138",
+    "to": "DEU4"
+   },
+   "u208": {
+    "type": "move",
+    "to": "USA5"
+   },
+   "u224": {
+    "type": "support",
+    "unit": "u208",
+    "to": "USA5"
+   },
+   "u136": {
+    "type": "move",
+    "to": "BRA4"
+   },
+   "u157": {
+    "type": "support",
+    "unit": "u136",
+    "to": "BRA4"
+   },
+   "u176": {
+    "type": "move",
+    "to": "CAN4"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u176",
+    "to": "CAN4"
+   },
+   "u146": {
+    "type": "move",
+    "to": "SEA17"
+   },
+   "u177": {
+    "type": "move",
+    "to": "CHE0"
+   },
+   "u192": {
+    "type": "move",
+    "to": "LEV0"
+   },
+   "u187": {
+    "type": "move",
+    "to": "GRC0"
+   },
+   "u199": {
+    "type": "move",
+    "to": "FRA5"
+   },
+   "u155": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u140": {
+    "type": "move",
+    "to": "ALG2"
+   },
+   "u241": {
+    "type": "move",
+    "to": "PER1"
+   },
+   "u221": {
+    "type": "move",
+    "to": "CAN2"
+   },
+   "u230": {
+    "type": "move",
+    "to": "USA4"
+   },
+   "u239": {
+    "type": "move",
+    "to": "PER0"
+   },
+   "u213": {
+    "type": "move",
+    "to": "CAN0"
+   },
+   "u211": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u240": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u207": {
+    "type": "move",
+    "to": "EGY2"
+   },
+   "u197": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u203": {
+    "type": "move",
+    "to": "IEA0"
+   },
+   "u222": {
+    "type": "move",
+    "to": "BEA0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 68,
+   "h": 93,
+   "issued": 42,
+   "bridges": 14,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "6c8b43d46c3a185b1433c6d3d73b3b90a1bf23fd9e95afb7a3f2eb9b3d60d939"
+ },
+ {
+  "turn": 45,
+  "draft": {
+   "u243": {
+    "type": "support",
+    "unit": "u233",
+    "to": "YUG2"
+   },
+   "u154": {
+    "type": "move",
+    "to": "SAU0"
+   },
+   "u159": {
+    "type": "support",
+    "unit": "u154",
+    "to": "SAU0"
+   },
+   "u227": {
+    "type": "support",
+    "unit": "u154",
+    "to": "SAU0"
+   },
+   "u157": {
+    "type": "move",
+    "to": "MEX0"
+   },
+   "u158": {
+    "type": "support",
+    "unit": "u157",
+    "to": "MEX0"
+   },
+   "u164": {
+    "type": "move",
+    "to": "DEU7"
+   },
+   "u191": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU7"
+   },
+   "u136": {
+    "type": "move",
+    "to": "BRA5"
+   },
+   "u175": {
+    "type": "support",
+    "unit": "u136",
+    "to": "BRA5"
+   },
+   "u176": {
+    "type": "move",
+    "to": "USA7"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u176",
+    "to": "USA7"
+   },
+   "u166": {
+    "type": "move",
+    "to": "ROU1"
+   },
+   "u241": {
+    "type": "move",
+    "to": "CHL1"
+   },
+   "u163": {
+    "type": "move",
+    "to": "SUN21"
+   },
+   "u168": {
+    "type": "move",
+    "to": "YUG3"
+   },
+   "u174": {
+    "type": "move",
+    "to": "BGR0"
+   },
+   "u188": {
+    "type": "move",
+    "to": "ESP4"
+   },
+   "u192": {
+    "type": "move",
+    "to": "TUR2"
+   },
+   "u202": {
+    "type": "move",
+    "to": "SMO0"
+   },
+   "u140": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u179": {
+    "type": "move",
+    "to": "ESP2"
+   },
+   "u187": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u155": {
+    "type": "move",
+    "to": "LEV0"
+   },
+   "u170": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u197": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u184": {
+    "type": "move",
+    "to": "SUR0"
+   },
+   "u181": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u194": {
+    "type": "move",
+    "to": "SUD1"
+   },
+   "u212": {
+    "type": "move",
+    "to": "BRA4"
+   },
+   "u209": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u215": {
+    "type": "move",
+    "to": "TUR0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "ESP6"
+   },
+   "u226": {
+    "type": "move",
+    "to": "TUR1"
+   },
+   "u232": {
+    "type": "move",
+    "to": "BRA1"
+   },
+   "u239": {
+    "type": "move",
+    "to": "PER1"
+   },
+   "u211": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u237": {
+    "type": "move",
+    "to": "ITA0"
+   },
+   "u207": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u203": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u225": {
+    "type": "move",
+    "to": "IEA0"
+   },
+   "u238": {
+    "type": "move",
+    "to": "BWI4"
+   },
+   "u242": {
+    "type": "move",
+    "to": "BEA1"
+   },
+   "u234": {
+    "type": "move",
+    "to": "VEN0"
+   },
+   "u213": {
+    "type": "move",
+    "to": "USA0"
+   },
+   "u236": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u245": {
+    "type": "move",
+    "to": "USA3"
+   }
+  },
+  "mageTo": "ROU1",
+  "group": 0,
+  "stats": {
+   "c": 70,
+   "h": 99,
+   "issued": 49,
+   "bridges": 12,
+   "auto": 4,
+   "mage": 0
+  },
+  "hash": "e2119417ea71a5c044a018d04b9faf13d6f65c845dbfbd478fbcb7e4808897a7"
+ },
+ {
+  "turn": 46,
+  "draft": {
+   "u157": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u243": {
+    "type": "support",
+    "unit": "u233",
+    "to": "YUG2"
+   },
+   "u175": {
+    "type": "support",
+    "unit": "u136",
+    "to": "BRA5"
+   },
+   "u138": {
+    "type": "move",
+    "to": "HUN0"
+   },
+   "u166": {
+    "type": "support",
+    "unit": "u138",
+    "to": "HUN0"
+   },
+   "u168": {
+    "type": "support",
+    "unit": "u138",
+    "to": "HUN0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u138",
+    "to": "HUN0"
+   },
+   "u159": {
+    "type": "move",
+    "to": "IRN0"
+   },
+   "u163": {
+    "type": "support",
+    "unit": "u159",
+    "to": "IRN0"
+   },
+   "u140": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u188": {
+    "type": "support",
+    "unit": "u140",
+    "to": "SEA02"
+   },
+   "u158": {
+    "type": "move",
+    "to": "SEA00"
+   },
+   "u213": {
+    "type": "support",
+    "unit": "u158",
+    "to": "SEA00"
+   },
+   "u154": {
+    "type": "move",
+    "to": "OMN0"
+   },
+   "u246": {
+    "type": "move",
+    "to": "YEM0"
+   },
+   "u241": {
+    "type": "move",
+    "to": "ARG1"
+   },
+   "u164": {
+    "type": "move",
+    "to": "POL3"
+   },
+   "u147": {
+    "type": "move",
+    "to": "DEU4"
+   },
+   "u155": {
+    "type": "move",
+    "to": "IRQ0"
+   },
+   "u191": {
+    "type": "move",
+    "to": "DEU7"
+   },
+   "u199": {
+    "type": "move",
+    "to": "FRA0"
+   },
+   "u150": {
+    "type": "move",
+    "to": "BEL0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "LEV0"
+   },
+   "u170": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u203": {
+    "type": "move",
+    "to": "EGY2"
+   },
+   "u149": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u194": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u202": {
+    "type": "move",
+    "to": "FRA4"
+   },
+   "u169": {
+    "type": "move",
+    "to": "IEA2"
+   },
+   "u181": {
+    "type": "move",
+    "to": "COL1"
+   },
+   "u176": {
+    "type": "move",
+    "to": "CAN4"
+   },
+   "u227": {
+    "type": "move",
+    "to": "SAU0"
+   },
+   "u210": {
+    "type": "move",
+    "to": "GBR0"
+   },
+   "u211": {
+    "type": "move",
+    "to": "PAL1"
+   },
+   "u240": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u207": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u242": {
+    "type": "move",
+    "to": "SUD1"
+   },
+   "u251": {
+    "type": "move",
+    "to": "PAN0"
+   },
+   "u208": {
+    "type": "move",
+    "to": "MEX1"
+   },
+   "u248": {
+    "type": "move",
+    "to": "CRI0"
+   },
+   "u234": {
+    "type": "move",
+    "to": "NIC0"
+   },
+   "u228": {
+    "type": "move",
+    "to": "ZAF1"
+   },
+   "u236": {
+    "type": "move",
+    "to": "HND0"
+   },
+   "u224": {
+    "type": "move",
+    "to": "USA5"
+   },
+   "u245": {
+    "type": "move",
+    "to": "USA3"
+   },
+   "u247": {
+    "type": "move",
+    "to": "USA2"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 73,
+   "h": 101,
+   "issued": 47,
+   "bridges": 13,
+   "auto": 3,
+   "mage": 0
+  },
+  "hash": "3de0a90f6ae4a826be6dd7e93fabacee0a35a90123c75c9bcc91cdc4eb9d66c0"
+ },
+ {
+  "turn": 47,
+  "draft": {
+   "u213": {
+    "type": "support",
+    "unit": "u158",
+    "to": "SEA00"
+   },
+   "u188": {
+    "type": "support",
+    "unit": "u140",
+    "to": "SEA02"
+   },
+   "u157": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u138",
+    "to": "HUN0"
+   },
+   "u175": {
+    "type": "support",
+    "unit": "u136",
+    "to": "BRA5"
+   },
+   "u166": {
+    "type": "move",
+    "to": "ROU0"
+   },
+   "u174": {
+    "type": "support",
+    "unit": "u166",
+    "to": "ROU0"
+   },
+   "u233": {
+    "type": "move",
+    "to": "YUG0"
+   },
+   "u243": {
+    "type": "support",
+    "unit": "u233",
+    "to": "YUG0"
+   },
+   "u164": {
+    "type": "move",
+    "to": "POL2"
+   },
+   "u191": {
+    "type": "support",
+    "unit": "u164",
+    "to": "POL2"
+   },
+   "u253": {
+    "type": "move",
+    "to": "DEU6"
+   },
+   "u155": {
+    "type": "move",
+    "to": "IRQ1"
+   },
+   "u159": {
+    "type": "support",
+    "unit": "u155",
+    "to": "IRQ1"
+   },
+   "u227": {
+    "type": "support",
+    "unit": "u155",
+    "to": "IRQ1"
+   },
+   "u150": {
+    "type": "move",
+    "to": "SEA04"
+   },
+   "u199": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u163": {
+    "type": "move",
+    "to": "SUN2"
+   },
+   "u241": {
+    "type": "move",
+    "to": "ARG2"
+   },
+   "u154": {
+    "type": "move",
+    "to": "GLF2"
+   },
+   "u184": {
+    "type": "move",
+    "to": "CAN3"
+   },
+   "u179": {
+    "type": "move",
+    "to": "SUR0"
+   },
+   "u187": {
+    "type": "move",
+    "to": "ALB0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "IRQ0"
+   },
+   "u181": {
+    "type": "move",
+    "to": "USA1"
+   },
+   "u170": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u149": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u195": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u162": {
+    "type": "move",
+    "to": "BCO1"
+   },
+   "u208": {
+    "type": "move",
+    "to": "VEN0"
+   },
+   "u221": {
+    "type": "move",
+    "to": "CAN0"
+   },
+   "u230": {
+    "type": "move",
+    "to": "CAN2"
+   },
+   "u240": {
+    "type": "move",
+    "to": "LEV0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u224": {
+    "type": "move",
+    "to": "USA4"
+   },
+   "u248": {
+    "type": "move",
+    "to": "COL1"
+   },
+   "u234": {
+    "type": "move",
+    "to": "MEX1"
+   },
+   "u214": {
+    "type": "move",
+    "to": "RHO1"
+   },
+   "u228": {
+    "type": "move",
+    "to": "BEA1"
+   },
+   "u236": {
+    "type": "move",
+    "to": "CRI0"
+   }
+  },
+  "mageTo": "SAU0",
+  "group": 0,
+  "stats": {
+   "c": 75,
+   "h": 105,
+   "issued": 41,
+   "bridges": 14,
+   "auto": 3,
+   "mage": 0
+  },
+  "hash": "9ac694ad074d344845f73c78804515283840bf8e0614d11ebe21d1c85e0327c0"
+ },
+ {
+  "turn": 48,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u158",
+    "to": "SEA00"
+   },
+   "u212": {
+    "type": "support",
+    "unit": "u146",
+    "to": "SEA17"
+   },
+   "u191": {
+    "type": "support",
+    "unit": "u164",
+    "to": "POL2"
+   },
+   "u259": {
+    "type": "support",
+    "unit": "u163",
+    "to": "SUN2"
+   },
+   "u138": {
+    "type": "move",
+    "to": "SVK0"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u138",
+    "to": "SVK0"
+   },
+   "u155": {
+    "type": "move",
+    "to": "GLF0"
+   },
+   "u227": {
+    "type": "support",
+    "unit": "u155",
+    "to": "GLF0"
+   },
+   "u136": {
+    "type": "move",
+    "to": "PRY0"
+   },
+   "u175": {
+    "type": "support",
+    "unit": "u136",
+    "to": "PRY0"
+   },
+   "u241": {
+    "type": "move",
+    "to": "ARG0"
+   },
+   "u166": {
+    "type": "move",
+    "to": "SUN10"
+   },
+   "u256": {
+    "type": "support",
+    "unit": "u166",
+    "to": "SUN10"
+   },
+   "u168": {
+    "type": "move",
+    "to": "YUG1"
+   },
+   "u233": {
+    "type": "support",
+    "unit": "u168",
+    "to": "YUG1"
+   },
+   "u149": {
+    "type": "move",
+    "to": "SEA10"
+   },
+   "u184": {
+    "type": "support",
+    "unit": "u149",
+    "to": "SEA10"
+   },
+   "u159": {
+    "type": "move",
+    "to": "SUN16"
+   },
+   "u192": {
+    "type": "move",
+    "to": "IRN0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "IRQ1"
+   },
+   "u170": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u187": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u199": {
+    "type": "move",
+    "to": "DNK0"
+   },
+   "u188": {
+    "type": "move",
+    "to": "NLD0"
+   },
+   "u194": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u157": {
+    "type": "move",
+    "to": "NIC0"
+   },
+   "u213": {
+    "type": "move",
+    "to": "HND0"
+   },
+   "u180": {
+    "type": "move",
+    "to": "USA6"
+   },
+   "u215": {
+    "type": "move",
+    "to": "TUR2"
+   },
+   "u240": {
+    "type": "move",
+    "to": "IRQ0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "LEV0"
+   },
+   "u250": {
+    "type": "move",
+    "to": "TUR0"
+   },
+   "u254": {
+    "type": "move",
+    "to": "NOR0"
+   },
+   "u260": {
+    "type": "move",
+    "to": "SWE1"
+   },
+   "u225": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u222": {
+    "type": "move",
+    "to": "IEA0"
+   },
+   "u234": {
+    "type": "move",
+    "to": "GTM0"
+   },
+   "u224": {
+    "type": "move",
+    "to": "MEX1"
+   },
+   "u245": {
+    "type": "move",
+    "to": "SLV0"
+   },
+   "u230": {
+    "type": "move",
+    "to": "USA4"
+   },
+   "u247": {
+    "type": "move",
+    "to": "USA3"
+   },
+   "u221": {
+    "type": "move",
+    "to": "CAN2"
+   }
+  },
+  "mageTo": "BRA5",
+  "group": 0,
+  "stats": {
+   "c": 78,
+   "h": 113,
+   "issued": 43,
+   "bridges": 15,
+   "auto": 6,
+   "mage": 0
+  },
+  "hash": "cece58bf46a30f8edc87d9ee87b920af3136d834ebf8e57bf9abf6a7d6a4b905"
+ },
+ {
+  "turn": 49,
+  "draft": {
+   "u157": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u265": {
+    "type": "support",
+    "unit": "u138",
+    "to": "SVK0"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u267",
+    "to": "BRA5"
+   },
+   "u166": {
+    "type": "move",
+    "to": "SUN0"
+   },
+   "u163": {
+    "type": "support",
+    "unit": "u166",
+    "to": "SUN0"
+   },
+   "u241": {
+    "type": "move",
+    "to": "ARG0"
+   },
+   "u263": {
+    "type": "support",
+    "unit": "u241",
+    "to": "ARG0"
+   },
+   "u164": {
+    "type": "move",
+    "to": "DEU6"
+   },
+   "u191": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU6"
+   },
+   "u168": {
+    "type": "move",
+    "to": "YUG2"
+   },
+   "u233": {
+    "type": "support",
+    "unit": "u168",
+    "to": "YUG2"
+   },
+   "u192": {
+    "type": "move",
+    "to": "IRN1"
+   },
+   "u197": {
+    "type": "support",
+    "unit": "u192",
+    "to": "IRN1"
+   },
+   "u159": {
+    "type": "move",
+    "to": "AFG0"
+   },
+   "u227": {
+    "type": "move",
+    "to": "GLF1"
+   },
+   "u215": {
+    "type": "move",
+    "to": "IRN0"
+   },
+   "u154": {
+    "type": "move",
+    "to": "SAU0"
+   },
+   "u188": {
+    "type": "move",
+    "to": "DEU2"
+   },
+   "u203": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u180": {
+    "type": "move",
+    "to": "USA5"
+   },
+   "u181": {
+    "type": "move",
+    "to": "FRA0"
+   },
+   "u184": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u194": {
+    "type": "move",
+    "to": "GRC0"
+   },
+   "u195": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u213": {
+    "type": "move",
+    "to": "BEL0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "TUR2"
+   },
+   "u248": {
+    "type": "move",
+    "to": "LEV0"
+   },
+   "u251": {
+    "type": "move",
+    "to": "COL1"
+   },
+   "u236": {
+    "type": "move",
+    "to": "NLD0"
+   },
+   "u225": {
+    "type": "move",
+    "to": "EGY2"
+   },
+   "u222": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u242": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u228": {
+    "type": "move",
+    "to": "SUD1"
+   },
+   "u234": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u245": {
+    "type": "move",
+    "to": "ITA2"
+   },
+   "u264": {
+    "type": "move",
+    "to": "LEV1"
+   },
+   "u224": {
+    "type": "move",
+    "to": "PAN0"
+   },
+   "u230": {
+    "type": "move",
+    "to": "MEX1"
+   },
+   "u247": {
+    "type": "move",
+    "to": "FRA2"
+   },
+   "u262": {
+    "type": "move",
+    "to": "USA6"
+   }
+  },
+  "mageTo": "POL2",
+  "group": 0,
+  "stats": {
+   "c": 79,
+   "h": 116,
+   "issued": 41,
+   "bridges": 14,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "4c0780237a1b9608c33c54cb4c47268425ebfb4040770fc3ac2bd179d5466bc3"
+ },
+ {
+  "turn": 50,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u210": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u157": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u138",
+    "to": "SVK0"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u267",
+    "to": "BRA5"
+   },
+   "u168": {
+    "type": "move",
+    "to": "ALB0"
+   },
+   "u187": {
+    "type": "support",
+    "unit": "u168",
+    "to": "ALB0"
+   },
+   "u164": {
+    "type": "move",
+    "to": "POL0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u164",
+    "to": "POL0"
+   },
+   "u159": {
+    "type": "move",
+    "to": "AFG0"
+   },
+   "u192": {
+    "type": "support",
+    "unit": "u159",
+    "to": "AFG0"
+   },
+   "u257": {
+    "type": "move",
+    "to": "CHL0"
+   },
+   "u263": {
+    "type": "support",
+    "unit": "u257",
+    "to": "CHL0"
+   },
+   "u166": {
+    "type": "move",
+    "to": "SUN10"
+   },
+   "u256": {
+    "type": "support",
+    "unit": "u166",
+    "to": "SUN10"
+   },
+   "u241": {
+    "type": "move",
+    "to": "URY0"
+   },
+   "u272": {
+    "type": "move",
+    "to": "SEA21"
+   },
+   "u163": {
+    "type": "move",
+    "to": "SUN3"
+   },
+   "u215": {
+    "type": "move",
+    "to": "IRN2"
+   },
+   "u179": {
+    "type": "move",
+    "to": "ESP2"
+   },
+   "u191": {
+    "type": "move",
+    "to": "DEU6"
+   },
+   "u209": {
+    "type": "move",
+    "to": "ESP4"
+   },
+   "u170": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u202": {
+    "type": "move",
+    "to": "SMO0"
+   },
+   "u208": {
+    "type": "move",
+    "to": "SUR0"
+   },
+   "u216": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u194": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u199": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u213": {
+    "type": "move",
+    "to": "VEN0"
+   },
+   "u195": {
+    "type": "move",
+    "to": "ESP6"
+   },
+   "u201": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u207": {
+    "type": "move",
+    "to": "ALG0"
+   },
+   "u151": {
+    "type": "move",
+    "to": "FEA4"
+   },
+   "u169": {
+    "type": "move",
+    "to": "BEA0"
+   },
+   "u203": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u259": {
+    "type": "move",
+    "to": "SUN2"
+   },
+   "u223": {
+    "type": "move",
+    "to": "IRN0"
+   },
+   "u250": {
+    "type": "move",
+    "to": "TUR2"
+   },
+   "u270": {
+    "type": "move",
+    "to": "FRA4"
+   },
+   "u242": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u251": {
+    "type": "move",
+    "to": "BEL0"
+   },
+   "u222": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u225": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u234": {
+    "type": "move",
+    "to": "DNK0"
+   },
+   "u264": {
+    "type": "move",
+    "to": "PAN0"
+   },
+   "u224": {
+    "type": "move",
+    "to": "CRI0"
+   },
+   "u230": {
+    "type": "move",
+    "to": "MEX1"
+   },
+   "u245": {
+    "type": "move",
+    "to": "HND0"
+   },
+   "u262": {
+    "type": "move",
+    "to": "USA4"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 84,
+   "h": 123,
+   "issued": 49,
+   "bridges": 15,
+   "auto": 5,
+   "mage": 0
+  },
+  "hash": "b301a7b8f817f12667720d2483ece95cfcbcacb26b29b02603ae576aab5e3d95"
+ },
+ {
+  "turn": 51,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u210": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u256": {
+    "type": "support",
+    "unit": "u166",
+    "to": "SUN10"
+   },
+   "u277": {
+    "type": "support",
+    "unit": "u166",
+    "to": "SUN10"
+   },
+   "u163": {
+    "type": "move",
+    "to": "SUN0"
+   },
+   "u259": {
+    "type": "support",
+    "unit": "u163",
+    "to": "SUN0"
+   },
+   "u164": {
+    "type": "move",
+    "to": "DEU8"
+   },
+   "u261": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU8"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u164",
+    "to": "DEU8"
+   },
+   "u138": {
+    "type": "move",
+    "to": "POL1"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u138",
+    "to": "POL1"
+   },
+   "u157": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u179": {
+    "type": "support",
+    "unit": "u157",
+    "to": "SEA02"
+   },
+   "u257": {
+    "type": "move",
+    "to": "FLK0"
+   },
+   "u159": {
+    "type": "move",
+    "to": "CHN6"
+   },
+   "u136": {
+    "type": "move",
+    "to": "BRA3"
+   },
+   "u278": {
+    "type": "move",
+    "to": "SUN15"
+   },
+   "u192": {
+    "type": "move",
+    "to": "RAJ5"
+   },
+   "u215": {
+    "type": "move",
+    "to": "AFG0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "SUN16"
+   },
+   "u197": {
+    "type": "move",
+    "to": "IRN0"
+   },
+   "u250": {
+    "type": "move",
+    "to": "SUN21"
+   },
+   "u263": {
+    "type": "move",
+    "to": "ARG0"
+   },
+   "u154": {
+    "type": "move",
+    "to": "IRQ1"
+   },
+   "u276": {
+    "type": "move",
+    "to": "TUR2"
+   },
+   "u203": {
+    "type": "move",
+    "to": "GRC0"
+   },
+   "u227": {
+    "type": "move",
+    "to": "SAU0"
+   },
+   "u275": {
+    "type": "move",
+    "to": "LEV0"
+   },
+   "u170": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u195": {
+    "type": "move",
+    "to": "TUR0"
+   },
+   "u225": {
+    "type": "move",
+    "to": "ITA2"
+   },
+   "u222": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u242": {
+    "type": "move",
+    "to": "LEV1"
+   },
+   "u151": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u201": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u228": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u169": {
+    "type": "move",
+    "to": "IEA0"
+   },
+   "u184": {
+    "type": "move",
+    "to": "FRA3"
+   },
+   "u209": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u194": {
+    "type": "move",
+    "to": "ESP6"
+   },
+   "u204": {
+    "type": "move",
+    "to": "FEA4"
+   },
+   "u207": {
+    "type": "move",
+    "to": "ITA3"
+   },
+   "u202": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u245": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u230": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u262": {
+    "type": "move",
+    "to": "MEX1"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 86,
+   "h": 126,
+   "issued": 46,
+   "bridges": 16,
+   "auto": 4,
+   "mage": 0
+  },
+  "hash": "ea8e73e2266299713930ba3469605bdeeaded88df4509f8fdabe146e294c2905"
+ },
+ {
+  "turn": 52,
+  "draft": {
+   "u179": {
+    "type": "support",
+    "unit": "u157",
+    "to": "SEA02"
+   },
+   "u224": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u147": {
+    "type": "support",
+    "unit": "u138",
+    "to": "POL1"
+   },
+   "u166": {
+    "type": "support",
+    "unit": "u163",
+    "to": "SUN0"
+   },
+   "u259": {
+    "type": "support",
+    "unit": "u163",
+    "to": "SUN0"
+   },
+   "u159": {
+    "type": "support",
+    "unit": "u192",
+    "to": "RAJ5"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u267",
+    "to": "BRA5"
+   },
+   "u164": {
+    "type": "move",
+    "to": "POL0"
+   },
+   "u191": {
+    "type": "support",
+    "unit": "u164",
+    "to": "POL0"
+   },
+   "u148": {
+    "type": "move",
+    "to": "SUN1"
+   },
+   "u189": {
+    "type": "support",
+    "unit": "u148",
+    "to": "SUN1"
+   },
+   "u256": {
+    "type": "move",
+    "to": "POL4"
+   },
+   "u265": {
+    "type": "support",
+    "unit": "u256",
+    "to": "POL4"
+   },
+   "u278": {
+    "type": "move",
+    "to": "SUN5"
+   },
+   "u223": {
+    "type": "move",
+    "to": "SUN4"
+   },
+   "u215": {
+    "type": "move",
+    "to": "SUN17"
+   },
+   "u174": {
+    "type": "move",
+    "to": "ROU1"
+   },
+   "u183": {
+    "type": "move",
+    "to": "NOR2"
+   },
+   "u197": {
+    "type": "move",
+    "to": "SUN16"
+   },
+   "u187": {
+    "type": "move",
+    "to": "BGR0"
+   },
+   "u168": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u228": {
+    "type": "move",
+    "to": "EGY2"
+   },
+   "u169": {
+    "type": "move",
+    "to": "SUD0"
+   },
+   "u201": {
+    "type": "move",
+    "to": "EGY1"
+   },
+   "u221": {
+    "type": "move",
+    "to": "USA4"
+   },
+   "u261": {
+    "type": "move",
+    "to": "DEU8"
+   },
+   "u240": {
+    "type": "move",
+    "to": "IRN0"
+   },
+   "u254": {
+    "type": "move",
+    "to": "NOR1"
+   },
+   "u234": {
+    "type": "move",
+    "to": "NOR0"
+   },
+   "u245": {
+    "type": "move",
+    "to": "DNK0"
+   },
+   "u230": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u262": {
+    "type": "move",
+    "to": "NIC0"
+   }
+  },
+  "mageTo": "FIN1",
+  "group": 0,
+  "stats": {
+   "c": 86,
+   "h": 132,
+   "issued": 33,
+   "bridges": 16,
+   "auto": 6,
+   "mage": 0
+  },
+  "hash": "826bb9a21f5b6fd5be1420c5e1c39db9526880f63df64dff332d0c6be1491df5"
+ },
+ {
+  "turn": 53,
+  "draft": {
+   "u179": {
+    "type": "support",
+    "unit": "u157",
+    "to": "SEA02"
+   },
+   "u224": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u148": {
+    "type": "support",
+    "unit": "u163",
+    "to": "SUN0"
+   },
+   "u159": {
+    "type": "support",
+    "unit": "u192",
+    "to": "RAJ5"
+   },
+   "u136": {
+    "type": "support",
+    "unit": "u267",
+    "to": "BRA5"
+   },
+   "u189": {
+    "type": "move",
+    "to": "FIN0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u189",
+    "to": "FIN0"
+   },
+   "u164": {
+    "type": "move",
+    "to": "POL6"
+   },
+   "u256": {
+    "type": "support",
+    "unit": "u164",
+    "to": "POL6"
+   },
+   "u166": {
+    "type": "move",
+    "to": "SUN12"
+   },
+   "u259": {
+    "type": "support",
+    "unit": "u166",
+    "to": "SUN12"
+   },
+   "u278": {
+    "type": "move",
+    "to": "MNG0"
+   },
+   "u174": {
+    "type": "move",
+    "to": "SUN10"
+   },
+   "u223": {
+    "type": "move",
+    "to": "SUN5"
+   },
+   "u167": {
+    "type": "move",
+    "to": "FIN1"
+   },
+   "u187": {
+    "type": "move",
+    "to": "ROU1"
+   },
+   "u191": {
+    "type": "move",
+    "to": "POL0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "SUN15"
+   },
+   "u168": {
+    "type": "move",
+    "to": "BGR0"
+   },
+   "u193": {
+    "type": "move",
+    "to": "SWE2"
+   },
+   "u195": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u170": {
+    "type": "move",
+    "to": "TUR0"
+   },
+   "u207": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u201": {
+    "type": "move",
+    "to": "ITA3"
+   },
+   "u222": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u176": {
+    "type": "move",
+    "to": "CAN2"
+   },
+   "u253": {
+    "type": "move",
+    "to": "DEU6"
+   },
+   "u290": {
+    "type": "move",
+    "to": "ARG1"
+   },
+   "u286": {
+    "type": "move",
+    "to": "HND0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 89,
+   "h": 135,
+   "issued": 29,
+   "bridges": 16,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "c2383024e0aff4a52cef9137a7a29837c182ac9c7036693554e025825862e8e6"
+ },
+ {
+  "turn": 54,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u212": {
+    "type": "support",
+    "unit": "u146",
+    "to": "SEA17"
+   },
+   "u148": {
+    "type": "move",
+    "to": "LVA0"
+   },
+   "u164": {
+    "type": "support",
+    "unit": "u148",
+    "to": "LVA0"
+   },
+   "u261": {
+    "type": "move",
+    "to": "LTU0"
+   },
+   "u136": {
+    "type": "move",
+    "to": "BRA0"
+   },
+   "u267": {
+    "type": "support",
+    "unit": "u136",
+    "to": "BRA0"
+   },
+   "u159": {
+    "type": "move",
+    "to": "CHN5"
+   },
+   "u278": {
+    "type": "support",
+    "unit": "u159",
+    "to": "CHN5"
+   },
+   "u163": {
+    "type": "move",
+    "to": "SUN13"
+   },
+   "u174": {
+    "type": "support",
+    "unit": "u163",
+    "to": "SUN13"
+   },
+   "u223": {
+    "type": "move",
+    "to": "SUN6"
+   },
+   "u167": {
+    "type": "move",
+    "to": "SUN1"
+   },
+   "u166": {
+    "type": "move",
+    "to": "SUN0"
+   },
+   "u193": {
+    "type": "move",
+    "to": "FIN1"
+   },
+   "u151": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u162": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u199": {
+    "type": "move",
+    "to": "DEU0"
+   },
+   "u202": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u228": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u194": {
+    "type": "move",
+    "to": "EGY1"
+   },
+   "u179": {
+    "type": "move",
+    "to": "ESP6"
+   },
+   "u220": {
+    "type": "move",
+    "to": "BCO1"
+   },
+   "u180": {
+    "type": "move",
+    "to": "MEX1"
+   },
+   "u241": {
+    "type": "move",
+    "to": "BRA3"
+   },
+   "u260": {
+    "type": "move",
+    "to": "SWE2"
+   },
+   "u292": {
+    "type": "move",
+    "to": "DEU8"
+   },
+   "u264": {
+    "type": "move",
+    "to": "SWE1"
+   },
+   "u242": {
+    "type": "move",
+    "to": "PAN0"
+   },
+   "u236": {
+    "type": "move",
+    "to": "LEV1"
+   },
+   "u230": {
+    "type": "move",
+    "to": "NLD0"
+   },
+   "u247": {
+    "type": "move",
+    "to": "FRA1"
+   }
+  },
+  "mageTo": "CHN6",
+  "group": 0,
+  "stats": {
+   "c": 91,
+   "h": 137,
+   "issued": 33,
+   "bridges": 16,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "0c7006cc36cc19ff9b565e250f2d5cda2e2a16fef7ec5d02d1805491d6e8f472"
+ },
+ {
+  "turn": 55,
+  "draft": {
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u282": {
+    "type": "support",
+    "unit": "u192",
+    "to": "RAJ5"
+   },
+   "u148": {
+    "type": "move",
+    "to": "LTU0"
+   },
+   "u164": {
+    "type": "support",
+    "unit": "u148",
+    "to": "LTU0"
+   },
+   "u136": {
+    "type": "move",
+    "to": "BRA2"
+   },
+   "u212": {
+    "type": "support",
+    "unit": "u136",
+    "to": "BRA2"
+   },
+   "u159": {
+    "type": "move",
+    "to": "TIB0"
+   },
+   "u278": {
+    "type": "move",
+    "to": "MJG0"
+   },
+   "u167": {
+    "type": "move",
+    "to": "EST0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "SUN7"
+   },
+   "u197": {
+    "type": "move",
+    "to": "CHN6"
+   },
+   "u174": {
+    "type": "move",
+    "to": "SUN12"
+   },
+   "u183": {
+    "type": "move",
+    "to": "SUN1"
+   },
+   "u187": {
+    "type": "move",
+    "to": "SUN10"
+   },
+   "u169": {
+    "type": "move",
+    "to": "EGY2"
+   },
+   "u202": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u181": {
+    "type": "move",
+    "to": "TUN0"
+   },
+   "u179": {
+    "type": "move",
+    "to": "ALG0"
+   },
+   "u207": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u201": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u222": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u233": {
+    "type": "move",
+    "to": "ROU1"
+   },
+   "u293": {
+    "type": "move",
+    "to": "SUN15"
+   },
+   "u285": {
+    "type": "move",
+    "to": "SUN16"
+   },
+   "u254": {
+    "type": "move",
+    "to": "NOR2"
+   },
+   "u274": {
+    "type": "move",
+    "to": "YUG0"
+   },
+   "u264": {
+    "type": "move",
+    "to": "NOR1"
+   },
+   "u270": {
+    "type": "move",
+    "to": "SWE1"
+   }
+  },
+  "mageTo": "MJG0",
+  "group": 0,
+  "stats": {
+   "c": 95,
+   "h": 140,
+   "issued": 29,
+   "bridges": 15,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "72698152780d02dddaec64ee807992c34057758bed857da0710883cd5c950ea3"
+ },
+ {
+  "turn": 56,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u210": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u197": {
+    "type": "support",
+    "unit": "u296",
+    "to": "MNG0"
+   },
+   "u282": {
+    "type": "support",
+    "unit": "u192",
+    "to": "RAJ5"
+   },
+   "u278": {
+    "type": "move",
+    "to": "MAN0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u278",
+    "to": "MAN0"
+   },
+   "u159": {
+    "type": "move",
+    "to": "NPL0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "SUN9"
+   },
+   "u179": {
+    "type": "move",
+    "to": "ESP4"
+   },
+   "u151": {
+    "type": "move",
+    "to": "SMO0"
+   },
+   "u162": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u166": {
+    "type": "move",
+    "to": "SUN3"
+   },
+   "u170": {
+    "type": "move",
+    "to": "ESP6"
+   },
+   "u163": {
+    "type": "move",
+    "to": "SUN0"
+   },
+   "u169": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u194": {
+    "type": "move",
+    "to": "ALG0"
+   },
+   "u164": {
+    "type": "move",
+    "to": "SUN13"
+   },
+   "u148": {
+    "type": "move",
+    "to": "POL6"
+   },
+   "u195": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u207": {
+    "type": "move",
+    "to": "MOR0"
+   },
+   "u222": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u226": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u230": {
+    "type": "move",
+    "to": "ESP2"
+   },
+   "u216": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u206": {
+    "type": "move",
+    "to": "FEA2"
+   },
+   "u209": {
+    "type": "move",
+    "to": "TUN0"
+   },
+   "u228": {
+    "type": "move",
+    "to": "TUR0"
+   },
+   "u202": {
+    "type": "move",
+    "to": "FRA2"
+   },
+   "u201": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u203": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u225": {
+    "type": "move",
+    "to": "EGY1"
+   },
+   "u231": {
+    "type": "move",
+    "to": "FEA0"
+   },
+   "u234": {
+    "type": "move",
+    "to": "NLD0"
+   },
+   "u243": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u245": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u274": {
+    "type": "move",
+    "to": "YUG1"
+   },
+   "u295": {
+    "type": "move",
+    "to": "DEU7"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 96,
+   "h": 142,
+   "issued": 38,
+   "bridges": 15,
+   "auto": 2,
+   "mage": 0
+  },
+  "hash": "76ff4359c702a0f57d8efb26d77d5b32161b54099694ab68c7a20fef28400d2d"
+ },
+ {
+  "turn": 57,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u202": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u159": {
+    "type": "move",
+    "to": "RAJ0"
+   },
+   "u192": {
+    "type": "support",
+    "unit": "u159",
+    "to": "RAJ0"
+   },
+   "u197": {
+    "type": "support",
+    "unit": "u159",
+    "to": "RAJ0"
+   },
+   "u278": {
+    "type": "move",
+    "to": "MAN1"
+   },
+   "u296": {
+    "type": "support",
+    "unit": "u278",
+    "to": "MAN1"
+   },
+   "u299": {
+    "type": "move",
+    "to": "CHN5"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u299",
+    "to": "CHN5"
+   },
+   "u169": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u151": {
+    "type": "support",
+    "unit": "u169",
+    "to": "SEA02"
+   },
+   "u168": {
+    "type": "move",
+    "to": "TUR1"
+   },
+   "u170": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u195": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u179": {
+    "type": "move",
+    "to": "GRC0"
+   },
+   "u194": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u226": {
+    "type": "move",
+    "to": "ALG2"
+   },
+   "u207": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u216": {
+    "type": "move",
+    "to": "ALG0"
+   },
+   "u222": {
+    "type": "move",
+    "to": "NOR0"
+   },
+   "u234": {
+    "type": "move",
+    "to": "SWE1"
+   },
+   "u300": {
+    "type": "move",
+    "to": "BGR0"
+   },
+   "u274": {
+    "type": "move",
+    "to": "YUG0"
+   },
+   "u279": {
+    "type": "move",
+    "to": "YUG4"
+   },
+   "u295": {
+    "type": "move",
+    "to": "POL3"
+   },
+   "u230": {
+    "type": "move",
+    "to": "DNK0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 95,
+   "h": 142,
+   "issued": 26,
+   "bridges": 16,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "159d912eee2733b25f84ca329e046502e0fceac2aabdb7ce7e47bca5e0a68008"
+ },
+ {
+  "turn": 58,
+  "draft": {
+   "u151": {
+    "type": "support",
+    "unit": "u169",
+    "to": "SEA02"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u192": {
+    "type": "support",
+    "unit": "u159",
+    "to": "RAJ0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "TIB0"
+   },
+   "u299": {
+    "type": "support",
+    "unit": "u197",
+    "to": "TIB0"
+   },
+   "u278": {
+    "type": "move",
+    "to": "SUN6"
+   },
+   "u296": {
+    "type": "support",
+    "unit": "u278",
+    "to": "SUN6"
+   },
+   "u166": {
+    "type": "move",
+    "to": "SUN4"
+   },
+   "u163": {
+    "type": "move",
+    "to": "SUN3"
+   },
+   "u164": {
+    "type": "move",
+    "to": "SUN0"
+   },
+   "u148": {
+    "type": "move",
+    "to": "SUN13"
+   },
+   "u191": {
+    "type": "move",
+    "to": "POL6"
+   },
+   "u202": {
+    "type": "move",
+    "to": "MOR0"
+   },
+   "u215": {
+    "type": "move",
+    "to": "CHN6"
+   },
+   "u253": {
+    "type": "move",
+    "to": "POL0"
+   },
+   "u293": {
+    "type": "move",
+    "to": "SUN5"
+   }
+  },
+  "mageTo": "MAN1",
+  "group": 0,
+  "stats": {
+   "c": 97,
+   "h": 146,
+   "issued": 17,
+   "bridges": 16,
+   "auto": 2,
+   "mage": 1
+  },
+  "hash": "c88967f089121b19d44f6fd5c6bed07dda7228d2afdff3fb9aed931f07adf1bb"
+ },
+ {
+  "turn": 59,
+  "draft": {
+   "u151": {
+    "type": "support",
+    "unit": "u169",
+    "to": "SEA02"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u192": {
+    "type": "support",
+    "unit": "u159",
+    "to": "RAJ0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "SUN7"
+   },
+   "u278": {
+    "type": "support",
+    "unit": "u223",
+    "to": "SUN7"
+   },
+   "u197": {
+    "type": "move",
+    "to": "RAJ3"
+   },
+   "u303": {
+    "type": "support",
+    "unit": "u197",
+    "to": "RAJ3"
+   },
+   "u305": {
+    "type": "move",
+    "to": "JOC1"
+   },
+   "u299": {
+    "type": "move",
+    "to": "CHN2"
+   },
+   "u304": {
+    "type": "move",
+    "to": "COR2"
+   },
+   "u302": {
+    "type": "move",
+    "to": "SUN8"
+   },
+   "u166": {
+    "type": "move",
+    "to": "SUN15"
+   },
+   "u199": {
+    "type": "move",
+    "to": "DEU6"
+   },
+   "u215": {
+    "type": "move",
+    "to": "CHN5"
+   },
+   "u245": {
+    "type": "move",
+    "to": "DEU0"
+   },
+   "u247": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u293": {
+    "type": "move",
+    "to": "CHN6"
+   }
+  },
+  "mageTo": "CHN3",
+  "group": 0,
+  "stats": {
+   "c": 99,
+   "h": 148,
+   "issued": 18,
+   "bridges": 16,
+   "auto": 0,
+   "mage": 1
+  },
+  "hash": "98317212692987de35e5d8dcf15a36034ce6f1091c09d983877f9d4712420b2a"
+ },
+ {
+  "turn": 60,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u215": {
+    "type": "support",
+    "unit": "u299",
+    "to": "CHN2"
+   },
+   "u306": {
+    "type": "move",
+    "to": "CHN0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u306",
+    "to": "CHN0"
+   },
+   "u159": {
+    "type": "move",
+    "to": "RAJ1"
+   },
+   "u192": {
+    "type": "support",
+    "unit": "u159",
+    "to": "RAJ1"
+   },
+   "u197": {
+    "type": "move",
+    "to": "BTN0"
+   },
+   "u302": {
+    "type": "move",
+    "to": "SEA44"
+   },
+   "u163": {
+    "type": "move",
+    "to": "SUN4"
+   },
+   "u164": {
+    "type": "move",
+    "to": "SUN3"
+   },
+   "u148": {
+    "type": "move",
+    "to": "SUN0"
+   },
+   "u191": {
+    "type": "move",
+    "to": "SUN13"
+   },
+   "u223": {
+    "type": "move",
+    "to": "SUN8"
+   },
+   "u253": {
+    "type": "move",
+    "to": "POL6"
+   },
+   "u303": {
+    "type": "move",
+    "to": "RAJ3"
+   },
+   "u307": {
+    "type": "move",
+    "to": "MAN0"
+   },
+   "u285": {
+    "type": "move",
+    "to": "SUN17"
+   },
+   "u292": {
+    "type": "move",
+    "to": "POL0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 99,
+   "h": 149,
+   "issued": 18,
+   "bridges": 17,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "d1481ede0b1165e34d605c4aef01fedd74225a6afabed468681d35b3a61aa2c8"
+ },
+ {
+  "turn": 61,
+  "draft": {
+   "u151": {
+    "type": "support",
+    "unit": "u169",
+    "to": "SEA02"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u215": {
+    "type": "support",
+    "unit": "u299",
+    "to": "CHN2"
+   },
+   "u223": {
+    "type": "move",
+    "to": "COR0"
+   },
+   "u304": {
+    "type": "support",
+    "unit": "u223",
+    "to": "COR0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "TIB0"
+   },
+   "u293": {
+    "type": "support",
+    "unit": "u197",
+    "to": "TIB0"
+   },
+   "u303": {
+    "type": "move",
+    "to": "BUR1"
+   },
+   "u306": {
+    "type": "move",
+    "to": "CHN1"
+   },
+   "u159": {
+    "type": "move",
+    "to": "RAJ2"
+   },
+   "u192": {
+    "type": "move",
+    "to": "RAJ1"
+   },
+   "u163": {
+    "type": "move",
+    "to": "SUN5"
+   },
+   "u164": {
+    "type": "move",
+    "to": "SUN16"
+   },
+   "u148": {
+    "type": "move",
+    "to": "SUN3"
+   },
+   "u183": {
+    "type": "move",
+    "to": "SUN0"
+   },
+   "u167": {
+    "type": "move",
+    "to": "SUN1"
+   },
+   "u308": {
+    "type": "move",
+    "to": "RAJ3"
+   },
+   "u282": {
+    "type": "move",
+    "to": "RAJ5"
+   },
+   "u296": {
+    "type": "move",
+    "to": "MJG0"
+   },
+   "u278": {
+    "type": "move",
+    "to": "MAN1"
+   }
+  },
+  "mageTo": "JOC1",
+  "group": 0,
+  "stats": {
+   "c": 100,
+   "h": 150,
+   "issued": 21,
+   "bridges": 17,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "108e078ad1da5fa6ee60dea243709d22bd617716bf667f9a7bf82780ef5690ea"
+ },
+ {
+  "turn": 62,
+  "draft": {
+   "u151": {
+    "type": "support",
+    "unit": "u169",
+    "to": "SEA02"
+   },
+   "u223": {
+    "type": "support",
+    "unit": "u302",
+    "to": "SEA44"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u197": {
+    "type": "support",
+    "unit": "u306",
+    "to": "CHN1"
+   },
+   "u299": {
+    "type": "move",
+    "to": "JOC0"
+   },
+   "u305": {
+    "type": "support",
+    "unit": "u299",
+    "to": "JOC0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u299",
+    "to": "JOC0"
+   },
+   "u159": {
+    "type": "move",
+    "to": "SEA33"
+   },
+   "u303": {
+    "type": "move",
+    "to": "THA1"
+   },
+   "u304": {
+    "type": "move",
+    "to": "JPN2"
+   },
+   "u192": {
+    "type": "move",
+    "to": "RAJ0"
+   },
+   "u148": {
+    "type": "move",
+    "to": "SUN4"
+   },
+   "u154": {
+    "type": "move",
+    "to": "IRN1"
+   },
+   "u155": {
+    "type": "move",
+    "to": "IRQ1"
+   },
+   "u183": {
+    "type": "move",
+    "to": "SUN3"
+   },
+   "u167": {
+    "type": "move",
+    "to": "SUN0"
+   },
+   "u189": {
+    "type": "move",
+    "to": "SUN1"
+   },
+   "u202": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u215": {
+    "type": "move",
+    "to": "CHN2"
+   },
+   "u240": {
+    "type": "move",
+    "to": "IRN2"
+   },
+   "u250": {
+    "type": "move",
+    "to": "IRN0"
+   },
+   "u308": {
+    "type": "move",
+    "to": "BUR1"
+   },
+   "u307": {
+    "type": "move",
+    "to": "COR2"
+   },
+   "u278": {
+    "type": "move",
+    "to": "MAN0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 100,
+   "h": 154,
+   "issued": 24,
+   "bridges": 18,
+   "auto": 5,
+   "mage": 0
+  },
+  "hash": "9b22021aed432812639f658b433b2ac796857eafc8d31e7395bbfd0e1e97db13"
+ },
+ {
+  "turn": 63,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u223": {
+    "type": "support",
+    "unit": "u302",
+    "to": "SEA44"
+   },
+   "u304": {
+    "type": "support",
+    "unit": "u302",
+    "to": "SEA44"
+   },
+   "u197": {
+    "type": "support",
+    "unit": "u306",
+    "to": "CHN1"
+   },
+   "u312": {
+    "type": "move",
+    "to": "BUR0"
+   },
+   "u303": {
+    "type": "support",
+    "unit": "u312",
+    "to": "BUR0"
+   },
+   "u308": {
+    "type": "support",
+    "unit": "u312",
+    "to": "BUR0"
+   },
+   "u215": {
+    "type": "move",
+    "to": "JOC3"
+   },
+   "u299": {
+    "type": "support",
+    "unit": "u215",
+    "to": "JOC3"
+   },
+   "u307": {
+    "type": "move",
+    "to": "JPN3"
+   },
+   "u151": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u278": {
+    "type": "move",
+    "to": "COR2"
+   },
+   "u311": {
+    "type": "move",
+    "to": "RAJ3"
+   }
+  },
+  "mageTo": "CHN2",
+  "group": 0,
+  "stats": {
+   "c": 102,
+   "h": 156,
+   "issued": 14,
+   "bridges": 18,
+   "auto": 0,
+   "mage": 0
+  },
+  "hash": "d113f78bbd40d279b03f0eda44168809278ccf233d8d7afc6a40a7ab10687192"
+ },
+ {
+  "turn": 64,
+  "draft": {
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u215": {
+    "type": "move",
+    "to": "CHN0"
+   },
+   "u306": {
+    "type": "support",
+    "unit": "u215",
+    "to": "CHN0"
+   },
+   "u316": {
+    "type": "support",
+    "unit": "u215",
+    "to": "CHN0"
+   },
+   "u197": {
+    "type": "move",
+    "to": "CHN3"
+   },
+   "u278": {
+    "type": "move",
+    "to": "COR1"
+   },
+   "u223": {
+    "type": "support",
+    "unit": "u278",
+    "to": "COR1"
+   },
+   "u311": {
+    "type": "move",
+    "to": "CEY0"
+   },
+   "u307": {
+    "type": "move",
+    "to": "SEA42"
+   },
+   "u299": {
+    "type": "move",
+    "to": "CHN7"
+   },
+   "u192": {
+    "type": "move",
+    "to": "RAJ3"
+   },
+   "u293": {
+    "type": "move",
+    "to": "TIB0"
+   },
+   "u305": {
+    "type": "move",
+    "to": "JOC0"
+   },
+   "u282": {
+    "type": "move",
+    "to": "CHN6"
+   }
+  },
+  "mageTo": "BUR1",
+  "group": 0,
+  "stats": {
+   "c": 104,
+   "h": 157,
+   "issued": 15,
+   "bridges": 18,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "55b41b8a9699c13ce9446ca5bf57a98d42d6cb7682e52f8566089f24d0605c69"
+ },
+ {
+  "turn": 65,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u210": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u299": {
+    "type": "support",
+    "unit": "u307",
+    "to": "SEA42"
+   },
+   "u305": {
+    "type": "support",
+    "unit": "u307",
+    "to": "SEA42"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u306": {
+    "type": "support",
+    "unit": "u215",
+    "to": "CHN0"
+   },
+   "u316": {
+    "type": "support",
+    "unit": "u215",
+    "to": "CHN0"
+   },
+   "u223": {
+    "type": "move",
+    "to": "JPN0"
+   },
+   "u304": {
+    "type": "support",
+    "unit": "u223",
+    "to": "JPN0"
+   },
+   "u303": {
+    "type": "move",
+    "to": "FIC0"
+   },
+   "u308": {
+    "type": "support",
+    "unit": "u303",
+    "to": "FIC0"
+   },
+   "u312": {
+    "type": "move",
+    "to": "THA0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u303",
+    "to": "FIC0"
+   },
+   "u151": {
+    "type": "move",
+    "to": "ESP4"
+   },
+   "u194": {
+    "type": "move",
+    "to": "SMO0"
+   },
+   "u195": {
+    "type": "move",
+    "to": "ESP6"
+   },
+   "u170": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u168": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u179": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u207": {
+    "type": "move",
+    "to": "MOR0"
+   },
+   "u202": {
+    "type": "move",
+    "to": "ESP2"
+   },
+   "u216": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u209": {
+    "type": "move",
+    "to": "ALG0"
+   },
+   "u201": {
+    "type": "move",
+    "to": "TUN0"
+   },
+   "u203": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u228": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u236": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u222": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u230": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u234": {
+    "type": "move",
+    "to": "FRA2"
+   },
+   "u243": {
+    "type": "move",
+    "to": "ITA2"
+   },
+   "u247": {
+    "type": "move",
+    "to": "NLD0"
+   },
+   "u261": {
+    "type": "move",
+    "to": "POL2"
+   },
+   "u282": {
+    "type": "move",
+    "to": "RAJ0"
+   },
+   "u296": {
+    "type": "move",
+    "to": "CHN5"
+   },
+   "u319": {
+    "type": "move",
+    "to": "JPN3"
+   },
+   "u274": {
+    "type": "move",
+    "to": "YUG1"
+   },
+   "u278": {
+    "type": "move",
+    "to": "COR2"
+   },
+   "u279": {
+    "type": "move",
+    "to": "YUG0"
+   },
+   "u288": {
+    "type": "move",
+    "to": "YUG2"
+   },
+   "u295": {
+    "type": "move",
+    "to": "DEU7"
+   },
+   "u300": {
+    "type": "move",
+    "to": "TUR1"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 105,
+   "h": 160,
+   "issued": 42,
+   "bridges": 18,
+   "auto": 3,
+   "mage": 0
+  },
+  "hash": "abe086e24bd4ccac50e8926c4a69abe98243c9e87feec2144d8df1e035c2b91f"
+ },
+ {
+  "turn": 66,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u210": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u223": {
+    "type": "support",
+    "unit": "u307",
+    "to": "SEA42"
+   },
+   "u306": {
+    "type": "support",
+    "unit": "u215",
+    "to": "CHN0"
+   },
+   "u316": {
+    "type": "support",
+    "unit": "u215",
+    "to": "CHN0"
+   },
+   "u308": {
+    "type": "support",
+    "unit": "u303",
+    "to": "FIC0"
+   },
+   "u305": {
+    "type": "move",
+    "to": "JOC4"
+   },
+   "u299": {
+    "type": "support",
+    "unit": "u305",
+    "to": "JOC4"
+   },
+   "u197": {
+    "type": "move",
+    "to": "CHN3"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u197",
+    "to": "CHN3"
+   },
+   "u168": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u151": {
+    "type": "support",
+    "unit": "u168",
+    "to": "SEA02"
+   },
+   "u278": {
+    "type": "move",
+    "to": "JPN1"
+   },
+   "u319": {
+    "type": "support",
+    "unit": "u278",
+    "to": "JPN1"
+   },
+   "u163": {
+    "type": "move",
+    "to": "MNG0"
+   },
+   "u148": {
+    "type": "move",
+    "to": "SUN5"
+   },
+   "u154": {
+    "type": "move",
+    "to": "RAJ5"
+   },
+   "u155": {
+    "type": "move",
+    "to": "IRN1"
+   },
+   "u183": {
+    "type": "move",
+    "to": "SUN4"
+   },
+   "u167": {
+    "type": "move",
+    "to": "SUN3"
+   },
+   "u187": {
+    "type": "move",
+    "to": "SUN0"
+   },
+   "u162": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u170": {
+    "type": "move",
+    "to": "TUR0"
+   },
+   "u179": {
+    "type": "move",
+    "to": "LEV1"
+   },
+   "u194": {
+    "type": "move",
+    "to": "GRC1"
+   },
+   "u195": {
+    "type": "move",
+    "to": "GRC0"
+   },
+   "u227": {
+    "type": "move",
+    "to": "IRQ1"
+   },
+   "u211": {
+    "type": "move",
+    "to": "SAU0"
+   },
+   "u233": {
+    "type": "move",
+    "to": "SUN10"
+   },
+   "u236": {
+    "type": "move",
+    "to": "PAL1"
+   },
+   "u228": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u225": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u203": {
+    "type": "move",
+    "to": "LBY1"
+   },
+   "u201": {
+    "type": "move",
+    "to": "EGY1"
+   },
+   "u237": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u209": {
+    "type": "move",
+    "to": "TUN0"
+   },
+   "u230": {
+    "type": "move",
+    "to": "NOR0"
+   },
+   "u202": {
+    "type": "move",
+    "to": "SWE1"
+   },
+   "u216": {
+    "type": "move",
+    "to": "ITA0"
+   },
+   "u222": {
+    "type": "move",
+    "to": "DEU1"
+   },
+   "u234": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u265": {
+    "type": "move",
+    "to": "ROU1"
+   },
+   "u261": {
+    "type": "move",
+    "to": "DEU8"
+   },
+   "u274": {
+    "type": "move",
+    "to": "HUN0"
+   },
+   "u318": {
+    "type": "move",
+    "to": "JOC0"
+   },
+   "u282": {
+    "type": "move",
+    "to": "TIB0"
+   },
+   "u322": {
+    "type": "move",
+    "to": "COR2"
+   },
+   "u295": {
+    "type": "move",
+    "to": "POL2"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 105,
+   "h": 160,
+   "issued": 48,
+   "bridges": 19,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "bcb8a86979dc79a0c3b313cbd3cf4e99e20efbffda1fbaa6f557d2a5f56cef14"
+ },
+ {
+  "turn": 67,
+  "draft": {
+   "u151": {
+    "type": "support",
+    "unit": "u168",
+    "to": "SEA02"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u197": {
+    "type": "support",
+    "unit": "u303",
+    "to": "FIC0"
+   },
+   "u215": {
+    "type": "move",
+    "to": "CHN4"
+   },
+   "u299": {
+    "type": "support",
+    "unit": "u215",
+    "to": "CHN4"
+   },
+   "u223": {
+    "type": "move",
+    "to": "SEA41"
+   },
+   "u278": {
+    "type": "move",
+    "to": "FOR1"
+   },
+   "u154": {
+    "type": "move",
+    "to": "RAJ0"
+   },
+   "u155": {
+    "type": "move",
+    "to": "RAJ5"
+   },
+   "u227": {
+    "type": "move",
+    "to": "IRN1"
+   },
+   "u211": {
+    "type": "move",
+    "to": "IRQ1"
+   },
+   "u236": {
+    "type": "move",
+    "to": "SAU0"
+   },
+   "u228": {
+    "type": "move",
+    "to": "PAL1"
+   },
+   "u225": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u202": {
+    "type": "move",
+    "to": "EGY0"
+   },
+   "u237": {
+    "type": "move",
+    "to": "SWE1"
+   },
+   "u209": {
+    "type": "move",
+    "to": "ITA1"
+   },
+   "u207": {
+    "type": "move",
+    "to": "TUN0"
+   },
+   "u316": {
+    "type": "move",
+    "to": "CHN0"
+   },
+   "u322": {
+    "type": "move",
+    "to": "MAN0"
+   },
+   "u323": {
+    "type": "move",
+    "to": "COR2"
+   }
+  },
+  "mageTo": "FOR1",
+  "group": 0,
+  "stats": {
+   "c": 105,
+   "h": 160,
+   "issued": 22,
+   "bridges": 20,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "2ba66b462556428f9314b919a99025bf66c97738bbf40308b79f26da163bcbb1"
+ },
+ {
+  "turn": 68,
+  "draft": {
+   "u151": {
+    "type": "support",
+    "unit": "u168",
+    "to": "SEA02"
+   },
+   "u303": {
+    "type": "support",
+    "unit": "u223",
+    "to": "SEA41"
+   },
+   "u305": {
+    "type": "support",
+    "unit": "u223",
+    "to": "SEA41"
+   },
+   "u278": {
+    "type": "support",
+    "unit": "u307",
+    "to": "SEA42"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u299": {
+    "type": "move",
+    "to": "FOR0"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u299",
+    "to": "FOR0"
+   },
+   "u318": {
+    "type": "move",
+    "to": "THA0"
+   },
+   "u312": {
+    "type": "support",
+    "unit": "u318",
+    "to": "THA0"
+   },
+   "u320": {
+    "type": "support",
+    "unit": "u318",
+    "to": "THA0"
+   },
+   "u215": {
+    "type": "move",
+    "to": "JOC3"
+   },
+   "u316": {
+    "type": "support",
+    "unit": "u215",
+    "to": "JOC3"
+   },
+   "u319": {
+    "type": "move",
+    "to": "SEA48"
+   },
+   "u324": {
+    "type": "move",
+    "to": "MAL1"
+   },
+   "u322": {
+    "type": "move",
+    "to": "JOC1"
+   },
+   "u323": {
+    "type": "move",
+    "to": "MAN0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 107,
+   "h": 162,
+   "issued": 16,
+   "bridges": 21,
+   "auto": 2,
+   "mage": 0
+  },
+  "hash": "f8bb1d218ad6b6fa35ba308c0c6e9d2abe018f5a80ee477402f66b1ac65748e1"
+ },
+ {
+  "turn": 69,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u303": {
+    "type": "support",
+    "unit": "u223",
+    "to": "SEA41"
+   },
+   "u305": {
+    "type": "support",
+    "unit": "u223",
+    "to": "SEA41"
+   },
+   "u278": {
+    "type": "move",
+    "to": "MAL0"
+   },
+   "u318": {
+    "type": "support",
+    "unit": "u278",
+    "to": "MAL0"
+   },
+   "u215": {
+    "type": "move",
+    "to": "CHN2"
+   },
+   "u296": {
+    "type": "support",
+    "unit": "u215",
+    "to": "CHN2"
+   },
+   "u299": {
+    "type": "move",
+    "to": "NGU0"
+   },
+   "u325": {
+    "type": "move",
+    "to": "TLS0"
+   },
+   "u324": {
+    "type": "move",
+    "to": "SEA50"
+   },
+   "u326": {
+    "type": "move",
+    "to": "PHL1"
+   },
+   "u151": {
+    "type": "move",
+    "to": "ALG0"
+   },
+   "u322": {
+    "type": "move",
+    "to": "JOC0"
+   },
+   "u323": {
+    "type": "move",
+    "to": "JOC1"
+   }
+  },
+  "mageTo": "NEI3",
+  "group": 0,
+  "stats": {
+   "c": 109,
+   "h": 164,
+   "issued": 15,
+   "bridges": 22,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "da175d741b47739ffbc527e9d20adad41f87d77316828a070e68fdd85949205a"
+ },
+ {
+  "turn": 70,
+  "draft": {
+   "u278": {
+    "type": "support",
+    "unit": "u223",
+    "to": "SEA41"
+   },
+   "u303": {
+    "type": "support",
+    "unit": "u223",
+    "to": "SEA41"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u163": {
+    "type": "move",
+    "to": "MJG0"
+   },
+   "u215": {
+    "type": "support",
+    "unit": "u163",
+    "to": "MJG0"
+   },
+   "u299": {
+    "type": "move",
+    "to": "PHL0"
+   },
+   "u326": {
+    "type": "support",
+    "unit": "u299",
+    "to": "PHL0"
+   },
+   "u305": {
+    "type": "move",
+    "to": "FIC3"
+   },
+   "u318": {
+    "type": "support",
+    "unit": "u305",
+    "to": "FIC3"
+   },
+   "u322": {
+    "type": "move",
+    "to": "NEI4"
+   },
+   "mage": {
+    "type": "support",
+    "unit": "u322",
+    "to": "NEI4"
+   },
+   "u328": {
+    "type": "move",
+    "to": "SLB0"
+   },
+   "u329": {
+    "type": "move",
+    "to": "VUT0"
+   },
+   "u330": {
+    "type": "move",
+    "to": "NCL0"
+   },
+   "u325": {
+    "type": "move",
+    "to": "SEA51"
+   },
+   "u316": {
+    "type": "move",
+    "to": "JOC4"
+   },
+   "u323": {
+    "type": "move",
+    "to": "JOC0"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 115,
+   "h": 167,
+   "issued": 17,
+   "bridges": 22,
+   "auto": 3,
+   "mage": 0
+  },
+  "hash": "c5476d62ed8b97481eef3c0b62aaa9b99655f59f6ae8c5e7cb3b1107a9dff803"
+ },
+ {
+  "turn": 71,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u210": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u278": {
+    "type": "move",
+    "to": "FIC1"
+   },
+   "u303": {
+    "type": "support",
+    "unit": "u278",
+    "to": "FIC1"
+   },
+   "u299": {
+    "type": "move",
+    "to": "SEA60"
+   },
+   "u316": {
+    "type": "move",
+    "to": "AUS3"
+   },
+   "u318": {
+    "type": "move",
+    "to": "NZL1"
+   },
+   "u323": {
+    "type": "move",
+    "to": "AUS2"
+   },
+   "u326": {
+    "type": "move",
+    "to": "NEI2"
+   },
+   "u328": {
+    "type": "move",
+    "to": "AUS5"
+   },
+   "u329": {
+    "type": "move",
+    "to": "NEI3"
+   },
+   "u151": {
+    "type": "move",
+    "to": "ESP4"
+   },
+   "u162": {
+    "type": "move",
+    "to": "SMO0"
+   },
+   "u201": {
+    "type": "move",
+    "to": "ALG1"
+   },
+   "u179": {
+    "type": "move",
+    "to": "ESP6"
+   },
+   "u170": {
+    "type": "move",
+    "to": "ALG0"
+   },
+   "u194": {
+    "type": "move",
+    "to": "ESP7"
+   },
+   "u163": {
+    "type": "move",
+    "to": "MNG0"
+   },
+   "u195": {
+    "type": "move",
+    "to": "LBY0"
+   },
+   "u234": {
+    "type": "move",
+    "to": "ESP2"
+   },
+   "u204": {
+    "type": "move",
+    "to": "FWA6"
+   },
+   "u231": {
+    "type": "move",
+    "to": "FEA4"
+   },
+   "u225": {
+    "type": "move",
+    "to": "EGY1"
+   },
+   "u228": {
+    "type": "move",
+    "to": "PAL0"
+   },
+   "u236": {
+    "type": "move",
+    "to": "PAL1"
+   },
+   "u211": {
+    "type": "move",
+    "to": "SAU0"
+   },
+   "u222": {
+    "type": "move",
+    "to": "ESP5"
+   },
+   "u230": {
+    "type": "move",
+    "to": "FRA1"
+   },
+   "u237": {
+    "type": "move",
+    "to": "FRA2"
+   },
+   "u227": {
+    "type": "move",
+    "to": "IRQ1"
+   },
+   "u279": {
+    "type": "move",
+    "to": "YUG1"
+   },
+   "u259": {
+    "type": "move",
+    "to": "SUN21"
+   },
+   "u321": {
+    "type": "move",
+    "to": "YUG0"
+   },
+   "u289": {
+    "type": "move",
+    "to": "IRN1"
+   },
+   "u300": {
+    "type": "move",
+    "to": "LEV1"
+   },
+   "u293": {
+    "type": "move",
+    "to": "AFG0"
+   },
+   "u296": {
+    "type": "move",
+    "to": "CHN6"
+   },
+   "u306": {
+    "type": "move",
+    "to": "CHN5"
+   },
+   "u308": {
+    "type": "move",
+    "to": "RAJ2"
+   },
+   "u320": {
+    "type": "move",
+    "to": "BUR1"
+   },
+   "u305": {
+    "type": "move",
+    "to": "TLS0"
+   },
+   "u332": {
+    "type": "move",
+    "to": "CHN1"
+   },
+   "u327": {
+    "type": "move",
+    "to": "CHN0"
+   },
+   "u334": {
+    "type": "move",
+    "to": "MAN0"
+   }
+  },
+  "mageTo": "AUS2",
+  "group": 0,
+  "stats": {
+   "c": 116,
+   "h": 173,
+   "issued": 46,
+   "bridges": 23,
+   "auto": 5,
+   "mage": 0
+  },
+  "hash": "6f9d2e3bc073b2bcf43cd96b7000066ad6d022d2c7cbdd7dc21d5473a36e4dac"
+ },
+ {
+  "turn": 72,
+  "draft": {
+   "u181": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u210": {
+    "type": "support",
+    "unit": "u150",
+    "to": "SEA04"
+   },
+   "u316": {
+    "type": "support",
+    "unit": "u325",
+    "to": "SEA51"
+   },
+   "u318": {
+    "type": "support",
+    "unit": "u325",
+    "to": "SEA51"
+   },
+   "u170": {
+    "type": "move",
+    "to": "SEA02"
+   },
+   "u151": {
+    "type": "support",
+    "unit": "u170",
+    "to": "SEA02"
+   },
+   "u278": {
+    "type": "move",
+    "to": "AUS4"
+   },
+   "u323": {
+    "type": "support",
+    "unit": "u278",
+    "to": "AUS4"
+   },
+   "u303": {
+    "type": "move",
+    "to": "FJI0"
+   },
+   "u326": {
+    "type": "move",
+    "to": "NEI1"
+   },
+   "u305": {
+    "type": "move",
+    "to": "NEI2"
+   },
+   "u335": {
+    "type": "move",
+    "to": "TLS0"
+   }
+  },
+  "mageTo": "AUS3",
+  "group": 0,
+  "stats": {
+   "c": 117,
+   "h": 176,
+   "issued": 13,
+   "bridges": 24,
+   "auto": 4,
+   "mage": 0
+  },
+  "hash": "c8527b54c4d6a34f700c1edb41599d027e25dd3885d360adeb3459daf41f9ffb"
+ },
+ {
+  "turn": 73,
+  "draft": {
+   "u151": {
+    "type": "support",
+    "unit": "u170",
+    "to": "SEA02"
+   },
+   "u278": {
+    "type": "support",
+    "unit": "u325",
+    "to": "SEA51"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u303": {
+    "type": "move",
+    "to": "AUS0"
+   },
+   "u316": {
+    "type": "support",
+    "unit": "u303",
+    "to": "AUS0"
+   },
+   "u305": {
+    "type": "move",
+    "to": "NZL0"
+   },
+   "u318": {
+    "type": "support",
+    "unit": "u305",
+    "to": "NZL0"
+   },
+   "u322": {
+    "type": "move",
+    "to": "NEI2"
+   }
+  },
+  "mageTo": "AUS4",
+  "group": 0,
+  "stats": {
+   "c": 119,
+   "h": 177,
+   "issued": 9,
+   "bridges": 24,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "d215f0cdf5a6daebf879d4842b91f0ac3180b412c8ee48f9956ae9c17449c5ca"
+ },
+ {
+  "turn": 74,
+  "draft": {
+   "u151": {
+    "type": "support",
+    "unit": "u170",
+    "to": "SEA02"
+   },
+   "u180": {
+    "type": "support",
+    "unit": "u165",
+    "to": "SEA57"
+   },
+   "u322": {
+    "type": "move",
+    "to": "NEI0"
+   },
+   "u326": {
+    "type": "support",
+    "unit": "u322",
+    "to": "NEI0"
+   },
+   "u278": {
+    "type": "move",
+    "to": "AUS1"
+   },
+   "u323": {
+    "type": "support",
+    "unit": "u278",
+    "to": "AUS1"
+   }
+  },
+  "mageTo": null,
+  "group": 0,
+  "stats": {
+   "c": 120,
+   "h": 180,
+   "issued": 6,
+   "bridges": 24,
+   "auto": 1,
+   "mage": 0
+  },
+  "hash": "27d88bfbd8cae48db4bc16ef20a608d9dbd8c303ae3905f1247c8ec5093d833e"
+ }
+]

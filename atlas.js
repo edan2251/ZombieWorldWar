@@ -242,9 +242,9 @@ function readBoard(phase = state.phase) {
 function orderAt(id) {
   const {ex, after, captured} = board;
   if (id === "center") return after ? caseLabels[state.example][1] : "중앙 방어";
-  if (id === ex.mover) return after ? (captured ? "중앙 진입 완료" : "진입 저지 · 제자리") : "중앙 진입";
-  if (ex.attackHelp.includes(id)) return after ? "진입 지원 · 제자리" : "중앙 진입 지원";
-  if (ex.defenseHelp.includes(id)) return after ? "방어 지원 · 제자리" : "중앙 방어 지원";
+  if (id === ex.mover) return after ? (captured ? "중앙 진입 완료" : "진입 저지 - 제자리") : "중앙 진입";
+  if (ex.attackHelp.includes(id)) return after ? "진입 지원 - 제자리" : "중앙 진입 지원";
+  if (ex.defenseHelp.includes(id)) return after ? "방어 지원 - 제자리" : "중앙 방어 지원";
   if (captured && id === ex.retreat) return "중앙에서 퇴각";
   return "대기";
 }
@@ -372,8 +372,8 @@ function updateMarkers() {
     const actor = board.actors[id], {mark, hint} = markers[id];
     mark.classList.toggle("target", id === "center");
     mark.classList.toggle("vacant", !actor);
-    hint.textContent = r.label + " · " + (unitNames[actor] || "주둔 없음") + (id === "north" ? " · 술사" : "");
-    mark.setAttribute("aria-label", hint.textContent + " · 구역 정보");
+    hint.textContent = r.label + " - " + (unitNames[actor] || "주둔 없음") + (id === "north" ? " - 술사" : "");
+    mark.setAttribute("aria-label", hint.textContent + " - 구역 정보");
   }
 }
 
@@ -501,7 +501,7 @@ function showRegion() {
   $("region-title").textContent = regions[id].label;
   $("region-owner").textContent = names[owners[id]];
   $("region-owner").dataset.side = owners[id] === "quiet" ? "" : sideOf(owners[id]);
-  $("region-unit").textContent = [unitNames[actor], id === "north" ? "술사" : ""].filter(Boolean).join(" · ") || "없음";
+  $("region-unit").textContent = [unitNames[actor], id === "north" ? "술사" : ""].filter(Boolean).join(" / ") || "없음";
   $("order-caption").textContent = after ? "결과" : "명령";
   $("region-order").textContent = orderAt(id);
   const detail = id === "center" ? ex[state.phase][1] : (id === "southwest" && !actor ? "도착 턴부터 두 턴 머물면 무리가 깨어납니다." : "");
