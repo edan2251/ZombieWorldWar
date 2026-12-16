@@ -1,8 +1,8 @@
 // A read-only account of the adjudication. One entry per destination, with
 // retreats attached to the fight that caused them. No forecasts, AI or dice.
-import {isZombie,isHorde,spot,occupantMap,validMageSupport} from "./campaign-rules.mjs?v=46";
+import {isZombie,isHorde,spot,occupantMap,validMageSupport} from "./campaign-rules.mjs?v=47";
 
-import {describeOrder} from "./campaign-intel.mjs?v=46";
+import {describeOrder} from "./campaign-intel.mjs?v=47";
 
 // Only call after adjudication. The original unit is still on the paper map.
 // A retreat/disband is a consequence of the order, never a new order.

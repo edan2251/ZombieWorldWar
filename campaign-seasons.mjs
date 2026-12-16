@@ -1,7 +1,7 @@
 // The campaign calendar starts in northern autumn. The board projects
 // [longitude, latitude] to [x, -1.28 * latitude]. No prediction or save data.
-import {HUMAN,zombieHeld,seasonIndex} from "./campaign-rules.mjs?v=46";
-import {bounds} from "./ink-atlas.mjs?v=46";
+import {HUMAN,zombieHeld,seasonIndex} from "./campaign-rules.mjs?v=47";
+import {bounds} from "./ink-atlas.mjs?v=47";
 
 const names=["autumn","winter","spring","summer"];
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -110,40 +110,26 @@ const debris=[
 // The moving marks follow the season shown by the clock. The print on
 // the ground still follows local geography, including southern latitudes.
 const skyByPhase=["leaf","snow","petal","dust"];
-function makeWeatherStamps(defs,svg){
-  const glyph=name=>svg(defs,"g",{id:"float-"+name});
-  const leaf=glyph("leaf");
-  svg(leaf,"path",{d:"M-1 8L-4 5-9 5-7 2-12-3-6-3-6-8-2-5 1-12 4-5 8-8 7-3 12-4 8 2 9 4 4 5 1 8Z",fill:"currentColor",stroke:"#783b21","stroke-width":.8});
-  svg(leaf,"path",{d:"M0 7L1-11 4-4 8-7 5-1 9-2 4 2 5 4Z",fill:"#ffcc61",opacity:.66});
-  svg(leaf,"path",{d:"M-4 12L0 6 1-7M0 3L-6-1M0 5L6 0",fill:"none",stroke:"#86401f","stroke-width":1.2});
-  const snow=glyph("snow");
-  for(const [stroke,width] of [["#5f8399",3],["#f7ffff",1.55]]){
-    for(let i=0;i<6;i++)svg(snow,"path",{transform:"rotate("+(60*i)+")",d:"M0 0V-10M-2.8-8L0-5 2.8-8",
-      stroke,"stroke-width":width,"stroke-linecap":"round","stroke-linejoin":"round",fill:"none",opacity:width>2?.36:1});
-  }
-  svg(snow,"path",{d:"M-3-2L0-4 3-2 3 2 0 4-3 2Z",fill:"#d7f6ff"});
-  const petal=glyph("petal");
-  svg(petal,"path",{d:"M-5-6Q-1-12 2-6L4-8Q11-3 3 5L-3 9Q-9 1-5-6Z",fill:"currentColor",stroke:"#bd6878","stroke-width":.55});
-  svg(petal,"path",{d:"M-3 8Q-5 4-4-4L-1 1 5-2Q3 5-3 8Z",fill:"#e3788a",opacity:.53});
-  const dust=glyph("dust");
-  svg(dust,"path",{d:"M-11 0L-6-3-1 0-7 2ZM7-6l4-2 2 3-4 2ZM12 8l4-2 2 2-3 2ZM-21 7l3-1 2 2-4 2Z",fill:"currentColor"});
-  svg(dust,"path",{d:"M-24 3L3 0 11 2-7 4ZM2-7l12-2 2 2-8 2Z",fill:"#ffdb7c",opacity:.28});
-  svg(glyph("ash"),"path",{d:"M-4 0L2-3 5-2 2 2-3 3Z",fill:"#2d2623"});
-  const fog=svg(defs,"radialGradient",{id:"spring-haze"});
-  for(const [offset,a] of [[0,.32],[.56,.18],[1,0]])svg(fog,"stop",{offset,"stop-color":"#e1eee0","stop-opacity":a});
-  const mist=glyph("mist");
-  svg(mist,"ellipse",{cx:0,cy:0,rx:183,ry:32,fill:"url(#spring-haze)"});
-  svg(mist,"ellipse",{cx:83,cy:-14,rx:129,ry:26,fill:"url(#spring-haze)"});
-  const ray=svg(defs,"linearGradient",{id:"sun-ink",x1:0,x2:0,y1:0,y2:1});
-  for(const [offset,a] of [[0,.92],[.48,.42],[1,0]])svg(ray,"stop",{offset,"stop-color":"#ffe492","stop-opacity":a});
-  const sun=svg(defs,"radialGradient",{id:"sun-edge",cx:.84,cy:-.12,r:.94});
-  for(const [offset,a] of [[0,1],[.46,.44],[1,0]])svg(sun,"stop",{offset,"stop-color":"#ffda80","stop-opacity":a});
+// A very light full-board grade, behind the orders and every caption.
+const washes=[[167,80,39,.056],[114,176,221,.064],[230,239,197,.044],[255,209,137,.065]];
+export function ambientAt(a,b,t){
+  const old=washes[a],next=washes[b];
+  return old.map((x,i)=>x+(next[i]-x)*clamp(t));
 }
-const colors={
-  leaf:["#e47732","#f8ae38","#dc542f","#f39335"],
-  petal:["#ffd2da","#ffb4c6","#fff1ed","#f2a3b0"],
-  dust:["#ffe698","#f1bc61","#ffe9ba","#f0cd89"]
-};
+function makeWeatherStamps(defs,svg){
+  const stamp=(kind,d)=>svg(defs,"path",{id:"float-"+kind,d,fill:"currentColor"});
+  stamp("leaf","M-7 2L-5-3 0-3 6-6 5 0 1 4-4 3-8 6-6 2Z");
+  svg(defs,"path",{id:"float-snow",d:"M0-5V5M-4-2.5L4 2.5M-4 2.5L4-2.5",
+    fill:"none",stroke:"currentColor","stroke-width":1.35});
+  stamp("petal","M-4-3Q-1-6 0-3Q3-6 4-2Q5 1-2 5Q-5 1-4-3Z");
+  stamp("dust","M-4 0l4-2 3 1-4 3Z");
+  const fog=svg(defs,"radialGradient",{id:"spring-haze"});
+  svg(fog,"stop",{offset:0,"stop-color":"#dee7d8","stop-opacity":.13});
+  svg(fog,"stop",{offset:1,"stop-color":"#dee7d8","stop-opacity":0});
+  svg(defs,"ellipse",{id:"float-mist",rx:215,ry:39,fill:"url(#spring-haze)"});
+}
+const colors={leaf:["#d28543","#edb366"],snow:["#d6ecf7","#e7eef1"],
+  petal:["#e6adb1","#f1c4c0"],dust:["#eac781","#dcb376"]};
 
 // Board, seasons and weather share the camera. Only the paper underneath the
 // tokens changes. Nothing here sees a forecast, a future order or an AI plan.
@@ -159,10 +145,9 @@ export class SeasonArt {
     this.clips=new Set();
     this.ocean=layer(v.seas,"war-tide",v.seas.querySelector(".field-sea-border"));
     makeWeatherStamps(v.defs,svg);
-    this.sun=layer(v.stage,"war-sun",v.passages);
-    svg(this.sun,"rect",{width:1000,height:700,fill:"url(#sun-edge)"});
-    svg(this.sun,"path",{d:"M622 0H712L165 700H0ZM735 0H766L298 670H203ZM822 0H1006L620 700H361Z",fill:"url(#sun-ink)",opacity:.9});
-    svg(this.sun,"path",{d:"M529 0H568L0 525V474ZM717 0H731L223 700H144ZM802 0H813L541 452H496ZM966 0H1000V93L700 670H653Z",fill:"url(#sun-ink)",opacity:.58});
+    const grade=layer(v.stage,"war-grade",v.passages);
+    this.gradeRect=svg(grade,"rect",{x:0,y:0});
+    this.skies=new Map();this.accents=[];
     this.air=layer(v.stage,"war-air",v.passages);
     for(const [name,marks] of Object.entries({...paper,debris})){
       const tile=svg(v.defs,"pattern",{id:"season-"+name,width:5.25,height:4,patternUnits:"userSpaceOnUse",viewBox:"0 0 420 320"});
@@ -183,9 +168,10 @@ export class SeasonArt {
     svg(halo,"stop",{offset:0,"stop-color":"#faa24d","stop-opacity":.69});
     svg(halo,"stop",{offset:1,"stop-color":"#e27635","stop-opacity":0});
   }
-  sheet(s){
-    const old=this.cache.get(s);if(old)return old;
-    const {v,svg}=this,world=v.world,phase=phaseOf(s),loss=decline(world,s);
+  sheet(s,phase=phaseOf(s)){
+    const cached=this.cache.get(s)??[];
+    if(cached[phase])return cached[phase];
+    const {v,svg}=this,world=v.world,loss=decline(world,s);
     const doc=document.createDocumentFragment();
     const ground=svg(doc,"g",{"data-season":names[phase]});
     const ocean=svg(doc,"rect",{...bounds,fill:"url(#tide-"+phase+")","fill-opacity":.41-loss*.19});
@@ -205,32 +191,74 @@ export class SeasonArt {
         "fill-opacity":(role==="human"?b:a)*(1-.46*loss)});
       const wintry=mark==="snow"||mark==="frost"||mark==="wet";
       svg(ground,"path",{...base,class:"weather-print",fill:"url(#season-"+mark+")",
-        "fill-opacity":(occupied?(wintry?.45:.29):.92)*(1-loss*(wintry?.22:.82))});
+        "fill-opacity":(occupied?(wintry?.34:.22):.68)*(1-loss*(wintry?.22:.82))});
       if(occupied)svg(ground,"path",{...base,class:"weather-print",fill:"url(#season-debris)","fill-opacity":.47+loss*.5});
     }
     const garrisons=new Set([s.mage,...Object.values(s.units).map(u=>u.at)]);
     const fallen=[...garrisons].filter(id=>world.regions[id]&&id!==s.origin&&zombieHeld(s,id));
     const sheet={ground,ocean,zones,phase,loss,fallen};
-    this.cache.set(s,sheet);return sheet;
+    cached[phase]=sheet;this.cache.set(s,cached);return sheet;
+  }
+  // Let the weather finish even when the movement is shorter. It never
+  // delays input. Preserve the old air layer through review and confirmation.
+  begin(before,after){
+    const a=phaseOf(before),b=phaseOf(after);
+    this.cancelBlend();
+    if(a===b||this.v.motion.matches||document.hidden||after.ending)return;
+    this.mix={state:after,a,b,amount:0,start:performance.now()};
+    const tick=now=>{
+      if(!this.mix)return;
+      const t=clamp((now-this.mix.start)/1150);
+      this.mix.amount=smooth(t);
+      this.grade();
+      if(t<1)this.blendFrame=requestAnimationFrame(tick);
+      else this.finishBlend();
+    };
+    this.blendFrame=requestAnimationFrame(tick);
+  }
+  cancelBlend(){
+    cancelAnimationFrame(this.blendFrame);
+    this.mix=null;
+  }
+  finishBlend(){
+    if(!this.mix)return;
+    this.mix.amount=1;this.grade();
+    this.cancelBlend();this.draw();
   }
   draw(){
-    const {v}=this,from=this.sheet(v.anim?.before||v.state),to=v.anim?this.sheet(v.anim.after):null;
+    const {v}=this;
+    if(this.mix&&this.mix.state!==v.state)this.cancelBlend();
+    const next=this.sheet(v.state);
+    // After the conquest ink finishes, both colour plates use the new
+    // owners, so the old colour cannot bleed back onto a captured town.
+    const from=v.anim?this.sheet(v.anim.before):this.mix?this.sheet(v.state,this.mix.a):next;
+    const to=this.mix||v.anim?next:null;
     if(this.from!==from||this.to!==to){
       this.from=from;this.to=to;
       this.ground.replaceChildren(from.ground);this.ocean.replaceChildren(from.ocean);
       if(to&&to!==from){this.ground.append(to.ground);this.ocean.append(to.ocean);}
-      this.ground.dataset.phase=names[from.phase];
-      this.ground.dataset.loss=from.loss.toFixed(4);
-      this.paint(0);
     }
-    this.streets(from,to);
+    const visible=v.anim?from:next;
+    this.ground.dataset.phase=names[visible.phase];
+    this.ground.dataset.loss=visible.loss.toFixed(4);
+    this.streets(from,v.anim?to:null);
     this.breeze();
   }
-  paint(t){
-    const {from,to}=this,u=to&&to.phase!==from.phase?smooth((t-.14)/.86):0;
-    this.sunlight(u);
+  grade(){
+    const {from,to,mix}=this;
+    if(!from)return;
+    const u=mix?mix.amount:0;
     from.ground.style.opacity=from.ocean.style.opacity=1-u;
     if(to&&to!==from)to.ground.style.opacity=to.ocean.style.opacity=u;
+    const [r,g,b,a]=ambientAt(from.phase,mix?.b??from.phase,u);
+    this.gradeRect.setAttribute("fill","rgb("+[r,g,b].map(Math.round).join(",")+")");
+    this.gradeRect.setAttribute("opacity",a.toFixed(4));
+    for(const [phase,layer] of this.skies){
+      layer.node.style.opacity=phase===from.phase?1-u:u;
+    }
+    for(const {el,start,end} of this.accents)el.setAttribute("opacity",start+(end-start)*u);
+  }
+  paint(t){
     if(this.fading){
       const reveal=smooth((t-.48)/.52);
       this.fading.old.style.opacity=1-reveal;
@@ -269,65 +297,78 @@ export class SeasonArt {
     this.manualMotion=!(this.manualMotion??!this.v.motion.matches);
     this.breeze();
   }
-  sunlight(t){
-    const intensity=[0,0,.11,.235],{from,to,v}=this;
-    const old=intensity[from.phase],fresh=to?intensity[to.phase]:old;
-    const light=(old+(fresh-old)*t)*(1-.36*from.loss);
-    this.sun.style.opacity=light*(v.overview||v.camera.k<14?0:v.review?.4:1);
-  }
   breeze(){
-    const {v,svg,from,air}=this,k=v.camera.k,moving=this.manualMotion??!v.motion.matches;
+    const {v,air,from,svg}=this,k=v.camera.k,moving=this.manualMotion??!v.motion.matches;
     const toggle=document.getElementById("weather-motion");
     toggle.setAttribute("aria-pressed",String(moving));
     toggle.title=moving?"날씨 움직임 끄기":"날씨 움직임 켜기";
     air.dataset.motion=moving?"on":"off";
-    this.sun.setAttribute("transform","scale("+(v.width/1000)+" "+(v.height/700)+")");
-    this.sunlight(0);
-    const quiet=v.overview||k<14||document.hidden||v.anim||v.review||v.state.ending;
-    air.style.display=quiet?"none":"";
-    if(quiet)return;
-    const sky=skyByPhase[from.phase];
-    air.dataset.sky=sky;
-    // Cells stay anchored to world coordinates. Random phases and actual
-    // travel in screen pixels keep the silhouettes visible at any zoom.
-    const target=(v.small?144:197)*(sky==="snow"?.85:1);
+    this.gradeRect.setAttribute("width",v.width);this.gradeRect.setAttribute("height",v.height);
+    const phases=this.mix?[this.mix.a,this.mix.b]:[from.phase];
+    air.dataset.sky=skyByPhase[v.anim?from.phase:phases.at(-1)];
+    air.classList.toggle("watching",!!v.review);
+    // Keep a dim trace of the outgoing season under the review arrows.
+    // During a camera flight, the same particles travel with their cells.
+    air.style.display=v.overview||k<14||document.hidden||v.state.ending?"none":"";
+    for(const [phase,layer] of this.skies){
+      if(!phases.includes(phase)){layer.node.remove();this.skies.delete(phase);}
+    }
+    if(!air.style.display)for(const phase of phases){
+      let layer=this.skies.get(phase);
+      if(!layer){
+        layer={node:svg(air,"g",{"data-sky":skyByPhase[phase]})};
+        this.skies.set(phase,layer);
+      }
+      this.wind(layer,phase);
+    }
+    this.grade();
+  }
+  wind(layer,phase){
+    const {v,svg}=this,k=v.camera.k,sky=skyByPhase[phase];
+    // A small number of widely spaced, one-colour shapes. Use a stable
+    // grid in world space, independent of the turn, units and hidden orders.
+    const target=Math.max(v.small?210:277,Math.sqrt(v.width*v.height/14));
     const step=2**(Math.round(2*Math.log2(target/k))/2);
     const pitch=step*k;
-    const cols=Math.ceil((v.width+320)/pitch/2),rows=Math.ceil((v.height+390)/pitch/2);
+    const cols=Math.ceil((v.width+280)/pitch/2),rows=Math.ceil((v.height+330)/pitch/2);
     const cx=Math.floor(v.camera.x/step),cy=Math.floor(v.camera.y/step);
-    const cache=[cx,cy,cols,rows,step,from.phase,Math.round(from.loss*20),k].join("/");
     const [x,y]=v.point([cx*step,cy*step]);
-    air.setAttribute("transform","translate("+x+" "+y+")");
-    if(cache===this.grid)return;
-    this.grid=cache;air.replaceChildren();
-    const stamp=(kind,x,y,rand,index)=>{
-      const light=kind==="petal",leaf=kind==="leaf",snow=kind==="snow",mist=kind==="mist";
-      const far=!mist&&rand(12+index)<.28;
-      const size=(mist?1.08:light?.78:snow?.79:leaf?.92:.85)*(.86+.41*rand(3+index))*(far?.69:1)*(v.small?.89:1);
-      const color=colors[kind]?.[Math.floor(4*rand(14))]||"#f0e8cc";
-      const opacity=(mist?.64:leaf?.91:light?.93:snow?.9:kind==="ash"?.43:.78)*(far?.76:1);
-      const drift=(leaf?104:snow?-44:light?-110:mist?149:kind==="ash"?86:225)*(.75+.62*rand(15));
-      const fall=(mist?4:kind==="dust"?-48:kind==="ash"?-136:217)*(.82+.5*rand(16));
-      const sway=(leaf?41:snow?14:light?30:mist?5:12)*(.7+.58*rand(8));
-      const spin=(leaf?254:snow?98:light?310:kind==="ash"?142:0)*(rand(24)>.5?1:-1);
-      const time=(mist?16:leaf?5.7:snow?7:light?6.6:5.5)*(.87+rand(22)*.28)*(far?1.17:1);
-      const base=svg(air,"g",{transform:"translate("+x+" "+y+")",opacity,color});
-      const style="--x:"+drift+"px;--y:"+fall+"px;--s:"+sway+"px;--r:"+spin+
-        "deg;--wind-time:"+time+"s;--delay:"+(-rand(17)*time)+"s";
-      const mote=svg(base,"g",{class:"season-mote "+kind,style});
-      const turn=mist||kind==="dust"?0:rand(19)*360;
-      svg(mote,"use",{href:"#float-"+kind,transform:"rotate("+turn+") scale("+size+")"});
+    const key=[cx,cy,cols,rows,step].join("/");
+    layer.node.setAttribute("transform","translate("+x+" "+y+")");
+    if(layer.key===key&&layer.k===k)return;
+    const old=layer.cells||new Map(),cells=new Map();
+    layer.k=k;layer.key=key;layer.cells=cells;
+    const stamp=(kind,col,row,rand,token)=>{
+      const mist=kind==="mist",snow=kind==="snow",leaf=kind==="leaf",dust=kind==="dust";
+      const id=token+kind;
+      let group=old.get(id);
+      if(!group){
+        const size=(mist?1.04:dust?.82:.94)*(.83+rand(3)*.34)*(v.small?.91:1);
+        const color=colors[kind]?.[rand(14)>.5?0:1]||"#e5dfcb";
+        const opacity=(mist?.56:snow?.71:leaf?.71:dust?.5:.73)*(.78+.22*rand(7));
+        const dx=(leaf?65:snow?-31:dust?161:mist?115:-62)*(.81+.41*rand(15));
+        const dy=(mist?4:dust?-27:163)*(.82+.34*rand(16));
+        const spin=(leaf?125:dust?0:snow?56:137)*(rand(24)>.5?1:-1);
+        const sway=(leaf?29:snow?11:dust?3:21)*(.75+.46*rand(8));
+        const duration=(mist?20:snow?8.7:dust?7.4:7.7)*(.88+rand(22)*.28);
+        group=svg(layer.node,"g",{opacity,color});
+        const style="--x:"+dx+"px;--y:"+dy+"px;--s:"+sway+"px;--r:"+spin+
+          "deg;--wind-time:"+duration+"s;--delay:"+(-rand(17)*duration)+"s";
+        const mote=svg(group,"g",{class:"season-mote "+kind,style});
+        svg(mote,"use",{href:"#float-"+kind,transform:"rotate("+(mist||dust?0:rand(19)*360)+") scale("+size+")"});
+      }
+      group.setAttribute("transform","translate("+col*pitch+" "+row*pitch+")");
+      cells.set(id,group);
     };
     for(let i=-cols;i<=cols;i++)for(let j=-rows;j<=rows;j++){
-      const key=sky+"/"+(cx+i)+"/"+(cy+j),rand=n=>hash(n+":"+key);
-      const a=(i+.06+rand(5)*.88)*pitch,b=(j+.06+rand(7)*.88)*pitch;
-      if(a+x < -160||a+x>v.width+160||b+y < -210||b+y>v.height+210)continue;
-      if(sky==="petal"&&(cx+i)%2===0&&(cy+j)%2===0){
-        stamp("mist",(i+.48)*pitch,(j+.15+rand(38)*.71)*pitch,rand,5);
-      }
-      stamp(sky,a,b,rand,0);
-      if(rand(6)<from.loss*.35)stamp("ash",a-58,b+35,rand,4);
+      const token=sky+"/"+(cx+i)+"/"+(cy+j),rand=n=>hash(n+":"+token);
+      const a=i+.18+rand(5)*.64,b=j+.16+rand(7)*.68;
+      if(a*pitch+x < -150||a*pitch+x>v.width+150||b*pitch+y < -156||b*pitch+y>v.height+156)continue;
+      if(sky==="petal"&&(cx+i)%2===0&&(cy+j)%2===0)
+        stamp("mist",i+.48,j+.15+rand(38)*.71,rand,token);
+      stamp(sky,a,b,rand,token);
     }
+    for(const [key,g] of old)if(!cells.has(key))g.remove();
   }
   beacon(id,p){
     const life=settlement(this.v.state.owners[id],id,this.from.loss);
@@ -361,10 +402,17 @@ export class SeasonArt {
       svg(wreck,"path",{fill:"#5d5747",d:"M-21-7l7 1 3-2-3 5ZM-6-14l5 1 2-6 3 2-5 7ZM11-5l5 2 4-2-3 4Z"});
       svg(wreck,"path",{fill:"#0e1212",d:"M-26 9l5-4 6 1 5-3 4 3 7-5 6 4 4-2 14 6ZM-4-9l3 1-1 6 1 3-3 1Z"});
     }
-    if(cold)svg(node,"path",{class:"winter-cap",fill:"#d3e0de",opacity:zone==="snow"?.94:.63,
+    const later=this.mix?this.to.zones[id]:zone;
+    const frost=z=>z==="snow"?.86:z==="frost"?.56:0;
+    const accent=(start,end,attrs)=>{
+      if(!start&&!end)return;
+      const el=svg(node,"path",{...attrs,opacity:start+(end-start)*(this.mix?.amount??0)});
+      if(start!==end)this.accents.push({el,start,end});
+    };
+    accent(frost(zone),frost(later),{class:"winter-cap",fill:"#d3e0de",
       d:grave?"M-7-15l7-6 9 4-2 3-6-2-9 4ZM-22-4l4-5 6 2 1 3-7-1ZM11-4l6-4 5 5-6-1-6 3Z":
         tower?"M-23-4l8-7 6 3v3l-6-2ZM-10-18h6v3h-6ZM-2-18h7v3h-7ZM7-18h6v3H7Z":
         "M-19-3l3-3 6 1 3-7 6 4-2 2-4-2-4 6-5-1ZM4-5l6-5 7 4v2l-7-2-5 3Z"});
-    if(grave&&zone==="spring")svg(node,"path",{fill:"#a0ad75",d:"M-20 11l-6-7 7 4 4-8-1 10ZM14 10l-4-8 6 4 7-7-4 10Z"});
+    if(grave)accent(+(zone==="spring"),+(later==="spring"),{fill:"#a0ad75",d:"M-20 11l-6-7 7 4 4-8-1 10ZM14 10l-4-8 6 4 7-7-4 10Z"});
   }
 }

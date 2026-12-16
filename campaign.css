@@ -820,8 +820,8 @@ html[data-mode=examples] #campaign,html:not([data-mode=examples]) #game{display:
 #season-seal path{display:none}
 #season-seal[data-season="0"] path:nth-child(1),#season-seal[data-season="1"] path:nth-child(2),
 #season-seal[data-season="2"] path:nth-child(3),#season-seal[data-season="3"] path:nth-child(4){display:inline}
-#war-map :is(#war-calendar,#war-tide,#war-ruins,#war-air,#war-sun,.town-life,.town-wreck,.winter-cap,.capital-lamp),
-#war-map :is(#war-calendar,#war-tide,#war-ruins,#war-air,#war-sun) *{pointer-events:none}
+#war-map :is(#war-calendar,#war-tide,#war-ruins,#war-air,#war-grade,.town-life,.town-wreck,.winter-cap,.capital-lamp),
+#war-map :is(#war-calendar,#war-tide,#war-ruins,#war-air,#war-grade) *{pointer-events:none}
 #war-map:is(.overview,.regional) .weather-print{display:none}
 #war-map.overview #war-calendar{opacity:.38}
 #war-map.ordering :is(#war-calendar,#war-tide){opacity:.53}
@@ -841,8 +841,13 @@ html[data-mode=examples] #campaign,html:not([data-mode=examples]) #game{display:
 }
 #weather-motion[aria-pressed=true] .wind-stop{display:none}
 #weather-motion[aria-pressed=false]{color:#b19b80}
-#war-map.ordering #war-sun{visibility:hidden}
-#war-air[data-motion=off]{opacity:.69}
+
+#war-calendar,#war-tide{isolation:isolate}
+#war-calendar>g+g,#war-tide>rect+rect{mix-blend-mode:plus-lighter}
+#war-air{transition:opacity .22s ease}
+#war-air[data-motion=off]{opacity:.65}
+#war-air.watching{opacity:.46}
+#war-map.travelling #war-air{opacity:.24}
 #campaign[data-lesson] #war-air{opacity:.53}
 #campaign #war-air[data-motion=on] .season-mote{
   animation:season-flight var(--wind-time) linear var(--delay) infinite both!important;

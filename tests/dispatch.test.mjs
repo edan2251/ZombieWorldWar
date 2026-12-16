@@ -7,7 +7,7 @@ const root=new URL("../",import.meta.url);
 const file=(path)=>read(new URL(path,root),"utf8");
 
 test("All playable copy and accessibility strings omit middle dots",()=>{
-  for(const path of readdirSync(root).filter(p=>/\.(js|mjs|css|json)$/.test(p)||p==="index.html"||p==="ZombieWorldWar-Weather.html")){
+  for(const path of readdirSync(root).filter(p=>/\.(js|mjs|css|json)$/.test(p)||p==="index.html"||p==="ZombieWorldWar-Breeze.html")){
     assert.doesNotMatch(file(path),/\u00b7|\\u00b7|&(?:middot|#183|#x0*b7);/i,path);
   }
 });

@@ -1,4 +1,4 @@
-import {mainlandGarrisons} from "./campaign-rules.mjs?v=46";
+import {mainlandGarrisons} from "./campaign-rules.mjs?v=47";
 // Returns null for absent/incompatible saves. Both cemetery and converted national hordes are valid origins.
 export function restoreSave(world, text) {
   try {

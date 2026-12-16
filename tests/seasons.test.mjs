@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {HUMAN,createCampaign,seasonOf,resolveTurn,occupantMap} from "../campaign-rules.mjs";
-import {phaseOf,climateAt,decline,settlement} from "../campaign-seasons.mjs";
+import {ambientAt,phaseOf,climateAt,decline,settlement} from "../campaign-seasons.mjs";
+
+import {cameraPath} from "../campaign-view.mjs";
 
 const world=JSON.parse(readFileSync(new URL("../campaign-map.json",import.meta.url),"utf8"));
 const quarters=pt=>[0,1,2,3].map(n=>climateAt(pt,n));
@@ -82,5 +84,42 @@ test("four turns per season, a new year in spring and no change on final review"
       assert.equal(phaseOf({turn}),((first-1)/4)%4);
     }
     assert.equal(phaseOf({turn:first+4,ending:"won"}),phaseOf({turn:first}));
+  }
+});
+
+test("the four subdued board washes interpolate continuously, including summer to autumn",()=>{
+  for(let phase=0;phase<4;phase++){
+    const next=(phase+1)%4,a=ambientAt(phase,next,0),b=ambientAt(phase,next,1);
+    assert.ok(a[3]>.03&&a[3]<.07);
+    assert.deepEqual(ambientAt(phase,next,-1),a);
+    assert.deepEqual(ambientAt(phase,next,2),b);
+    assert.deepEqual(b,ambientAt(next,(next+1)%4,0));
+    assert.deepEqual(ambientAt(phase,next,.5),a.map((x,i)=>(x+b[i])/2));
+  }
+});
+test("a wheel zoom preserves the map point under the cursor at every sample",()=>{
+  const a={x:4,y:12,k:40},b={x:6,y:11,k:80};
+  const project=cameraPath(a,b,800,true);
+  for(let i=0;i<=32;i++){
+    const {x,y,k}=project(i/32);
+    assert.ok(Math.abs((8-x)*k-160)<1e-6&&Math.abs((10-y)*k+80)<1e-6);
+    assert.ok(k>=40&&k<=80);
+  }
+});
+test("even very distant flights meet their exact destination without a final jump",()=>{
+  const a={x:-8,y:-51,k:82};
+  for(const b of [{x:124,y:35,k:82},{x:-112,y:44,k:29},{x:0,y:-19,k:2.4},a]){
+    const project=cameraPath(a,b,650);
+    for(const [t,goal] of [[0,a],[1,b]]){
+      for(const key of ["x","y","k"])assert.ok(Math.abs(project(t)[key]-goal[key])<1e-6);
+    }
+    let previous=a;
+    for(let i=1;i<=120;i++){
+      const point=project(i/120);
+      assert.ok(Math.abs(Math.log(point.k/previous.k))<.1);
+      assert.ok(Math.hypot(point.x-previous.x,point.y-previous.y)*point.k<65);
+      previous=point;
+    }
+    if(b.x>100)assert.ok(project(.5).k<10);
   }
 });

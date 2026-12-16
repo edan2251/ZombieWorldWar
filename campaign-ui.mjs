@@ -1,14 +1,14 @@
-import {lessonStep,orderQueue,nextWaiting} from "./campaign-training.mjs?v=46";
-import {fieldGuide,rulesFor} from "./campaign-guide.mjs?v=46";
-import {HUMAN,createCampaign,isHorde,isZombie,isSea,spot,crossing,occupantMap,neighbours,sourceStyle,zombieHeld,validOrder,mobilization,watchful,openingFor,strengthProfile,resolveTurn,mageReach,validMageSupport,campOf,seasonIndex,seasonOf,seasonName} from "./campaign-rules.mjs?v=46";
-import {reviewTurn,revealedHumans} from "./campaign-review.mjs?v=46";
-import {setupAtlas} from "./campaign-setup.mjs?v=46";
-import {restoreSave} from "./campaign-save.mjs?v=46";
-import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=46";
+import {lessonStep,orderQueue,nextWaiting} from "./campaign-training.mjs?v=47";
+import {fieldGuide,rulesFor} from "./campaign-guide.mjs?v=47";
+import {HUMAN,createCampaign,isHorde,isZombie,isSea,spot,crossing,occupantMap,neighbours,sourceStyle,zombieHeld,validOrder,mobilization,watchful,openingFor,strengthProfile,resolveTurn,mageReach,validMageSupport,campOf,seasonIndex,seasonOf,seasonName} from "./campaign-rules.mjs?v=47";
+import {reviewTurn,revealedHumans} from "./campaign-review.mjs?v=47";
+import {setupAtlas} from "./campaign-setup.mjs?v=47";
+import {restoreSave} from "./campaign-save.mjs?v=47";
+import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=47";
 
-import {OPEN,BLIND,saveKey,dispatchKey,atlasKey,reviewKey,wakeKey,tideKey,inkKey,darkKey,legacyKey,publicKey,savedMode,visiblePlan,mageOrder,describeOrder,modeName,repeatable,standingGuard,reserves} from "./campaign-intel.mjs?v=46";
-import {mageFate,playerResult,battleCaption} from "./campaign-signals.mjs?v=46";
-const response=await fetch(new URL("./campaign-map.json?v=46",import.meta.url));
+import {OPEN,BLIND,saveKey,dispatchKey,atlasKey,reviewKey,wakeKey,tideKey,inkKey,darkKey,legacyKey,publicKey,savedMode,visiblePlan,mageOrder,describeOrder,modeName,repeatable,standingGuard,reserves} from "./campaign-intel.mjs?v=47";
+import {mageFate,playerResult,battleCaption} from "./campaign-signals.mjs?v=47";
+const response=await fetch(new URL("./campaign-map.json?v=47",import.meta.url));
 if(!response.ok)throw Error("Map HTTP "+response.status);
 const world=await response.json(),{regions,countries,seas}=world;
 const $=id=>document.getElementById(id), key=saveKey;
@@ -215,7 +215,7 @@ function enterLesson(){
   if(!lesson)lesson={state,draft,mageTo,guards,replay,undoStack,mode,tab,saveFailed,lastFree,freeOnly,
     note:$("field-note").textContent,camera:view.framing(),limit:view.detailLimit,setup:restartDialog.open};
   if(restartDialog.open)restartDialog.close();
-  view.resetInput();view.panEffect?.cancel();closeCompass();resetMoment();
+  view.resetInput();view.haltCamera();closeCompass();resetMoment();
   mode=OPEN;state=createCampaign(world,"PRT1","normal");draft={};mageTo=null;review=null;view.review=null;
   undoStack=[];guards={};replay={};selection=null;panel=null;saveFailed=false;
   plan();render();view.home();
@@ -223,14 +223,13 @@ function enterLesson(){
 }
 function leaveLesson(){
   if(!lesson)return;
-  view.stop();view.resetInput();view.panEffect?.cancel();
+  view.stop();view.resetInput();view.haltCamera();
   if($("review-index").open)$("review-index").close();
   const returning=lesson;lesson=null;review=null;view.review=null;
   ({state,draft,mageTo,guards,replay,undoStack,mode,tab,saveFailed,lastFree,freeOnly}=returning);
   resetMoment();panel=null;selection=null;closeCompass();locked=false;
-  const {x,y,k,atlas}=returning.camera;
-  Object.assign(view.camera,{x,y,k});view.atlas=atlas;view.detailLimit=returning.limit;
-  plan();render();note(returning.note);
+  view.detailLimit=returning.limit;
+  plan();render();view.travel(returning.camera,"restore");note(returning.note);
   if(returning.setup){restartDialog.showModal();$("learn-start").focus({preventScroll:true});}
   else $("war-map").focus({preventScroll:true});
 }
@@ -280,8 +279,7 @@ function focusFree(){
   const free=nextWaiting(world,state,draft,lastFree);
   if(!free)return;
   lastFree=free.id;
-  const old=view.framing();select("unit",free.id,true);
-  view.settle(old);
+  select("unit",free.id,true);
   $("field-info").querySelector("summary")?.focus({preventScroll:true});
 }
 function save(){
@@ -729,11 +727,12 @@ function reviewingStep(index,subject=null){
   $("review-current").setAttribute("aria-label",row.title+" "+row.score+" - "+facts.join(" / ")+" / 전체 결과 보기");
   $("review-current").dataset.tone=row.tone;
   for(const side of ["prev","next"])$("review-"+side).disabled=rows.length===1&&!selected;
-  const from=view.framing(),browsing=view.review===review;
+  const browsing=view.review===review;
+  view.haltCamera();view.inkEpoch=0;
   view.review=review;
   view.frameReview(row);
   note($("review-count").textContent+" - "+row.title+" "+row.score+" - "+facts.join(" / "));
-  save();render();view.revealResult(from);
+  save();render();view.revealResult();
   if(browsing&&!view.motion.matches)$("review-current").animate?.([{opacity:.55},{opacity:1}],{duration:152});
 }
 function openReviewIndex(people=false){
@@ -789,13 +788,14 @@ function inspectReview(type,id){
 function startReview(position=0,subject=null){
   if(locked||state.ending||review||!mode)return;
   closeCompass();resetMoment();view.resetInput();
+  view.haltCamera();
   const previous=view.framing();
   const result=resolveTurn(world,state,draft,mageTo);
   const items=reviewTurn(world,state,result,draft);
   review={result,items,index:0,human:revealedHumans(world,state,result,items)};
   selection=null;panel=null;undoStack=[];
   reviewingStep(position,subject);
-  if(!position&&!review.subject)review.automatic={previous,next:view.framing()};
+  if(!position&&!review.subject)review.automatic={previous,next:view.destination()};
   if(saveFailed)flash("저장 불가 - 이 창에서만 진행");
   $("review-bar").focus({preventScroll:true});
 }
@@ -815,6 +815,10 @@ function applyTurn(){
   if(!review||locked||restartDialog.open||$("review-index").open)return;
   const before=state,{result,automatic}=review;
   locked=true;
+  // A quick confirm can interrupt the automatic first close-up. Continue
+  // from the visible projection, never jump ahead to its planned endpoint.
+  if(automatic&&view.flight?.end===automatic.next)automatic.next=view.framing();
+  view.haltCamera();view.inkEpoch=0;
   const traces=view.traces();
   const next=result.state.turn,change=seasonIndex(before.turn)!==seasonIndex(next);
   $("passage-from").textContent=change?seasonName(before.turn):before.turn+"턴";
@@ -828,14 +832,13 @@ function applyTurn(){
   plan();save();
   const top=playerResult(before,result);
   note(top&&!(mode===BLIND&&top.type==="alert")?eventText(top):"다음 턴");
+  view.weather.begin(before,state);
   render();
   view.animate(before,result,()=>{
-    const from=view.framing();
     if(automatic&&!state.ending)view.returnFromReview(automatic);
     locked=false;render();
     if(lesson&&state.turn>2)view.home();
     if(state.ending==="caught")view.focus(state.mage);
-    view.settle(from);
     if(!lesson)feedback(top);
     if(saveFailed)flash("저장 불가 - 이 창에서만 진행");
     if(lesson&&state.turn>2)$("drill-return").focus({preventScroll:true});
@@ -979,5 +982,5 @@ window.addEventListener("storage",e=>{
   view.stop();view.resetInput();review=null;view.review=null;resetMoment();undoStack=[];mode=savedMode(other);state=other.state;guards=standingGuard(world,state,state,other.guards||{});replay=repeatable(world,state,state,other.repeat||{});draft=other.draft||{};mageTo=other.mageTo||null;selection=null;panel=null;
   locked=false;plan();render();if(resumeReview(other))return;note("다른 창에서 저장한 전역을 이어갑니다.");
 });
-render();if(!loaded)chooseMode();else if(state.turn>1)view.focus(state.mage);else view.home();
+render();if(!loaded){view.home(true);chooseMode();}else if(state.turn>1)view.focus(state.mage,true);else view.home(true);
 if(!resumeReview(loaded)&&mode&&$("field-danger").hidden)note(state.ending?(state.ending==="won"?"세계 정복":"주술사 체포"):"전역을 이어갑니다.");

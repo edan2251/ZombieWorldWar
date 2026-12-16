@@ -1,4 +1,4 @@
-import {HUMAN, zombieHeld, raiseFromCemeteries} from "./campaign-ritual.mjs?v=46";
+import {HUMAN, zombieHeld, raiseFromCemeteries} from "./campaign-ritual.mjs?v=47";
 export {HUMAN, zombieHeld};
 export const isHorde = unit => unit?.kind === "horde";
 // Bridges are hordes laid across a sea zone: zombie units that only hold.

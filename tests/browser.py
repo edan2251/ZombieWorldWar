@@ -6,7 +6,7 @@ import tempfile,subprocess
 project=Path(__file__).resolve().parents[1]
 out=Path(tempfile.mkdtemp(prefix="zww-checks-"))
 print("Browser test output", out)
-subprocess.run(["node",str(project/"tools/offline.mjs"),str(out/"ZombieWorldWar-Weather.html")],check=True)
+subprocess.run(["node",str(project/"tools/offline.mjs"),str(out/"ZombieWorldWar-Breeze.html")],check=True)
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
     def list_directory(self,path): self.send_error(404)
@@ -115,7 +115,8 @@ def rite():
     status('pincer');check('2 : 1');end();status('joined')
     assert state()['state']['conquered']['PRT'] and loc('.fresh-track').count()>0 and loc(P).count()==1
 def spain():
-    p.mouse.move(width/2,height/2);p.mouse.wheel(0,160);p.wait_for_timeout(360)
+    p.mouse.move(width/2,height/2);p.mouse.wheel(0,160);p.wait_for_timeout(160)
+    p.wait_for_selector('#war-map:not(.travelling)')
     drag(P,'ESP3');drag(E,'ESP4');drag(L,'PRT2');drag('M','PRT0')
     status('relay');end();check_rise()
     drag(S,D);drag(SE,D);check('2 : 2');status('tie');end();status('stalemate');check('막힘')
@@ -205,7 +206,8 @@ def fleet():
     reload()
     source=data+' 좀비 무리'
     # The East Prussian marker moved to the centre of the merged district.
-    p.mouse.move(width/2,height*.47);p.mouse.wheel(0,161);p.wait_for_timeout(220)
+    p.mouse.move(width/2,height*.47);p.mouse.wheel(0,161);p.wait_for_timeout(100)
+    p.wait_for_selector('#war-map:not(.travelling)')
     drag(source,'발트해 잠수함');drag('M','발트해 잠수함')
     status('navy');check('2 : 1');end();status('converted')
     assert not state()['state']['fallen']['DEU']['deployed']
@@ -669,6 +671,13 @@ def verify_pan():
     pan(80,142,width-126,height-246);b=edge(True)
     assert a==b and state()==old
     p.mouse.move(width/2,height/2);p.mouse.wheel(0,-280);p.wait_for_timeout(160)
+    if phone:
+        # A partial zoom from the full atlas keeps the short side centred
+        # until the user has enlarged the map enough to fill the screen.
+        k,x,y=loc('#war-world').evaluate('e=>{let m=e.getScreenCTM();return [m.a,m.e,m.f]}')
+        assert 2<k/b[4]<2.15 and x-180*k<=.5 and x+180*k>=width-.5
+        assert abs(y+(-112+82.56)*k/2-height/2)<.7
+        p.mouse.wheel(0,-280);p.wait_for_timeout(160)
     edge()
     if phone:
         session=c.new_cdp_session(p)
@@ -874,6 +883,7 @@ def verify_review():
     first_view=camera()
     click('#field-compass');click('#field-zoom [data-camera="out"]')
     assert first_view!=camera()
+    p.wait_for_selector('#war-map:not(.travelling)')
     manual_view=camera()
     click('#apply-turn')
     assert camera()==manual_view
@@ -1165,7 +1175,7 @@ def lesson_walk():
     assert '리스본 거점 → 묘지' in gains and '에보라에 무리 +1' in gains and '나라당 한 번' in gains
     assert loc('#drill-complete .drill-gain').count()==2
     check_words()
-    click('#drill-return');blind_clean()
+    click('#drill-return');p.wait_for_selector('#war-map:not(.travelling)');blind_clean()
     assert state()==before and point('M')==camera and loc(R).count() and loc('.field-order').count()
     launch()
     if phone:
@@ -1173,7 +1183,7 @@ def lesson_walk():
     else:
         p.keyboard.press('Enter');p.keyboard.press('Enter')
     step('advance');click('#end-turn');step('check')
-    click('#drill-exit')
+    click('#drill-exit');p.wait_for_selector('#war-map:not(.travelling)')
     assert state()==before and loc('#drill-head').is_hidden()
     blind_clean()
     click('#undo-order');assert not state()['draft']
@@ -1333,23 +1343,25 @@ def seasons():
     c.set_offline(True)
     refresh_board('PRT1','normal','hidden')
     def plate(name,stamp,sky=''):
+        p.wait_for_function("document.querySelectorAll('#war-calendar > g').length===1")
         assert loc('#war-calendar').get_attribute('data-phase')==name
         assert loc('#war-calendar > g').count()==1 and loc('#war-tide > rect').count()==1
         assert loc('#season-seal').get_attribute('data-season')==str(stamp)
         assert p.evaluate("""()=>[...document.querySelectorAll('#season-seal path')].filter(e=>getComputedStyle(e).display!=='none').length""")==1
-        assert p.evaluate("""()=>[...document.querySelectorAll('#war-calendar *,#war-ruins *,#war-air *,#war-tide *,#war-sun *')].every(e=>getComputedStyle(e).pointerEvents==='none')""")
+        assert p.evaluate("""()=>[...document.querySelectorAll('#war-calendar *,#war-ruins *,#war-air *,#war-tide *,#war-grade *')].every(e=>getComputedStyle(e).pointerEvents==='none')""")
         if not sky:
-            assert loc('#war-air').evaluate("e=>getComputedStyle(e).display==='none'")
+            assert loc('#war-air.watching').count()==1
+            assert loc('#war-air').get_attribute('data-sky')==['leaf','snow','petal','dust'][stamp]
         else:
             assert loc('#war-air').evaluate("e=>getComputedStyle(e).display!=='none'")
             assert loc('#war-air .'+sky).count(),sky
             assert loc('#war-air').get_attribute('data-sky')==sky
             assert loc('#war-air').get_attribute('data-motion')==('off' if phone else 'on')
             if sky=='petal':assert loc('#war-air .mist').count()>=1
-            sun=float(loc('#war-sun').evaluate('e=>getComputedStyle(e).opacity'))
-            if sky=='petal':assert .05<sun<.16
-            elif sky=='dust':assert sun>.16
-            else:assert sun==0
+        assert not loc('#war-sun,.sun-beam').count()
+        grade=loc('#war-grade rect')
+        assert grade.get_attribute('fill')==['rgb(167,80,39)','rgb(114,176,221)','rgb(230,239,197)','rgb(255,209,137)'][stamp]
+        assert .03<float(grade.get_attribute('opacity'))<.07
     def drift(sky,moving):
         motes=loc('#war-air .'+sky)
         def boxes():return motes.evaluate_all("""es=>es.map(e=>{let box=e.getBoundingClientRect();
@@ -1367,21 +1379,34 @@ def seasons():
         return loc('.site-mark[data-tile="'+tile+'"] .town-life').evaluate_all("a=>a.some(e=>getComputedStyle(e).display!=='none')")
     def progress(change=False):
         if not phone:
-            p.evaluate("""()=>{window.mix=[];window.lights=[];
+            p.evaluate("""()=>{window.mix=[];window.lights=[];window.blends=[];
               const listen=()=>{
                 const el=document.querySelectorAll('#war-calendar > g');
-                if(el.length===2)mix.push([...el].map(n=>Number(n.style.opacity)));
+                const weights=nodes=>[...nodes].map(n=>Number(n.style.opacity));
+                if(el.length===2){
+                  mix.push(weights(el));
+                  const sky=document.querySelectorAll('#war-air>g');
+                  if(sky.length===2)blends.push([weights(el),weights(sky),weights(document.querySelectorAll('#war-tide>rect')),
+                    document.querySelector('#war-grade rect').getAttribute('fill'),!document.querySelector('#end-turn').disabled]);
+                }
                 const town=document.querySelector('.ink-effect.light .town-life');
                 if(town)lights.push(getComputedStyle(town).display!=='none');
-                if(document.querySelector('#end-turn').disabled)requestAnimationFrame(listen)
+                if(document.querySelector('#end-turn').disabled||el.length===2)requestAnimationFrame(listen)
               };
               document.querySelector('#apply-turn').addEventListener('click',()=>requestAnimationFrame(listen),{once:true});
             }""")
         click('#apply-turn');p.wait_for_selector('#end-turn:enabled');p.wait_for_timeout(275)
         if not phone:
+            p.wait_for_function("document.querySelectorAll('#war-calendar>g').length===1")
             frames=p.evaluate('mix')
             assert frames,frames
-            if change:assert any(0<a<1 and 0<b<1 and abs(a+b-1)<.01 for a,b in frames),frames
+            if change:
+                joined=p.evaluate('blends')
+                assert any(.05<a<.95 and .05<b<.95 and abs(a+b-1)<.01 for a,b in frames),frames
+                assert joined and all(g==a==w for g,a,w,_,_ in joined),joined[:3]
+                assert len(set(wash for _,_,_,wash,_ in joined))>2
+                assert any(0<g[1]<1 and ready for g,_,_,_,ready in joined)
+                assert all(f[1]<=g[1] for f,g in zip(frames,frames[1:]))
             else:assert all(a==1 and b==0 for a,b in frames),frames
     plate('autumn',0,'leaf')
     drift('leaf',not phone)
@@ -1450,6 +1475,118 @@ def seasons():
     assert state()==saved
     print('17 calendar turns, held review, motion, static option, northern snow caps and extinction',after)
 
+def camera_sweep():
+    # Record the real map projection, including all intermediate frames, without
+    # touching SVG transform lists or reaching into campaign / view internals.
+    c.set_offline(True)
+    refresh_board('PRT1','normal','hidden')
+    def settle():
+        p.wait_for_selector('#war-map:not(.travelling)')
+        p.wait_for_timeout(65)
+    settle()
+    p.evaluate("""()=>{
+      window.track=[];
+      window.sample=()=>{
+        const m=document.querySelector('#war-world').getScreenCTM();
+        return [m.a,m.e,m.f];
+      };
+      const record=()=>{track.push(sample());requestAnimationFrame(record)};
+      record();
+    }""")
+    def start():p.evaluate('track=[sample()]')
+    def current():return p.evaluate('sample()')
+    def finish(idx=0,expect=True):
+        settle()
+        frames=p.evaluate('[...track,sample()]')
+        seq=[m[idx] for m in frames]
+        low,high=sorted([seq[0],seq[-1]])
+        mid=set(v for v in seq if low+.001<v<high-.001)
+        print('projection',idx,round(seq[0],2),round(seq[-1],2),len(mid))
+        assert len(mid)>=2 if expect else not mid,seq
+        return frames
+    def globe():
+        if not loc('#field-zoom').is_visible():click('#field-compass')
+        click('#field-zoom [data-camera="world"]')
+    snapshot=state()
+    start();globe();wide=finish()
+    assert wide[0][0]>wide[-1][0] and loc('#war-map.atlas').count()
+    if phone:
+        # A small pinch from a letterboxed atlas must not jump to the
+        # minimum zoom of the cropped regional map.
+        d=c.new_cdp_session(p)
+        def pinch(kind,radius):
+            contacts=[] if kind=='End' else [{'id':i,'x':width/2+sign*radius,'y':height/2} for i,sign in enumerate([-1,1])]
+            d.send('Input.dispatchTouchEvent',{'type':'touch'+kind,'touchPoints':contacts})
+        pinch('Start',60)
+        for r in [62,65,68]:pinch('Move',r)
+        pinch('End',0);d.detach();settle()
+        assert 1.01<current()[0]/wide[-1][0]<1.23,current()
+    start();click('#find-mage');near=finish()
+    assert near[0][0]<near[-1][0]
+    click('#field-info .icon-button')
+    if not phone:
+        x,y=width*.32,height*.39
+        p.mouse.move(x,y)
+        start();p.mouse.wheel(0,-155);p.wait_for_timeout(310)
+        samples=finish()
+        k,a,b=samples[0]
+        assert all(abs((x-a)/k*z+dx-x)<1 and abs((y-b)/k*z+dy-y)<1 for z,dx,dy in samples)
+        start();click('#find-mage');settle()
+        assert abs(current()[0]-samples[-1][0])<.001
+        click('#field-info .icon-button')
+        loc('#war-map').focus();start();p.keyboard.press('ArrowRight');finish(1)
+        # Simulate tightly spaced trackpad events in addition to the
+        # physical wheel input above. Do not postpone the zoom to the end.
+        start()
+        during=p.evaluate("""()=>new Promise(done=>{
+          const map=document.querySelector('#war-map'),values=[];
+          function burst(){
+            map.dispatchEvent(new WheelEvent('wheel',{clientX:420,clientY:250,deltaY:23,cancelable:true}));
+            values.push(sample()[0]);
+            if(values.length<15)requestAnimationFrame(burst);else done(values);
+          }
+          requestAnimationFrame(burst);
+        })""")
+        sequence=finish()
+        assert during[-1]<during[0]*.82 and len(set(during))>=6,during
+        assert all(.7<b[0]/a[0]<1.001 for a,b in zip(sequence,sequence[1:]))
+        # Pick up a flight in midair. Held input must freeze its current
+        # position and never teleport to a scheduled destination.
+        start();globe();p.mouse.move(width*.27,height*.48);p.mouse.down()
+        interrupted=current()
+        p.wait_for_timeout(550)
+        assert current()==interrupted and wide[-1][0]<interrupted[0]<samples[-1][0],interrupted
+        p.mouse.move(width*.27+12,height*.48);p.mouse.up()
+    assert snapshot==state()
+    refresh_board('PRT1','normal','hidden');settle()
+    drag(P,R);drag('M',R);blind_clean()
+    globe();settle();before=current()
+    start();click('#end-turn');review=finish()
+    assert review[-1][0]>before[0] and loc('#review-bar').is_visible()
+    start();click('#apply-turn');p.wait_for_selector('#end-turn:enabled');finish()
+    assert current()==before and state()['state']['turn']==2
+    blind_clean()
+    # Confirm during an automatic close-up, while the target is still
+    # well ahead. The frozen board must be the last displayed projection.
+    click('#end-turn')
+    freeze=p.evaluate("""()=>{
+      const moving=document.querySelector('#war-map').classList.contains('travelling'),v=sample();
+      document.querySelector('#apply-turn').click();return [v,sample(),moving];
+    }""")
+    assert freeze[0]==freeze[1] and freeze[2],freeze
+    start();p.wait_for_selector('#end-turn:enabled');finish()
+    # Without a new order the remaining enemy captures the shaman in Porto.
+    # This final focus takes priority over the normal return to the atlas.
+    assert state()['state']['turn']==3 and state()['state']['ending']=='caught'
+    assert current()[0]>before[0] and loc('#retry').is_visible()
+    p.emulate_media(reduced_motion='reduce')
+    refresh_board('PRT1','normal','hidden')
+    globe();settle()
+    assert current()==before
+    start();click('#find-mage');finish(expect=False)
+    assert current()[0]>before[0] and not loc('#war-map.travelling').count()
+    print('Real atlas, local framing, review, restored projection and motion preference',width)
+
 def fast_turns():
     drag('M','PRT2')
     for i in range(7):
@@ -1466,15 +1603,15 @@ if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),headless=True,args=['--disable-dev-shm-usage'])
         print('Chromium', b.version)
-        for label,width,height,runs in [('season',1300,810,[seasons]),('season_touch',390,844,[seasons]),('seat',1300,810,[seat_and_units]),('seat_touch',390,844,[seat_and_units]),('lesson',1280,800,[lesson_walk]),('lesson_touch',390,844,[lesson_walk]),('lesson_intro',320,568,[lesson_intro]),('lesson_wide',844,390,[lesson_intro]),('queue',1280,800,[front_finder]),('queue_touch',360,740,[front_finder]),('ink_draw',1380,820,[ink_draw]),('ink_touch',390,844,[ink_draw]),('guide',1366,820,[guide_check]),('guide_touch',390,844,[guide_check]),('guide_small',320,568,[guide_check]),('guide_wide',844,390,[guide_check]),('guide_tablet',768,1024,[guide_check]),('passage',1360,800,[handoff]),('passage_touch',360,740,[handoff]),('atlas',1280,800,[board_readability]),('atlas_touch',320,568,[board_readability]),('reveal',1280,800,[verify_disclosure]),('reveal_touch',320,568,[verify_disclosure]),('review',1380,800,[verify_review]),('review_touch',390,844,[verify_review]),('clock',1380,800,[clock_check]),('clock_touch',390,844,[clock_check]),('dense',1440,860,[dense]),('icons',1440,900,[icons]),('zaragoza',1024,768,[verify_route]),('zaragoza_touch',390,844,[verify_route]),('strait',1344,816,[gulf]),('strait_touch',390,844,[gulf]),('victory',1380,820,[verify_endgame]),('ink_save',1320,790,[ink_save]),('pan',1366,768,[verify_pan]),('pan_touch',390,844,[verify_pan]),('repeat',1440,900,[repeat]),('endurance',1280,800,[endurance]),('animated',1350,810,[fast_turns]),('openings',1380,820,[starts]),('openings_phone',390,844,[starts]),('drag_mouse',1440,900,[replace_drag]),('drag_touch',390,844,[replace_drag]),('fresh_hidden',390,844,[fresh_hidden]),('modes',1440,900,[test_modes]),('mobile_modes',390,844,[test_modes]),('legacy',1366,768,[legacy]),('map',1440,900,[terrain]),('phone_map',360,740,[terrain]),('small',320,568,[rite,start_again,danger]),('tablet',768,1024,[rite]),('examples',1100,730,[extra]),('fleet',1450,920,[fleet]),('danger',1440,900,[danger,rush]),('rite',1440,900,[rite,spain]),('phone',390,844,[danger,rush]),('touch',360,740,[rite]),('wide',844,390,[rite]),('keys',1366,768,[keyboard]),('normal',1280,800,[normal]),('file',1390,870,[normal,rite,spain])]:
+        for label,width,height,runs in [('glide',1250,810,[camera_sweep]),('glide_touch',390,844,[camera_sweep]),('season',1300,810,[seasons]),('season_touch',390,844,[seasons]),('seat',1300,810,[seat_and_units]),('seat_touch',390,844,[seat_and_units]),('lesson',1280,800,[lesson_walk]),('lesson_touch',390,844,[lesson_walk]),('lesson_intro',320,568,[lesson_intro]),('lesson_wide',844,390,[lesson_intro]),('queue',1280,800,[front_finder]),('queue_touch',360,740,[front_finder]),('ink_draw',1380,820,[ink_draw]),('ink_touch',390,844,[ink_draw]),('guide',1366,820,[guide_check]),('guide_touch',390,844,[guide_check]),('guide_small',320,568,[guide_check]),('guide_wide',844,390,[guide_check]),('guide_tablet',768,1024,[guide_check]),('passage',1360,800,[handoff]),('passage_touch',360,740,[handoff]),('atlas',1280,800,[board_readability]),('atlas_touch',320,568,[board_readability]),('reveal',1280,800,[verify_disclosure]),('reveal_touch',320,568,[verify_disclosure]),('review',1380,800,[verify_review]),('review_touch',390,844,[verify_review]),('clock',1380,800,[clock_check]),('clock_touch',390,844,[clock_check]),('dense',1440,860,[dense]),('icons',1440,900,[icons]),('zaragoza',1024,768,[verify_route]),('zaragoza_touch',390,844,[verify_route]),('strait',1344,816,[gulf]),('strait_touch',390,844,[gulf]),('victory',1380,820,[verify_endgame]),('ink_save',1320,790,[ink_save]),('pan',1366,768,[verify_pan]),('pan_touch',390,844,[verify_pan]),('repeat',1440,900,[repeat]),('endurance',1280,800,[endurance]),('animated',1350,810,[fast_turns]),('openings',1380,820,[starts]),('openings_phone',390,844,[starts]),('drag_mouse',1440,900,[replace_drag]),('drag_touch',390,844,[replace_drag]),('fresh_hidden',390,844,[fresh_hidden]),('modes',1440,900,[test_modes]),('mobile_modes',390,844,[test_modes]),('legacy',1366,768,[legacy]),('map',1440,900,[terrain]),('phone_map',360,740,[terrain]),('small',320,568,[rite,start_again,danger]),('tablet',768,1024,[rite]),('examples',1100,730,[extra]),('fleet',1450,920,[fleet]),('danger',1440,900,[danger,rush]),('rite',1440,900,[rite,spain]),('phone',390,844,[danger,rush]),('touch',360,740,[rite]),('wide',844,390,[rite]),('keys',1366,768,[keyboard]),('normal',1280,800,[normal]),('file',1390,870,[normal,rite,spain])]:
             if len(sys.argv)>1 and label not in sys.argv:continue
             print('----',label)
             phone=width<900
             c=b.new_context(viewport={'width':width,'height':height},is_mobile=phone,has_touch=phone,locale='ko-KR',reduced_motion='reduce' if label in ['season_touch','seat','seat_touch','lesson_touch','lesson_intro','lesson_wide','queue','queue_touch','guide','guide_touch','guide_small','guide_wide','guide_tablet','atlas','atlas_touch','reveal','reveal_touch','review','review_touch','clock','clock_touch','dense','icons','zaragoza','zaragoza_touch','strait','strait_touch','victory','ink_save','pan','pan_touch','repeat','endurance','openings','openings_phone','drag_mouse','drag_touch','fresh_hidden','modes','mobile_modes','legacy','map','phone_map','phone','touch','normal','keys','tablet','small'] else 'no-preference')
             p=c.new_page();observe(p);p.on('pageerror',lambda e:errors.append(str(e)))
-            offline=label in ['season','season_touch','seat','seat_touch','lesson','lesson_touch','lesson_intro','lesson_wide','queue','queue_touch','ink_draw','ink_touch','passage','passage_touch','guide','guide_touch','guide_small','guide_wide','guide_tablet','atlas','atlas_touch','reveal','reveal_touch','review','review_touch','clock','clock_touch','dense','icons','zaragoza','zaragoza_touch','strait','strait_touch','victory','ink_save','pan','pan_touch','repeat','endurance','animated','openings','openings_phone','drag_mouse','drag_touch','fresh_hidden','file','modes','mobile_modes','phone_map','map'];practice=not offline and label not in ['normal','legacy']
+            offline=label in ['glide','glide_touch','season','season_touch','seat','seat_touch','lesson','lesson_touch','lesson_intro','lesson_wide','queue','queue_touch','ink_draw','ink_touch','passage','passage_touch','guide','guide_touch','guide_small','guide_wide','guide_tablet','atlas','atlas_touch','reveal','reveal_touch','review','review_touch','clock','clock_touch','dense','icons','zaragoza','zaragoza_touch','strait','strait_touch','victory','ink_save','pan','pan_touch','repeat','endurance','animated','openings','openings_phone','drag_mouse','drag_touch','fresh_hidden','file','modes','mobile_modes','phone_map','map'];practice=not offline and label not in ['normal','legacy']
             try:
-                boot(p,(out/'ZombieWorldWar-Weather.html').as_uri() if offline else base+('?practice=1' if practice else ''))
+                boot(p,(out/'ZombieWorldWar-Breeze.html').as_uri() if offline else base+('?practice=1' if practice else ''))
                 assert loc('M').count()==1
                 for run in runs:run()
                 print('PASS',label,flush=True)

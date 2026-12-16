@@ -1,5 +1,5 @@
 """Capture the six field manual plates from fresh games. No saves or CSS are injected.
-Usage: python3 tools/capture-guide.py /path/to/ZombieWorldWar-Weather.html [--check]
+Usage: python3 tools/capture-guide.py /path/to/ZombieWorldWar-Breeze.html [--check]
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright

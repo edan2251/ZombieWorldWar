@@ -1,9 +1,9 @@
-import {SeasonArt} from "./campaign-seasons.mjs?v=46";
-import {drawLesson} from "./campaign-training.mjs?v=46";
-import {HUMAN,isHorde,isZombie,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,spot} from "./campaign-rules.mjs?v=46";
+import {SeasonArt} from "./campaign-seasons.mjs?v=47";
+import {drawLesson} from "./campaign-training.mjs?v=47";
+import {HUMAN,isHorde,isZombie,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,spot} from "./campaign-rules.mjs?v=47";
 
-import {illustrate,printGrain,bounds} from "./ink-atlas.mjs?v=46";
-import {mageFate,battleCaption} from "./campaign-signals.mjs?v=46";
+import {illustrate,printGrain,bounds} from "./ink-atlas.mjs?v=47";
+import {mageFate,battleCaption} from "./campaign-signals.mjs?v=47";
 const ns="http://www.w3.org/2000/svg";
 function svg(parent,tag,attributes={},text="") {
   const node=document.createElementNS(ns,tag);
@@ -26,6 +26,30 @@ export const pawnMark=u=>isHorde(u)?sourceStyle(u.home):u.kind==="army"?"human":
 
 // A five-pointed star for a capital.
 const star=r=>"M"+Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,d=i%2?r*.45:r;return (d*Math.cos(a)).toFixed(2)+" "+(d*Math.sin(a)).toFixed(2);}).join("L")+"Z";
+// Interpolate scale logarithmically. For travel between distant fronts
+// widen the view on the way out and narrow it again near the destination.
+// Short, cursor-anchored zooms interpolate the visible extent so that the
+// geographic point under the cursor remains fixed throughout.
+export function cameraPath(a,b,size,anchored=false){
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+  const w=size/a.k,W=size/b.k;
+  const frame=(u,span)=>({x:a.x+u*dx,y:a.y+u*dy,k:size/span});
+  if(anchored||d<.7*Math.max(w,W)){
+    return t=>{
+      const span=w*Math.pow(W/w,t);
+      const u=Math.abs(w-W)<1e-8?t:(span-w)/(W-w);
+      return frame(u,span);
+    };
+  }
+  const p=1.6*d;
+  const r=-Math.asinh((W*W-w*w+p*p)/(2*w*p));
+  const R=-Math.asinh((W*W-w*w-p*p)/(2*W*p));
+  return t=>{
+    const at=r+(R-r)*t;
+    const u=w/p*(Math.cosh(r)*Math.tanh(at)-Math.sinh(r));
+    return frame(clamp(u,0,1),w*Math.cosh(r)/Math.cosh(at));
+  };
+}
 export class CampaignView {
   constructor(world,onPick,command=null) {
     this.world=world;this.onPick=onPick;this.command=command;this.root=document.getElementById("war-map");this.paths={};
@@ -33,7 +57,7 @@ export class CampaignView {
     this.land=document.getElementById("war-world");
     this.stage=document.getElementById("war-stage");
     this.progress=document.getElementById("passage-meter");
-    for(const event of ["pointerdown","wheel","keydown"])this.root.addEventListener(event,()=>this.panEffect?.cancel(),{capture:true,passive:true});
+    this.root.addEventListener("pointerdown",()=>this.haltCamera(),{capture:true,passive:true});
     this.detailLimit=17;
     this.camera={x:-7.27,y:-51.04,k:1};this.width=0;this.height=0;
     this.motion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -77,21 +101,21 @@ export class CampaignView {
     this.bindInput();
     new ResizeObserver(()=>this.dockInfo()).observe(document.getElementById("field-info"));
     new ResizeObserver(()=>this.resize()).observe(this.root);
-    this.motion.addEventListener("change",()=>{if(this.motion.matches){this.finishInk();this.stop();this.panEffect?.cancel();}if(this.lesson)this.draw();else if(this.weather.from)this.weather.breeze();});
-    document.addEventListener("visibilitychange",()=>{if(document.hidden){this.finishInk();this.stop();}if(this.weather.from)this.weather.breeze();});
+    this.motion.addEventListener("change",()=>{if(this.motion.matches){this.finishInk();this.stop();this.haltCamera(true);this.weather.finishBlend();}if(this.lesson)this.draw();else if(this.weather.from)this.weather.breeze();});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden){this.finishInk();this.stop();this.haltCamera(true);this.weather.finishBlend();}if(this.weather.from)this.weather.breeze();});
   }
   get overview(){return this.atlas||this.camera.k<7;}
   get small(){return this.width<690||this.height<540;}
   localZoom(){return clamp(Math.min(this.width/(this.width<690?4.7:11.1),this.height/(this.height<540?6.95:8.0)),38,144);}
-  minZoom(){
-    const fit=this.atlas?Math.min:Math.max;
+  minZoom(atlas=this.atlas){
+    const fit=atlas?Math.min:Math.max;
     return fit(this.width/bounds.width,this.height/bounds.height);
   }
   // Constrain viewport edges, not just the point under the camera. At atlas
   // scale the shorter axis stays centred and cannot be dragged off the map.
-  constrain(){
-    const {width:w,height:h,camera:c}=this;
-    c.k=clamp(c.k,this.minZoom(),Math.max(200,this.localZoom()*3.6));
+  constrain(c=this.camera,atlas=this.atlas){
+    const {width:w,height:h}=this;
+    c.k=clamp(c.k,this.minZoom(atlas),Math.max(200,this.localZoom()*3.6));
     const axis=(v,lo,span,pixels,anchor)=>{
       const size=pixels/c.k;
       if(size>=span)return lo+span*.5+(anchor-.5)*size;
@@ -104,22 +128,29 @@ export class CampaignView {
     const {width,height}=this.root.getBoundingClientRect();
     if(!width||!height)return;
     const first=!this.width,wasWorld=!first&&this.atlas;
+    const returning=this.flight?.end;
+    if(!first)this.haltCamera();
     this.width=width;this.height=height;
     if(first){this.camera.k=this.localZoom();if(this.width<690)this.camera.x=-8.08;}
-    else if(wasWorld)this.camera.k=this.minZoom();
+
     this.root.setAttribute("viewBox","0 0 "+width+" "+height);
-    if(this.state){if(this.lesson&&!this.anim)this.home();else this.draw();}
+    if(this.state){
+      this.draw();
+      if(this.lesson&&!this.anim)this.home(first);
+      else if(!first&&(returning?.atlas||(!returning&&wasWorld)))this.all();
+      else if(returning)this.travel({...returning,width,height},"resize");
+    }
   }
   point([x,y]){return [(x-this.camera.x)*this.camera.k+this.width*.5,(y-this.camera.y)*this.camera.k+this.height*.47];}
   visible([x,y],pad=55){return x>-pad&&x<this.width+pad&&y>-pad&&y<this.height+pad;}
-  home(){
-    this.atlas=false;
+  home(instant=false){
+    const frame={atlas:false};
     const id=this.state?.origin||"PRT1";
     if(id==="PRT1"){
       // Show the whole Portuguese opening, including the merged north coast.
       const short=this.height<540;
       const k=Math.min(this.localZoom(),this.width/5.55,(this.height-(short?128:193))/5.62);
-      Object.assign(this.camera,{x:this.width<690?-7.58:-7.27,y:short?-51.84:-51.79,k:Math.max(17,k)});
+      Object.assign(frame,{x:this.width<690?-7.58:-7.27,y:short?-51.84:-51.79,k:Math.max(17,k)});
       // Leave the two rewards visible beside the map on wide screens,
       // or fit the three Portuguese provinces above them on narrow screens.
       if(this.lesson?.kind==="done"){
@@ -127,7 +158,7 @@ export class CampaignView {
         const wide=box.left>300,top=short?78:92,bottom=wide?this.height-12:box.top-6;
         const level=Math.max(18,Math.min(k,(bottom-top-116)/3.19));
         const cx=wide?Math.min(this.width*.48,box.left*.62):this.width*.46;
-        Object.assign(this.camera,{k:level,x:-8.20+(this.width/2-cx)/level,y:-50.975+(this.height*.47-(top+bottom)/2)/level});
+        Object.assign(frame,{k:level,x:-8.20+(this.width/2-cx)/level,y:-50.975+(this.height*.47-(top+bottom)/2)/level});
       }
     }
     else{
@@ -137,22 +168,29 @@ export class CampaignView {
       const [[left,right],[top,bottom]]=bounds;
       const k=clamp(Math.min((this.width-(this.small?84:164))/(right-left||1),
         (this.height-(this.height<540?148:236))/(bottom-top||1)),10,this.localZoom());
-      Object.assign(this.camera,{x:(left+right)/2,y:(top+bottom)/2-this.height*.03/k,k});
+      Object.assign(frame,{x:(left+right)/2,y:(top+bottom)/2-this.height*.03/k,k});
     }
-    this.detailLimit=Math.min(17,this.camera.k);
-    this.draw();
+    this.detailLimit=Math.min(17,frame.k);
+    this.travel(frame,"home",instant);
   }
-  focus(id){
-    this.atlas=false;
+  focus(id,instant=false){
     const region=spot(this.world,id);if(!region)return;
-    [this.camera.x,this.camera.y]=region.at;this.camera.k=this.localZoom();this.draw();
+    const k=this.overview||this.camera.k<this.detailLimit?this.localZoom():this.camera.k;
+    const [x,y]=region.at;
+    this.travel({x,y,k,atlas:false},"focus",instant);
   }
-  all(){this.atlas=true;Object.assign(this.camera,{x:0,y:-19,k:this.minZoom()});this.draw();}
-  zoom(factor,from=[this.width/2,this.height*.47],to=from){
-    if(factor>1)this.atlas=false;
-    const c=this.camera,old=c.k,next=clamp(old*factor,this.minZoom(),Math.max(200,this.localZoom()*3.6));
+  all(){this.travel({x:0,y:-19,k:this.minZoom(true),atlas:true},"atlas");}
+  zoom(factor,from=[this.width/2,this.height*.47],to=from,mode="zoom"){
+    const direct=mode==="direct";
+    const base=!direct&&this.flight?.mode===mode?this.flight.end:this.framing();
+    // Keep the fitted atlas while a small pinch still leaves letterboxing.
+    const atlas=!!base.atlas&&(factor<=1||base.k*factor<this.minZoom(false));
+    const c={...base,atlas},old=c.k,next=clamp(old*factor,this.minZoom(atlas),Math.max(200,this.localZoom()*3.6));
     c.x+=(from[0]-this.width*.5)/old-(to[0]-this.width*.5)/next;
-    c.y+=(from[1]-this.height*.47)/old-(to[1]-this.height*.47)/next;c.k=next;this.constrain();
+    c.y+=(from[1]-this.height*.47)/old-(to[1]-this.height*.47)/next;
+    c.k=next;
+    if(!direct){this.travel(c,mode);return;}
+    this.haltCamera();this.position(c);
     if(!this.pending)this.pending=requestAnimationFrame(()=>{this.pending=0;this.draw();});
   }
   setBoard(s,ours,humans,selection,mageTo,draft,forecast=null){
@@ -200,7 +238,7 @@ export class CampaignView {
     this.fate=mageFate(this.state,this.forecast,this.mageTo,!!this.draft?.mage,this.world);
     this.dockInfo();
     for(const g of [this.signals,this.names,this.passages,this.sites,this.orders,this.pawns,this.fronts])g.replaceChildren();
-    this.towns={};this.units={};this.drawFront();this.drawOrders();this.drawPieces();
+    this.weather.accents=[];this.towns={};this.units={};this.drawFront();this.drawOrders();this.drawPieces();
     if(this.lesson)drawLesson(this,svg);
     if(this.review)this.reviewStamp();else this.drawTotals();
     this.drawPlaces();if(!this.review&&!this.lesson)this.hints();
@@ -208,6 +246,7 @@ export class CampaignView {
     if(this.atlas&&!this.review)this.atlasKey();
     if(this.anim)this.drawEffects();
     if(this.anim)this.paint(this.anim.t);
+    if(this.review&&this.inkEpoch&&performance.now()-this.inkEpoch<660)this.writeOrders(this.inkEpoch);
   }
   atlasKey(){
     const h=bounds.height*this.camera.k,margin=(this.height-h)/2;
@@ -308,18 +347,60 @@ export class CampaignView {
     const {x,y,k}=this.camera;
     return {x,y,k,atlas:this.atlas,width:this.width,height:this.height};
   }
-  // Move the layers as one. A short pan keeps the selected piece in sight.
-  // Large jumps between fronts simply settle in, avoiding a flight across the world.
-  settle(from){
-    this.panEffect?.cancel();
-    if(this.motion.matches||document.hidden||!this.stage.animate)return;
-    const {x,y,k}=this.camera,ratio=from.k/k;
-    const dx=(x-from.x)*from.k+this.width*.5*(1-ratio);
-    const dy=(y-from.y)*from.k+this.height*.47*(1-ratio);
-    if(Math.abs(dx)+Math.abs(dy)<.5&&Math.abs(1-ratio)<.005)return;
-    const close=ratio>=.72&&ratio<=1.42&&Math.abs(dx)<this.width*.48&&Math.abs(dy)<this.height*.48;
-    const first=close?{transform:"translate("+dx+"px,"+dy+"px) scale("+ratio+")"}:{opacity:.79};
-    this.panEffect=this.stage.animate([first,close?{transform:"none"}:{opacity:1}],{duration:close?246:160,easing:"cubic-bezier(.22,.65,.22,1)"});
+  // The camera itself is animated. The map, the pieces, hit testing and
+  // every arrow use the same projection even when the player interrupts.
+  destination(){return this.flight?.end??this.framing();}
+  haltCamera(complete=false){
+    const trip=this.flight;
+    if(!trip)return;
+    cancelAnimationFrame(this.flightFrame);this.flight=null;
+    this.root.classList.remove("travelling");
+    if(complete){this.position(trip.end);this.draw();}
+  }
+  position({x,y,k,atlas}){
+    this.atlas=!!atlas;
+    Object.assign(this.camera,{x,y,k});this.constrain();
+  }
+  travel(target,mode="focus",instant=false){
+    const start=this.framing();
+    // A stream of wheel events can arrive before each animation frame.
+    // Retarget from the last displayed frame instead of resetting time to
+    // zero on each event and saving the entire zoom for the final tick.
+    const continued=(mode==="wheel"||mode==="zoom")&&this.flight?.mode===mode;
+    const stamp=continued?this.flight.stamp:performance.now();
+    this.haltCamera();
+    const end={...start,...target,atlas:!!target.atlas};
+    this.constrain(end,end.atlas);
+    const w=this.width,h=this.height;
+    const d=Math.hypot(start.x-end.x,start.y-end.y);
+    const scale=Math.abs(Math.log(end.k/start.k));
+    if(!w||!h||instant||this.motion.matches||document.hidden||
+       (d*start.k<.2&&scale<.0001)){
+      this.position(end);this.draw();return;
+    }
+    const zoom=mode==="zoom"||mode==="wheel";
+    const distance=d*Math.min(start.k,end.k)/Math.min(w,h);
+    const duration=mode==="wheel"?158:zoom?235:clamp(220+distance*105+scale*83,220,660);
+    const project=cameraPath(start,end,Math.min(w,h),zoom);
+    const trip=this.flight={end,mode,stamp};
+    this.root.classList.add("travelling");
+    // Bound the visual step after a long paint. The camera never blocks
+    // input, and a direct manipulation always takes over at its current pose.
+    const step=Math.min(56,duration*.24,duration*.32/Math.max(.25,scale*(zoom?3:1.5)));
+    let elapsed=0;
+    const tick=now=>{
+      if(this.flight!==trip)return;
+      elapsed+=clamp(now-trip.stamp,0,step);
+      trip.stamp=Math.max(now,trip.stamp);
+      const t=Math.min(1,elapsed/duration);
+      if(t>=1){this.haltCamera(true);return;}
+      const frame=project(mode==="wheel"?1-(1-t)**3:ease(t));
+      // Allow letterboxing only on the last stretch to or from the atlas.
+      frame.atlas=(start.atlas||end.atlas)&&frame.k<this.minZoom(false);
+      this.position(frame);this.draw();
+      this.flightFrame=requestAnimationFrame(tick);
+    };
+    this.flightFrame=requestAnimationFrame(tick);
   }
   // Draw the actual quadratic routes from their origin. Subdivision keeps
   // arrowheads attached and preserves dashes on supports and withdrawals.
@@ -328,7 +409,7 @@ export class CampaignView {
     if(this.strokeFinish)this.strokeFinish();
     this.strokeFinish=null;
   }
-  writeOrders(){
+  writeOrders(start=performance.now()){
     this.finishInk();
     if(!this.review||this.motion.matches||document.hidden)return;
     const paths=[];
@@ -344,7 +425,6 @@ export class CampaignView {
       paths.push({row,ink,rim,d,signs,x,y,cx,cy,X,Y,delay,duration});
     }
     if(!paths.length)return;
-    const start=performance.now();
     this.strokeFinish=()=>{
       for(const {row,ink,rim,d,signs} of paths){
         ink.setAttribute("d",d);rim.setAttribute("d",d);row.style.removeProperty("opacity");
@@ -367,10 +447,10 @@ export class CampaignView {
       }
       if(moving)this.inkFrame=requestAnimationFrame(draw);else this.finishInk();
     };
-    draw(start);
+    draw(performance.now());
   }
-  revealResult(from){
-    this.settle(from);this.writeOrders();
+  revealResult(){
+    this.inkEpoch=performance.now();this.writeOrders(this.inkEpoch);
     if(this.motion.matches||document.hidden||!this.orders.animate)return;
     this.orders.getAnimations().forEach(a=>a.cancel());
     this.orders.animate([{opacity:.5},{opacity:1}],{duration:178,easing:"ease-out"});
@@ -391,8 +471,7 @@ export class CampaignView {
     // orientation during review means the player has chosen another view.
     const current=this.framing();
     if(Object.keys(next).some(key=>current[key]!==next[key]))return;
-    const {x,y,k,atlas}=previous;
-    this.atlas=atlas;Object.assign(this.camera,{x,y,k});
+    this.travel(previous,"restore");
   }
   frameReview(row){
     // Keep the player's framing when the whole action is already readable.
@@ -406,13 +485,11 @@ export class CampaignView {
     // The Pacific is split at the map seam. Frame both coastlines and draw
     // short edge segments instead of an arrow going around the planet.
     if(r-l>180){
-      this.atlas=true;
-      Object.assign(this.camera,{x:0,y:-19,k:this.minZoom()});return;
+      this.all();return;
     }
     const level=!this.atlas&&this.camera.k>=this.detailLimit?this.camera.k:this.localZoom();
-    this.atlas=false;
-    const k=Math.max(this.minZoom(),Math.min(level,(w-side*2)/(r-l||1),(h-top-bottom)/(b-t||1)));
-    Object.assign(this.camera,{x:(l+r)/2,y:(t+b)/2+(h*.47-(h+top-bottom)/2)/k,k});
+    const k=Math.max(this.minZoom(false),Math.min(level,(w-side*2)/(r-l||1),(h-top-bottom)/(b-t||1)));
+    this.travel({x:(l+r)/2,y:(t+b)/2+(h*.47-(h+top-bottom)/2)/k,k,atlas:false},"review");
   }
   reviewLines(){
     const {items,current:row}=this.review,index=items.indexOf(row),tiny=this.overview;
@@ -1128,7 +1205,7 @@ export class CampaignView {
       if(!order)return;const active=order.active;order=null;
       release();if(active)this.command?.cancel();
     };
-    root.addEventListener("wheel",e=>{e.preventDefault();if(this.lesson)return;this.zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?15:1),-420,420)*.0026),pos(e));},{passive:false});
+    root.addEventListener("wheel",e=>{e.preventDefault();if(this.lesson)return;this.zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?15:1),-420,420)*.0026),pos(e),undefined,"wheel");},{passive:false});
     // Do not let the end of a fast order drag suppress the next tap on a control.
     // Only take over for friendly pieces. A tap on that piece is dispatched on pointerup.
     root.addEventListener("touchstart",e=>{
@@ -1165,7 +1242,7 @@ export class CampaignView {
       if(!dragging&&!two&&Math.hypot(p[0]-prev.start[0],p[1]-prev.start[1])<5)return;
       const origin=dragging?old:prev.start;
       if(!dragging){dragging=suppress=true;root.classList.add("dragging");for(const id of pointers.keys())root.setPointerCapture(id);}
-      if(two){const next=pinch();this.zoom(next.d/from.d,from.center,next.center);}else this.zoom(1,origin,p);
+      if(two){const next=pinch();this.zoom(next.d/from.d,from.center,next.center,"direct");}else this.zoom(1,origin,p,"direct");
     });
     const end=e=>{
       if(order&&e.pointerId===order.pointerId){

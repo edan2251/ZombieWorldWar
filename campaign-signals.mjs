@@ -1,4 +1,4 @@
-import {isZombie,occupantMap,mageStep,zombieHeld} from "./campaign-rules.mjs?v=46";
+import {isZombie,occupantMap,mageStep,zombieHeld} from "./campaign-rules.mjs?v=47";
 
 // The same list of adjudicated arrivals drives the ghost route and the warning.
 // Include direct attacks, a stationary guard, and a mage walking into a retreat.

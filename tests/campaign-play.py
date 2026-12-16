@@ -1,5 +1,5 @@
 """Replay a new game exclusively with HTML buttons. Reads storage for verification only.
-python3 tests/campaign-play.py /path/to/ZombieWorldWar-Weather.html [grouped | rush | rush hard] [hidden] [manual]
+python3 tests/campaign-play.py /path/to/ZombieWorldWar-Breeze.html [grouped | rush | rush hard] [hidden] [manual]
 """
 from pathlib import Path
 import sys,os,json,time,hashlib

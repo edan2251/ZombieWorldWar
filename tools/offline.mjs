@@ -19,4 +19,4 @@ const style=get("atlas.css")+"\n"+get("campaign.css").replace("./art/Night.woff"
 const page=get("index.html").replace(/  <link rel="stylesheet"[\s\S]*?<\/head>/,()=>"<style>"+style+"</style>\n<!-- "+get("art/Night-OFL.txt")+" -->\n</head>")
   .replace(/  <main id="game"[\s\S]*?<\/main>/,"")
   .replace("</body>",()=>'<script type="module">\n'+js+'\n</script>\n</body>');
-write(process.argv[2]||"ZombieWorldWar-Weather.html",page);
+write(process.argv[2]||"ZombieWorldWar-Breeze.html",page);

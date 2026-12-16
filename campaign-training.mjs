@@ -1,4 +1,4 @@
-import {isHorde,zombieHeld} from "./campaign-rules.mjs?v=46";
+import {isHorde,zombieHeld} from "./campaign-rules.mjs?v=47";
 
 // Derive the next prompt from real orders. Undoing an order rewinds the lesson
 // without a second turn counter or scripted combat results.

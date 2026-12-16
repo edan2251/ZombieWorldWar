@@ -1,4 +1,4 @@
-import {isZombie,isHorde,zombieHeld,validMageSupport,validOrder,zombieOrders,humanOrders,humanFronts,adjudicate,occupantMap} from "./campaign-rules.mjs?v=46";
+import {isZombie,isHorde,zombieHeld,validMageSupport,validOrder,zombieOrders,humanOrders,humanFronts,adjudicate,occupantMap} from "./campaign-rules.mjs?v=47";
 
 export const OPEN="shown";
 export const BLIND="hidden";
