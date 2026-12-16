@@ -1,6 +1,6 @@
 import {borderNetwork} from "./ink-atlas.mjs?v=47";
 import {OPENINGS,openingFor,createCampaign,occupantMap,HUMAN} from "./campaign-rules.mjs?v=47";
-import {soil} from "./campaign-view.mjs?v=47";
+import {soil} from "./campaign-view.mjs?v=48";
 
 // The picker only reads the initial positions. It deliberately has no order planner.
 export function setupAtlas(world){

@@ -2,9 +2,9 @@ import {lessonStep,orderQueue,nextWaiting} from "./campaign-training.mjs?v=47";
 import {fieldGuide,rulesFor} from "./campaign-guide.mjs?v=47";
 import {HUMAN,createCampaign,isHorde,isZombie,isSea,spot,crossing,occupantMap,neighbours,sourceStyle,zombieHeld,validOrder,mobilization,watchful,openingFor,strengthProfile,resolveTurn,mageReach,validMageSupport,campOf,seasonIndex,seasonOf,seasonName} from "./campaign-rules.mjs?v=47";
 import {reviewTurn,revealedHumans} from "./campaign-review.mjs?v=47";
-import {setupAtlas} from "./campaign-setup.mjs?v=47";
+import {setupAtlas} from "./campaign-setup.mjs?v=48";
 import {restoreSave} from "./campaign-save.mjs?v=47";
-import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=47";
+import {CampaignView,pawnName,pawnMark} from "./campaign-view.mjs?v=48";
 
 import {OPEN,BLIND,saveKey,dispatchKey,atlasKey,reviewKey,wakeKey,tideKey,inkKey,darkKey,legacyKey,publicKey,savedMode,visiblePlan,mageOrder,describeOrder,modeName,repeatable,standingGuard,reserves} from "./campaign-intel.mjs?v=47";
 import {mageFate,playerResult,battleCaption} from "./campaign-signals.mjs?v=47";

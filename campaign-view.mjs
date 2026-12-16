@@ -1,4 +1,4 @@
-import {SeasonArt} from "./campaign-seasons.mjs?v=47";
+import {SeasonArt} from "./campaign-seasons.mjs?v=48";
 import {drawLesson} from "./campaign-training.mjs?v=47";
 import {HUMAN,isHorde,isZombie,neighbours,occupantMap,sourceStyle,zombieHeld,mageReach,spot} from "./campaign-rules.mjs?v=47";
 

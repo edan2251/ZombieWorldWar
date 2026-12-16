@@ -1346,6 +1346,12 @@ def seasons():
         p.wait_for_function("document.querySelectorAll('#war-calendar > g').length===1")
         assert loc('#war-calendar').get_attribute('data-phase')==name
         assert loc('#war-calendar > g').count()==1 and loc('#war-tide > rect').count()==1
+        owners=state()['state']['owners']
+        inks=loc('#war-ground .field-land').evaluate_all("""es=>Object.fromEntries(es.map(e=>[e.dataset.tile,getComputedStyle(e).fill]))""")
+        assert len(set(inks.values()))==3
+        assert all(fill==('rgb(89, 111, 130)' if owners.get(tile)=='human' else 'rgb(98, 99, 53)' if owners.get(tile) else 'rgb(55, 49, 45)') for tile,fill in inks.items())
+        assert loc('#war-calendar > g > *').count()==1
+        assert loc('#war-calendar use[href="#season-land"]').get_attribute('fill')==['#ab6743','#87adce','#9ac996','#eabe76'][stamp]
         assert loc('#season-seal').get_attribute('data-season')==str(stamp)
         assert p.evaluate("""()=>[...document.querySelectorAll('#season-seal path')].filter(e=>getComputedStyle(e).display!=='none').length""")==1
         assert p.evaluate("""()=>[...document.querySelectorAll('#war-calendar *,#war-ruins *,#war-air *,#war-tide *,#war-grade *')].every(e=>getComputedStyle(e).pointerEvents==='none')""")
@@ -1462,7 +1468,7 @@ def seasons():
     refresh_board('SWE1')
     for n in range(4):end()
     plate('winter',1,'snow')
-    assert loc('#war-calendar [fill="url(#season-snow)"]').count()
+    assert loc('#war-calendar use[href="#season-land"]').count()==1
     assert loc('.winter-cap').count()
     saved=state()
     p.emulate_media(reduced_motion="no-preference" if phone else "reduce")
